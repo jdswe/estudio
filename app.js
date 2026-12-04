@@ -727,7 +727,7 @@
       row(T("theme"), T("theme_d"), segs([["system", T("theme_system")], ["light", T("theme_light")], ["dark", T("theme_dark")]], theme(), "theme", "t"), true) +
       '<div class="set-row col"><div class="lbl"><b>' + T("background") + "</b><span>" + T("background_d") + '</span></div><div class="bg-pick">' + BGS.map(function (b) { return '<button class="bg-opt' + (bgName() === b ? " on" : "") + '" data-action="set-bg" data-b="' + b + '"><span class="bg-sw bg-' + b + '"></span><small>' + T("bg_" + b) + "</small></button>"; }).join("") + "</div></div>" +
       row(T("accent"), T("accent_d"), '<div class="acc-pick">' + Object.keys(ACCENTS).map(function (k) { return '<button class="acc' + (accentName() === k ? " on" : "") + '" data-action="set-accent" data-a="' + k + '" style="background:' + ACCENTS[k] + '" title="' + k + '"></button>'; }).join("") + "</div>", true) + "</div>" +
-      '<div class="card set-card">' + cardHead("Bit · AI") + row(T("ai_model"), T("ai_model_d"), segs([["gemini", "Gemini"], ["claude", "Claude Haiku"]], aiProvider(), "set-ai", "p"), true) + "</div>" +
+      '<div class="card set-card">' + cardHead("Bit · AI") + row(T("ai_model"), T("ai_model_d"), segs([["groq", "Groq"], ["gemini", "Gemini"], ["claude", "Claude Haiku"]], aiProvider(), "set-ai", "p"), true) + "</div>" +
       '<div class="card set-card">' + cardHead(T("profile")) + row(T("s_name"), T("name_d"), '<input data-set="name" maxlength="40" value="' + esc(s.name) + '">') +
       '<div class="set-row col"><div class="lbl"><b>' + T("mode") + "</b><span>" + T("mode_d") + '</span></div><div class="mode-pick">' +
       [["student", "habits", "mode_student", "mode_student_d"], ["engineer", "code", "mode_engineer", "mode_engineer_d"]].map(function (m) { return '<button class="mode-opt' + ((s.mode || "student") === m[0] ? " on" : "") + '" data-action="set-mode" data-m="' + m[0] + '">' + icon(m[1]) + "<b>" + T(m[2]) + "</b><span>" + T(m[3]) + "</span></button>"; }).join("") + "</div></div></div>" +
@@ -1320,7 +1320,8 @@
   var Chat = { msgs: JSON.parse(LS.getItem("es.chat") || "[]"), busy: false, file: null, open: false };
   function chatSave() { if (Chat.msgs.length > 80) Chat.msgs = Chat.msgs.slice(firstUserText(Chat.msgs.length - 60)); LS.setItem("es.chat", JSON.stringify(Chat.msgs)); }
   function firstUserText(from) { for (var i = Math.max(0, from); i < Chat.msgs.length; i++) { var m = Chat.msgs[i]; if (m.role === "user" && !(Array.isArray(m.content) && m.content[0] && m.content[0].type === "tool_result")) return i; } return 0; }
-  function aiProvider() { return LS.getItem("es.ai") || "gemini"; }
+  var AI_NAMES = { groq: "Groq", gemini: "Gemini", claude: "Claude Haiku" };
+  function aiProvider() { var p = LS.getItem("es.ai"); return AI_NAMES[p] ? p : "groq"; }
   function bitContext() {
     var now = new Date(), lines = [];
     lines.push("Today: " + dkey() + " (" + fmt(now, { weekday: "long" }) + "), time " + hm(now) + ", time zone " + (Intl.DateTimeFormat().resolvedOptions().timeZone || "") + ". App language: " + I18N.lang + ". Mode: " + (S().mode || "student") + ".");
@@ -1402,7 +1403,7 @@
   function bitError(j) {
     var e = (j && j.error) || "net";
     var k = e === "missing_key" ? "bit_err_key" : e === "bad_key" ? "bit_err_badkey" : e === "rate_limited" ? "bit_err_rate" : e === "unauthorized" ? "bit_err_auth" : e === "too_long" ? "bit_err_long" : (j && j._status === 404) ? "bit_err_deploy" : "bit_err";
-    Chat.msgs.push({ role: "assistant", local: true, content: [{ type: "text", text: T(k, { p: aiProvider() === "gemini" ? "GEMINI_API_KEY" : "ANTHROPIC_API_KEY" }) }] });
+    Chat.msgs.push({ role: "assistant", local: true, content: [{ type: "text", text: T(k, { p: { groq: "GROQ_API_KEY", gemini: "GEMINI_API_KEY", claude: "ANTHROPIC_API_KEY" }[aiProvider()] }) }] });
   }
   function bitLoop(rounds) {
     return bitCall().then(function (j) {
@@ -1469,7 +1470,7 @@
     var fc = $("#bitFile", p); fc.classList.toggle("hidden", !Chat.file); if (Chat.file) fc.innerHTML = '<div class="bf-name">' + icon("note") + "<span>" + esc(Chat.file.name) + "</span><button data-action=\"bit-unfile\">" + icon("x") + '</button></div><div class="bf-chips">' +
       [["bit_do_study", "note"], ["bit_do_cards", "boxes"], ["bit_do_tasks", "check"]].map(function (k) { return '<button data-action="bit-do" data-t="' + esc(T(k[0] + "_t")) + '">' + icon(k[1]) + esc(T(k[0])) + "</button>"; }).join("") + "</div>";
     $("#bitSend", p).disabled = Chat.busy;
-    var who = $("#bitWho", p); if (who) who.innerHTML = (aiProvider() === "gemini" ? "Gemini" : "Claude Haiku") + " ⇄";
+    var who = $("#bitWho", p); if (who) who.innerHTML = AI_NAMES[aiProvider()] + " ⇄";
   }
   function toggleChat(force) {
     Chat.open = force === undefined ? !Chat.open : force;
@@ -1495,7 +1496,7 @@
     var file = e.target.files[0]; e.target.value = "";
     if (file.size > 15 * 1024 * 1024) { toast(T("bit_err_long")); return; }
     toast(T("bit_reading"));
-    readFile(file).then(function (txt) { txt = String(txt || "").trim(); if (!txt) { toast(T("bit_no_text"), 3500); return; } Chat.file = { name: file.name, text: txt.slice(0, 150000) }; drawChat(); }).catch(function () { toast(T("bit_no_text"), 3500); });
+    readFile(file).then(function (txt) { txt = String(txt || "").trim(); if (!txt) { toast(T("bit_no_text"), 3500); return; } var lim = aiProvider() === "groq" ? 14000 : 150000; if (txt.length > lim) toast(T("bit_cut"), 4000); Chat.file = { name: file.name, text: txt.slice(0, lim) }; drawChat(); }).catch(function () { toast(T("bit_no_text"), 3500); });
   });
   function bitAction(a, el) {
     switch (a) {
@@ -1508,7 +1509,7 @@
       case "ask-bit-note":
         var n = Store.get(noteSel); if (!n) return true;
         toggleChat(true); Chat.file = { name: (n.data.title || T("untitled")) + ".md", text: n.data.body || "" }; drawChat(); return true;
-      case "ai-swap": LS.setItem("es.ai", aiProvider() === "gemini" ? "claude" : "gemini"); drawChat(); toast((aiProvider() === "gemini" ? "Gemini" : "Claude Haiku") + " ✓"); return true;
+      case "ai-swap": var ord = ["groq", "gemini", "claude"]; LS.setItem("es.ai", ord[(ord.indexOf(aiProvider()) + 1) % 3]); drawChat(); toast(AI_NAMES[aiProvider()] + " ✓"); return true;
       case "set-ai": LS.setItem("es.ai", el.getAttribute("data-p")); render(); drawChat(); return true;
     }
     return false;
