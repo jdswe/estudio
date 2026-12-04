@@ -511,6 +511,11 @@
   }
   function cardHead(title, extra) { return '<div class="card-head"><h3>' + title + '</h3><span class="spacer"></span>' + (extra || "") + "</div>"; }
   // Empty state: icon in a soft badge, a line of text and an optional button [href, label].
+  // Inline tip with an icon; onboarding tips can be dismissed and stay dismissed.
+  function tip(ic, txt, key) {
+    if (key && LS.getItem("es.tip." + key)) return "";
+    return '<div class="tip">' + icon(ic) + "<span>" + txt + "</span>" + (key ? '<button data-action="tip-x" data-k="' + key + '" aria-label="' + T("close") + '">' + icon("x") + "</button>" : "") + "</div>";
+  }
   function emptyBox(ic, txt, cta) { return '<div class="empty"><span class="empty-ic">' + icon(ic) + '</span><p>' + txt + "</p>" + (cta ? '<a class="btn small" href="' + cta[0] + '">' + icon("plus") + cta[1] + "</a>" : "") + "</div>"; }
 
   views.inicio = function () {
@@ -728,7 +733,7 @@
       '<span class="cal-range">' + rangeLabel(days[0], days[days.length - 1]) + "</span></div>" +
       '<div class="seg">' + [["1", "day"], ["3", "three_days"], ["7", "week"]].map(function (v) { return '<button class="' + (calView === v[0] ? "on" : "") + '" data-action="cal-view" data-v="' + v[0] + '">' + T(v[1]) + "</button>"; }).join("") + "</div></div>" +
       '<div class="card pad0" style="--n:' + days.length + '"><div class="cal-head"><div class="cal-gut"></div>' + head + '</div><div class="cal-scroll" id="calScroll"><div class="cal-body"><div class="cal-gut">' + hours + "</div>" + cols + "</div></div></div>" +
-      '<p class="small muted" style="margin:10px 4px 16px">' + T("cal_hint") + "</p>" +
+      tip("calendar", T("cal_hint"), "cal") +
       '<div class="card">' + cardHead(T("free_slots")) + (free || '<div class="small muted">' + T("no_free") + "</div>") + "</div>";
   };
 
@@ -791,7 +796,7 @@
       '<div class="card set-card">' + cardHead(T("notif")) + row(T("s_rc"), "", num("remindClass", s.remindClass)) + row(T("s_rt"), "", num("remindTask", s.remindTask)) +
       row(T("allow_notif"), T("rem_note"), '<button class="btn" data-action="notif">' + icon("bell") + T("allow_notif") + "</button>", true) + "</div>" +
       '<div class="card set-card">' + cardHead(T("data")) + row(T("data"), T("data_d"), '<div class="row"><button class="btn" data-action="export">' + icon("download") + T("export") + '</button><label class="btn">' + icon("upload") + T("import") + '<input type="file" accept=".json" data-action="import" class="hidden"></label></div>', true) + "</div>" +
-      '<p class="small muted" style="text-align:center">Estudio v6</p></div>';
+      '<p class="small muted" style="text-align:center">Estudio v6.4</p></div>';
   }
   // Settings laid out like a settings app: grouped menu on the left, one section on the right.
   var SET_SECS = [["account", "user", "set_n_account", "set_g_personal"], ["appearance", "eye", "appearance", "set_g_personal"], ["profile", "habits", "profile", "set_g_personal"],
@@ -810,7 +815,7 @@
     var card = cards[cur], head = $(".card-head", card), title = T(SET_SECS[cur][2]);
     if (head) head.parentNode.removeChild(head);
     return '<div class="settings v2">' + pageHead(T("settings"), T("sub_settings")) + '<div class="set-layout"><nav class="set-nav">' + nav + '</nav><section class="set-pane"><div class="sp-head"><h2>' + esc(title) + "</h2><p>" + T("set_d_" + SET_SECS[cur][0]) + "</p></div>" + card.innerHTML + "</section></div>" +
-      '<p class="small muted" style="text-align:center;margin-top:18px">Estudio v6</p></div>';
+      '<p class="small muted" style="text-align:center;margin-top:18px">Estudio v6.4</p></div>';
   };
 
   // ===================== formularios =====================
@@ -976,10 +981,17 @@
     if (Lofi.playing) Lofi.stop();
     radioIdx = i;
     fr.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + STATIONS[i][0] + '?autoplay=1&playsinline=1&enablejsapi=1" title="' + esc(STATIONS[i][2]) + '" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
-    $(".radio-bar span", box).textContent = STATIONS[i][1] + " · " + STATIONS[i][2];
+    $(".radio-t", box).textContent = STATIONS[i][1] + " · " + STATIONS[i][2]; $(".radio-eq", box).innerHTML = eqHTML(); radioBig(false);
     box.classList.remove("hidden");
     var f = $("iframe", fr); f.addEventListener("load", function () { setTimeout(function () { radioCmd("setVolume", [Math.round(Lofi.volume * 100)]); }, 900); });
     musicUI();
+  }
+  // The live stream plays in a compact bar; the video only shows when expanded.
+  function radioBig(on) {
+    var box = $("#radio"); if (!box) return;
+    if (on === undefined) on = !box.classList.contains("big");
+    box.classList.toggle("big", on);
+    var b = $("#radioBig"); if (b) { b.innerHTML = icon(on ? "shrink" : "expand"); b.title = T(on ? "radio_small" : "radio_video"); }
   }
   function stopRadio() { radioIdx = -1; $("#radioFrame").innerHTML = ""; $("#radio").classList.add("hidden"); musicUI(); }
   function musicToggle() {
@@ -1209,7 +1221,7 @@
     if (q) {
       var hits = ds.filter(function (x) { return (docTitle(x) + " " + (x.data.body || "")).toLowerCase().indexOf(q) >= 0; });
       list = hits.length ? hits.map(function (x) { var fp = folderPath(x.data.folder).map(function (f) { return f.data.name; }).join(" / "); return fileRow(x, 0, cur).replace("</button>", (fp ? '<span class="tr-path">' + esc(fp) + "</span>" : "") + "</button>"); }).join("") : '<p class="small muted" style="padding:10px">' + T("no_results") + "</p>";
-    } else list = ds.length || folders().length ? treeHTML("", 0, cur, ds) : '<p class="small muted" style="padding:10px 12px">' + T("lib_empty") + "</p>";
+    } else list = ds.length || folders().length ? treeHTML("", 0, cur, ds) : emptyBox("folder", T("lib_empty"));
     var side = '<div class="n-side"><div class="n-tools"><div class="n-search">' + icon("search") + '<input id="noteQ" placeholder="' + T("search_notes") + '" value="' + esc(noteQ) + '"></div>' +
       '<button class="btn ghost small icon-only" data-action="new-folder" title="' + T("new_folder") + '">' + icon("folderplus") + "</button></div>" +
       '<div class="n-list tree" data-action="tree-bg">' + list + "</div>" +
@@ -1946,6 +1958,8 @@
       case "m-radio": playRadio(+el.getAttribute("data-i")); break;
       case "rain": Lofi.setRain(!Lofi.rain); musicUI(); break;
       case "radio": stopRadio(); break;
+      case "radio-big": radioBig(); break;
+      case "tip-x": LS.setItem("es.tip." + el.getAttribute("data-k"), "1"); var tp = el.closest(".tip"); if (tp) tp.remove(); break;
       case "lang": I18N.set(el.getAttribute("data-l")); if (appOn) { setS({ lang: I18N.lang }); chrome(); render(); } else renderAuth(authMode); break;
       case "theme": LS.setItem("es.theme", el.getAttribute("data-t")); applyTheme(); render(); break;
       case "set-sec": setSec = el.getAttribute("data-s"); LS.setItem("es.setsec", setSec); render(); break;
