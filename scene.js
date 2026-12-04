@@ -100,6 +100,8 @@
   var current = null;
   window.Scene = {
     phaseFor: phaseFor,
+    art: function (pref) { return sceneSVG(pref && pref !== "auto" ? pref : phaseFor(new Date().getHours())); },
+    branch: branchSVG,
     apply: function (pref, petals) {
       var name = pref && pref !== "auto" ? pref : phaseFor(new Date().getHours());
       var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
