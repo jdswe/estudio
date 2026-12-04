@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Estudio</title>
+<meta name="theme-color" content="#0b0e14">
+<meta name="description" content="Pomodoro, tareas, horario y hábitos para estudiar.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Estudio">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <nav class="rail" id="rail">
+    <div class="rail-logo" aria-hidden="true">◆</div>
+    <a href="#inicio" data-route="inicio"><span class="ic">⌂</span><span>Inicio</span></a>
+    <a href="#foco" data-route="foco"><span class="ic">◷</span><span>Foco</span></a>
+    <a href="#tareas" data-route="tareas"><span class="ic">✓</span><span>Tareas</span></a>
+    <a href="#horario" data-route="horario"><span class="ic">▦</span><span>Horario</span></a>
+    <a href="#habitos" data-route="habitos"><span class="ic">★</span><span>Hábitos</span></a>
+    <a href="#ajustes" data-route="ajustes" class="rail-end"><span class="ic">⚙</span><span>Ajustes</span></a>
+  </nav>
+  <div class="main">
+    <header class="topbar">
+      <div class="tb-clock" id="tbClock">--:--</div>
+      <div class="tb-mini" id="tbMini"></div>
+      <div class="tb-right">
+        <span class="sync-dot" id="syncDot" title="Sincronización"></span>
+        <button class="btn ghost small" data-action="aod" title="Modo reloj">◐ Reloj</button>
+      </div>
+    </header>
+    <main id="view" tabindex="-1"></main>
+  </div>
+</div>
+
+<div id="aod" class="aod hidden" data-action="aod-exit">
+  <div class="aod-inner" id="aodInner">
+    <div class="aod-time" id="aodTime">--:--</div>
+    <div class="aod-date" id="aodDate"></div>
+    <div class="aod-timer" id="aodTimer"></div>
+    <div class="aod-next" id="aodNext"></div>
+    <div class="aod-bot" id="aodBot"></div>
+  </div>
+  <div class="aod-hint">Toca para salir</div>
+</div>
+
+<div id="modal" class="modal hidden"><div class="modal-card" id="modalCard"></div></div>
+<div id="toast" class="toast hidden"></div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
