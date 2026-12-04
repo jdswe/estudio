@@ -1,55 +1,54 @@
+<div align="center">
+
 # Estudio
 
-Study and productivity app for students and software engineers: pomodoro focus timer, tasks by week and subject, calendar with time blocks, habits, projects (kanban), notes and handwriting notebooks, diagrams (UML, ER, use cases) and **Bit**, an AI assistant that organizes your work and turns your notes and PDFs into study material.
+**Focus, tasks, calendar and notes for students and engineers. Built-in AI assistant.**
 
-**Web:** https://jdswe.github.io/estudio/ · **Android:** `android/` (Kotlin, in progress)
+[Open the app](https://jdswe.github.io/estudio/) · [Board](https://github.com/jdswe/estudio/issues) · [Changelog](CHANGELOG.md)
 
-Your data syncs between web and Android through the same Supabase account.
+![Home](docs/screenshots/home.png)
 
-## Repository structure
+</div>
 
-```
-estudio/
-├── web/                 Progressive Web App (vanilla JS, no build step)
-├── android/             Native Android app (Kotlin + Jetpack Compose)
-├── supabase/            Edge functions (Bit) and database notes
-├── docs/                Architecture, decisions and guides
-└── .github/             CI, deploy, issue and PR templates
-```
+## Features
 
-## Getting started
+| | |
+|---|---|
+| ⏱️ **Pomodoro** | Focus timer, sessions per subject, lofi music |
+| ✅ **Tasks** | By week and subject, priorities, kanban projects |
+| 📅 **Calendar** | Classes, time blocks and your free time |
+| 📝 **Files** | Markdown notes, handwriting notebooks, UML / ER diagrams |
+| 🔥 **Habits** | Daily check-ins and streaks |
+| 🤖 **Bit** | AI that plans your day and turns PDFs into study notes |
 
-### Web
-No build step. Serve the `web/` folder with any static server:
+Syncs between devices with your account. Works offline. English, Español, Português.
+
+<table>
+<tr>
+<td><img src="docs/screenshots/calendar.png" alt="Calendar"></td>
+<td><img src="docs/screenshots/tasks.png" alt="Tasks"></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/focus.png" alt="Focus"></td>
+<td align="center"><img src="docs/screenshots/mobile.png" alt="Mobile" width="80%"></td>
+</tr>
+</table>
+
+## Run locally
 
 ```bash
 python3 -m http.server 8765 --directory web
 ```
 
-Open http://localhost:8765.
+## Project
 
-### Android
-Requires JDK 17+ and the Android SDK (see [`android/README.md`](android/README.md)):
-
-```bash
-cd android && ./gradlew assembleDebug
+```
+web/        PWA, vanilla JS, no build step
+android/    Kotlin + Jetpack Compose (in progress)
+supabase/   Database and the Bit edge function
+docs/       Architecture and screenshots
 ```
 
-## How we work
+**Stack:** JavaScript · Kotlin · Supabase (Postgres, Auth, RLS) · Groq · GitHub Actions
 
-- Every change starts as an **issue** (user story or bug) on the [project board](https://github.com/users/jdswe/projects).
-- Work happens on a **branch** named `type/<issue>-short-name`, for example `feat/12-android-login`.
-- Commits follow [Conventional Commits](https://www.conventionalcommits.org/).
-- Changes reach `main` only through a **pull request** that passes CI and is squash-merged.
-
-Details in [CONTRIBUTING.md](CONTRIBUTING.md). Architecture in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Security in [SECURITY.md](SECURITY.md).
-
-## Tech
-
-| Layer | Technology |
-|---|---|
-| Web | HTML, CSS, vanilla JavaScript (ES5), Service Worker, Mermaid |
-| Android | Kotlin, Jetpack Compose, Material 3, Room, Ktor |
-| Backend | Supabase (Postgres + Row Level Security, Auth, Edge Functions) |
-| AI | Groq free plan (`openai/gpt-oss-120b`, `llama-3.3-70b-versatile`) |
-| CI/CD | GitHub Actions, GitHub Pages |
+[Architecture](docs/ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)

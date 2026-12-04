@@ -25,3 +25,7 @@ android/captures/
 
 # Supabase CLI
 supabase/.temp/
+
+# Local QA / screenshot helpers
+web/_shot.html
+web/qa-*.js
