@@ -727,7 +727,7 @@
       row(T("theme"), T("theme_d"), segs([["system", T("theme_system")], ["light", T("theme_light")], ["dark", T("theme_dark")]], theme(), "theme", "t"), true) +
       '<div class="set-row col"><div class="lbl"><b>' + T("background") + "</b><span>" + T("background_d") + '</span></div><div class="bg-pick">' + BGS.map(function (b) { return '<button class="bg-opt' + (bgName() === b ? " on" : "") + '" data-action="set-bg" data-b="' + b + '"><span class="bg-sw bg-' + b + '"></span><small>' + T("bg_" + b) + "</small></button>"; }).join("") + "</div></div>" +
       row(T("accent"), T("accent_d"), '<div class="acc-pick">' + Object.keys(ACCENTS).map(function (k) { return '<button class="acc' + (accentName() === k ? " on" : "") + '" data-action="set-accent" data-a="' + k + '" style="background:' + ACCENTS[k] + '" title="' + k + '"></button>'; }).join("") + "</div>", true) + "</div>" +
-      '<div class="card set-card">' + cardHead("Bit · AI") + row(T("ai_model"), T("ai_model_d"), segs([["claude", "Claude Haiku"], ["gemini", "Gemini"]], aiProvider(), "set-ai", "p"), true) + "</div>" +
+      '<div class="card set-card">' + cardHead("Bit · AI") + row(T("ai_model"), T("ai_model_d"), segs([["gemini", "Gemini"], ["claude", "Claude Haiku"]], aiProvider(), "set-ai", "p"), true) + "</div>" +
       '<div class="card set-card">' + cardHead(T("profile")) + row(T("s_name"), T("name_d"), '<input data-set="name" maxlength="40" value="' + esc(s.name) + '">') +
       '<div class="set-row col"><div class="lbl"><b>' + T("mode") + "</b><span>" + T("mode_d") + '</span></div><div class="mode-pick">' +
       [["student", "habits", "mode_student", "mode_student_d"], ["engineer", "code", "mode_engineer", "mode_engineer_d"]].map(function (m) { return '<button class="mode-opt' + ((s.mode || "student") === m[0] ? " on" : "") + '" data-action="set-mode" data-m="' + m[0] + '">' + icon(m[1]) + "<b>" + T(m[2]) + "</b><span>" + T(m[3]) + "</span></button>"; }).join("") + "</div></div></div>" +
@@ -1320,7 +1320,7 @@
   var Chat = { msgs: JSON.parse(LS.getItem("es.chat") || "[]"), busy: false, file: null, open: false };
   function chatSave() { if (Chat.msgs.length > 80) Chat.msgs = Chat.msgs.slice(firstUserText(Chat.msgs.length - 60)); LS.setItem("es.chat", JSON.stringify(Chat.msgs)); }
   function firstUserText(from) { for (var i = Math.max(0, from); i < Chat.msgs.length; i++) { var m = Chat.msgs[i]; if (m.role === "user" && !(Array.isArray(m.content) && m.content[0] && m.content[0].type === "tool_result")) return i; } return 0; }
-  function aiProvider() { return LS.getItem("es.ai") || "claude"; }
+  function aiProvider() { return LS.getItem("es.ai") || "gemini"; }
   function bitContext() {
     var now = new Date(), lines = [];
     lines.push("Today: " + dkey() + " (" + fmt(now, { weekday: "long" }) + "), time " + hm(now) + ", time zone " + (Intl.DateTimeFormat().resolvedOptions().timeZone || "") + ". App language: " + I18N.lang + ". Mode: " + (S().mode || "student") + ".");

@@ -4,8 +4,9 @@
 // (they sync to Supabase with the user's own row-level security) and sends the results back.
 //
 // Secrets (Supabase → Edge Functions → Secrets):
-//   ANTHROPIC_API_KEY  for provider "claude" (Claude Haiku 5.5, default)
-//   GEMINI_API_KEY     for provider "gemini" (optional)
+//   GEMINI_API_KEY     for provider "gemini" (default; Google AI Studio has a free tier)
+//   ANTHROPIC_API_KEY  for provider "claude" (Claude Haiku 5.5, paid, optional)
+// Set at least one. If the chosen provider's key is missing, the other one is used.
 //   GEMINI_MODEL       optional, defaults to "gemini-flash-latest"
 import Anthropic from "npm:@anthropic-ai/sdk";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -240,5 +241,10 @@ Deno.serve(async (req) => {
   if (!messages.length || messages[0].role !== "user") return json({ error: "bad_messages" }, 400);
   if (JSON.stringify(messages).length > MAX_CHARS) return json({ error: "too_long" }, 413);
 
-  return body.provider === "gemini" ? callGemini(messages) : callClaude(messages);
+  // Use the provider the user picked; if its key is not set, use the other one (Gemini has a free tier).
+  const hasClaude = !!Deno.env.get("ANTHROPIC_API_KEY"), hasGemini = !!Deno.env.get("GEMINI_API_KEY");
+  let provider = body.provider === "claude" ? "claude" : "gemini";
+  if (provider === "claude" && !hasClaude && hasGemini) provider = "gemini";
+  if (provider === "gemini" && !hasGemini && hasClaude) provider = "claude";
+  return provider === "gemini" ? callGemini(messages) : callClaude(messages);
 });
