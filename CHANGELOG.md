@@ -5,6 +5,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 ## [Unreleased]
 
 ### Fixed
+- QA round 1 (#28): habits and settings layout on phones, larger calendar labels with two-line event titles, proper card titles, real version in Settings
 - Loose helper texts replaced by a dismissible tip; secondary text larger and AA contrast in dark theme (#3)
 - Lofi live player is a compact mini bar with an optional video (#24)
 - Avatar initial no longer underlined (#25)

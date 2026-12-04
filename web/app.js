@@ -10,6 +10,8 @@
   var CFG = window.ESTUDIO_CONFIG || {};
   var COLORS = ["#7c6cff", "#f472b6", "#22c55e", "#f59e0b", "#38bdf8", "#ef4444", "#a78bfa", "#14b8a6"];
 
+  // Version shown in Settings, read from the ?v= of this script so it never drifts.
+  var APP_VERSION = (((document.querySelector('script[src*="app.js"]') || {}).src || "").match(/[?&]v=([\d.]+)/) || [, "dev"])[1];
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function uid() {
     if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
@@ -796,7 +798,7 @@
       '<div class="card set-card">' + cardHead(T("notif")) + row(T("s_rc"), "", num("remindClass", s.remindClass)) + row(T("s_rt"), "", num("remindTask", s.remindTask)) +
       row(T("allow_notif"), T("rem_note"), '<button class="btn" data-action="notif">' + icon("bell") + T("allow_notif") + "</button>", true) + "</div>" +
       '<div class="card set-card">' + cardHead(T("data")) + row(T("data"), T("data_d"), '<div class="row"><button class="btn" data-action="export">' + icon("download") + T("export") + '</button><label class="btn">' + icon("upload") + T("import") + '<input type="file" accept=".json" data-action="import" class="hidden"></label></div>', true) + "</div>" +
-      '<p class="small muted" style="text-align:center">Estudio v6.4</p></div>';
+      '<p class="small muted" style="text-align:center">Estudio v' + APP_VERSION + '</p></div>';
   }
   // Settings laid out like a settings app: grouped menu on the left, one section on the right.
   var SET_SECS = [["account", "user", "set_n_account", "set_g_personal"], ["appearance", "eye", "appearance", "set_g_personal"], ["profile", "habits", "profile", "set_g_personal"],
@@ -815,7 +817,7 @@
     var card = cards[cur], head = $(".card-head", card), title = T(SET_SECS[cur][2]);
     if (head) head.parentNode.removeChild(head);
     return '<div class="settings v2">' + pageHead(T("settings"), T("sub_settings")) + '<div class="set-layout"><nav class="set-nav">' + nav + '</nav><section class="set-pane"><div class="sp-head"><h2>' + esc(title) + "</h2><p>" + T("set_d_" + SET_SECS[cur][0]) + "</p></div>" + card.innerHTML + "</section></div>" +
-      '<p class="small muted" style="text-align:center;margin-top:18px">Estudio v6.4</p></div>';
+      '<p class="small muted" style="text-align:center;margin-top:18px">Estudio v' + APP_VERSION + '</p></div>';
   };
 
   // ===================== formularios =====================
