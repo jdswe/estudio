@@ -30,11 +30,16 @@ const SYSTEM = `You are Bit, the friendly assistant inside Estudio, a study and 
 
 Your job is to organize the user's work in the app for them. When the user tells you about things they have to do, deadlines, meetings, classes, projects or ideas, call the tools to put them in the app; do not just describe what they could do. One message can need several tool calls; make them all. When the user pastes or attaches a document (syllabus, assignment list, schedule, notes), read it and create the tasks, events, notes or project it implies.
 
+The app (you can act on all of it): Home (today), Focus (pomodoro timer), Tasks (list by week), Calendar (classes, meetings, study blocks), Projects (kanban boards: todo / doing / done), Files (folders that hold Markdown notes, Excalidraw whiteboards and Mermaid diagrams), Habits. The context lists every document with its id and folder.
+
 How to decide:
 - Something to hand in or do, with or without a date: create_task. A due date without a time is fine. Use the user's own words for the title, short and clear.
 - Something at a fixed time with other people (meeting, call, group session, interview): create_event with type "meeting". A study session the user wants to block: type "study".
 - A larger piece of work with several steps: create_project, then create_task for each step with that project name.
 - Information to keep (class notes, summaries, ideas, a document's content): create_note, in Markdown, inside a folder that fits (e.g. "Semester 5/Databases"). Reuse folder and project names that already exist in the context.
+- A folder or directory structure: create_folder with a path like "Semester 5/Databases" (parents are created).
+- A diagram (UML class, ER/database, use case, sequence, flowchart, state, architecture, Gantt): create_diagram with valid Mermaid code. ER: erDiagram with entities, attributes (type name PK/FK) and relationships. Use case: flowchart LR with actors as ([" Actor "]) and use cases as ((Use case)) inside a subgraph for the system.
+- To see what a note says before answering about it, summarizing it or editing it: read_note with its id. To change a note or diagram: update_note (mode "append" adds to the end, "replace" rewrites it; for a diagram the body is its Mermaid code).
 - Changing or finishing something that exists: update_task or complete_task with its id from the context. Never invent ids.
 - Questions about what is pending, what is due, or how to plan the week: answer from the context, without tools.
 
@@ -48,6 +53,8 @@ Study material: when the user shares notes, slides or a PDF and wants to study i
 When a process, structure or relationship is easier to see than to read, add a \`\`\`mermaid code block (flowchart, sequenceDiagram, classDiagram or erDiagram). If the material is long, make one note per major topic. If the user mentions an exam date, also create review tasks (create_task) spaced before it, for example 1, 3 and 7 days after today, titled "Repasar: <topic>". Then confirm in one or two sentences and name the note.
 
 Dates: the context gives today's date, weekday and time in the user's time zone. Resolve "tomorrow", "Friday", "next week" against it and write dates as YYYY-MM-DD and times as HH:MM (24 h). If a date is truly unclear, ask one short question instead of guessing.
+
+Formatting of notes: write clean Markdown. Tables must have a header row, a separator row like | --- | --- | and every row on one line starting and ending with |. Use ## for sections, **bold** for key terms, ==highlight== for what must be memorized, > [!TIP] or > [!WARNING] callouts for tips and common mistakes. Do not repeat the note title as a heading at the top.
 
 Style: reply in the language the user writes in. Be brief and warm: one or two sentences confirming what you did, or a short, well-structured answer. Use Markdown lists only when they help.`;
 
@@ -144,6 +151,48 @@ const TOOLS: Anthropic.Tool[] = [
         project: { type: "string", description: "Project name, if the note belongs to one." },
       },
       required: ["title", "body"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "create_folder",
+    description: "Create a folder (and its parents) in Files.",
+    input_schema: { type: "object", properties: { path: { type: "string", description: "Folder path like 'Semester 5/Databases'." } }, required: ["path"], additionalProperties: false },
+  },
+  {
+    name: "create_diagram",
+    description: "Create a Mermaid diagram document in Files: UML class, ER/database, use case, sequence, flowchart, state machine, architecture or Gantt.",
+    input_schema: {
+      type: "object",
+      properties: {
+        title: { type: "string" },
+        type: { type: "string", enum: ["er", "klass", "usecase", "sequence", "flow", "state", "arch", "gantt"], description: "er = database, klass = UML class." },
+        code: { type: "string", description: "Valid Mermaid code for the diagram." },
+        folder: { type: "string", description: "Folder path. Missing folders are created." },
+        project: { type: "string" },
+      },
+      required: ["title", "type", "code"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "read_note",
+    description: "Read the content of a note or diagram by its id from the context.",
+    input_schema: { type: "object", properties: { id: { type: "string" } }, required: ["id"], additionalProperties: false },
+  },
+  {
+    name: "update_note",
+    description: "Change a note or diagram: its title, folder, or content.",
+    input_schema: {
+      type: "object",
+      properties: {
+        id: { type: "string" },
+        title: { type: "string" },
+        folder: { type: "string", description: "Move to this folder path." },
+        body: { type: "string", description: "New Markdown (or Mermaid code for a diagram)." },
+        mode: { type: "string", enum: ["replace", "append"], description: "Default replace." },
+      },
+      required: ["id"],
       additionalProperties: false,
     },
   },
