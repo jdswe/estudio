@@ -1,0 +1,41 @@
+# Contributing
+
+## Workflow
+
+1. **Issue first.** Every change has an issue: a *user story* for new functionality or a *bug report*. Use the templates.
+2. **Board.** The issue goes to the project board: `Backlog → Ready → In progress → In review → Done`.
+3. **Branch** from `main`:
+
+   | Type | Branch |
+   |---|---|
+   | New feature | `feat/<issue>-short-name` |
+   | Bug fix | `fix/<issue>-short-name` |
+   | Refactor | `refactor/<issue>-short-name` |
+   | Docs / tooling | `docs/…`, `chore/…`, `ci/…` |
+
+4. **Commits** follow Conventional Commits: `type(scope): summary in imperative mood`.
+   - Types: `feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `chore`, `ci`, `build`, `style`.
+   - Scopes: `web`, `android`, `bit`, `backend`, `ui`, `i18n`, `auth`, `sync`.
+   - Breaking change: `feat(sync)!: …` plus a `BREAKING CHANGE:` footer.
+5. **Pull request** into `main` using the template, with `Closes #<issue>`. CI must pass.
+6. **Squash merge.** The PR title becomes the commit on `main`, so it must also follow Conventional Commits.
+
+## Definition of done
+
+- Acceptance criteria of the issue are met
+- Works on desktop and mobile, light and dark theme
+- Texts translated (en / es / pt)
+- No secrets, personal data or native browser dialogs (`alert`, `confirm`, `prompt`)
+- Web: cache version bumped (`VERSION` in `web/sw.js` and `?v=` in `web/index.html`)
+- Android: `./gradlew lint test assembleDebug` passes
+- `CHANGELOG.md` updated under *Unreleased*
+
+## Code style
+
+- **Web:** ES5 inside one IIFE (no build step). Small, named functions. UI strings only through `T("key")` in `web/i18n.js`. Escape user content with `esc()` before inserting HTML.
+- **Android:** Kotlin official style, Compose, MVVM with a repository layer (see `docs/ARCHITECTURE.md`). No business logic in composables.
+- Comments explain *why*, not *what*.
+
+## Releases
+
+Versions follow `MAJOR.MINOR.PATCH`. A release is a tag `vX.Y.Z` on `main` with notes taken from `CHANGELOG.md`.

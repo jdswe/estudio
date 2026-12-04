@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    name: Web checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: JavaScript syntax
+        run: for f in web/*.js; do node --check "$f"; done
+      - name: No native browser dialogs
+        run: |
+          if grep -nE '(^|[^.a-zA-Z_])(confirm|alert|prompt)\(' web/*.js; then
+            echo "Use the in-app dialog (confirmed) instead of native dialogs"; exit 1
+          fi
+      - name: Cache version matches assets
+        run: |
+          v=$(grep -oE 'estudio-v[0-9.]+' web/sw.js | sed 's/estudio-v//')
+          grep -q "?v=$v" web/index.html || { echo "sw.js VERSION ($v) and ?v= in index.html differ"; exit 1; }
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

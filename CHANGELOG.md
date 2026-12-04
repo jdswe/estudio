@@ -1,0 +1,43 @@
+# Changelog
+
+All notable changes to this project. Format based on [Keep a Changelog](https://keepachangelog.com/), versions follow [SemVer](https://semver.org/).
+
+## [Unreleased]
+
+### Changed
+- Repository reorganized as a monorepo: `web/`, `android/`, `supabase/`, `docs/`
+- Web deployed to GitHub Pages by a GitHub Actions workflow
+- CI: JavaScript checks and secret scanning on every pull request
+
+## [6.3.0] - 2026-12-04
+### Fixed
+- Native browser pop-ups replaced with an in-app confirmation dialog (#1)
+
+## [6.2.0] - 2026-12-04
+### Added
+- Home: daily progress gauge, stat tiles and *Ask Bit* card
+- Collapsible sidebar (Ctrl+B)
+- Bit follow-up suggestions after each answer
+- New empty states
+
+## [6.1.0] - 2026-12-04
+### Added
+- Global search and command palette (Ctrl/Cmd+K)
+- Settings with side menu
+### Changed
+- Light theme refresh; clock mode hidden
+
+## [6.0.0] - 2026-12-04
+### Added
+- Handwriting notebooks (pen, highlighter, eraser, undo/redo, PDF export)
+- Bit tools for folders, diagrams and notes
+- Markdown tables, callouts, flashcards; .md and PDF export; full-screen editor
+### Changed
+- Bit uses Groq's free plan only
+
+## [5.x] - 2026-12-04
+- Bit chat, study notes, diagrams (UML, ER, use cases), Student/Engineer mode, Files
+- Professional redesign with login-first flow
+
+## [1.0.0 – 4.x]
+- Pomodoro, tasks, class schedule, habits, clock mode, lofi music, translations (en / es / pt)
