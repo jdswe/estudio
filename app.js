@@ -72,6 +72,9 @@
     eraser: '<path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/>',
     undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
     redo: '<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>',
+    panelclose: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/>',
+    panelopen: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/>',
+    arrowur: '<path d="M7 17 17 7"/><path d="M7 7h10v10"/>',
     clip: '<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>',
     folder: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
     folderplus: '<path d="M12 10v6"/><path d="M9 13h6"/><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
@@ -146,6 +149,17 @@
     if (b === "landscape" && window.Scene) { var ph = Scene.phaseFor(new Date().getHours()); if (L.getAttribute("data-ph") !== ph) { L.setAttribute("data-ph", ph); L.innerHTML = '<div class="bg-scene">' + Scene.art("auto") + "</div>"; } }
     else if (L.getAttribute("data-ph")) { L.removeAttribute("data-ph"); L.innerHTML = "<i></i><i></i><i></i>"; }
   }
+  // Sidebar that folds down to icons; the choice is remembered.
+  function sideMini(on) {
+    var h = document.documentElement; if (on === undefined) on = !h.classList.contains("side-mini");
+    h.classList.toggle("side-mini", on); LS.setItem("es.side", on ? "mini" : "");
+    var b = $("#sideToggle"); if (b) { b.innerHTML = icon(on ? "panelopen" : "panelclose"); b.title = T(on ? "side_open" : "side_close") + " (Ctrl B)"; }
+  }
+  function sideTitles() {
+    $$(".sidebar .nav a").forEach(function (a) { var lb = $(".lb", a); if (lb) a.title = lb.textContent; });
+    var b = $("#sideToggle"); if (b && !b.innerHTML) sideMini(document.documentElement.classList.contains("side-mini"));
+  }
+  document.addEventListener("keydown", function (e) { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b" && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || "") && window.innerWidth > 900) { e.preventDefault(); sideMini(); } });
   function modeSwitch() {
     var m = S().mode || "student";
     return '<div class="mode-sw" role="group" aria-label="' + T("mode") + '">' + [["student", "habits"], ["engineer", "code"]].map(function (x) { return '<button class="' + (m === x[0] ? "on" : "") + '" data-action="set-mode" data-m="' + x[0] + '" title="' + T("mode_" + x[0] + "_d") + '">' + icon(x[1]) + "<span>" + T("mode_" + x[0]) + "</span></button>"; }).join("") + "</div>";
@@ -496,7 +510,8 @@
     return '<div class="page-head"><div><h1>' + title + "</h1>" + (sub ? "<p>" + sub + "</p>" : "") + "</div>" + (actions ? '<div class="actions">' + actions + "</div>" : "") + "</div>";
   }
   function cardHead(title, extra) { return '<div class="card-head"><h3>' + title + '</h3><span class="spacer"></span>' + (extra || "") + "</div>"; }
-  function emptyBox(ic, txt) { return '<div class="empty">' + icon(ic) + txt + "</div>"; }
+  // Empty state: icon in a soft badge, a line of text and an optional button [href, label].
+  function emptyBox(ic, txt, cta) { return '<div class="empty"><span class="empty-ic">' + icon(ic) + '</span><p>' + txt + "</p>" + (cta ? '<a class="btn small" href="' + cta[0] + '">' + icon("plus") + cta[1] + "</a>" : "") + "</div>"; }
 
   views.inicio = function () {
     var now = new Date(), s = S(), p = pomosToday(), hb = habits(), wk = tasksThisWeek(), late = tasksLate().length;
@@ -505,11 +520,27 @@
     var head = pageHead(esc(greeting() + (name ? ", " + name : "")),
       esc(cap(longDate(now))) + (s.quotes ? '<span class="quote"> · “' + esc(quote()) + "”</span>" : ""),
       '<button class="btn primary" data-action="new-task">' + icon("plus") + T("tile_task") + "</button>");
-    var kpis = '<div class="kpis">' +
-      '<a class="kpi" href="#foco"><div class="kpi-top">' + T("kpi_focus") + icon("target") + "</div><b>" + p + "<small> / " + s.goal + '</small></b><div class="bar"><i style="width:' + Math.min(100, Math.round(p / s.goal * 100)) + '%"></i></div></a>' +
-      '<div class="kpi"><div class="kpi-top">' + T("kpi_min") + icon("clock") + "</div><b>" + minutesOn(dkey()) + '</b><div class="kpi-foot">' + T("week_total", { t: dur(weekMin) }) + "</div></div>" +
-      '<div class="kpi"><div class="kpi-top">' + T("kpi_streak") + icon("habits") + "</div><b>" + (studyStreak() === 1 ? T("day_1") : T("days_n", { n: studyStreak() })) + '</b><div class="kpi-foot">' + T("streak_d") + "</div></div>" +
-      '<a class="kpi" href="#tareas"><div class="kpi-top">' + T("kpi_week") + icon("flag") + "</div><b>" + wk.length + '</b><div class="kpi-foot" style="' + (late ? "color:var(--bad)" : "") + '">' + (late ? T("overdue_x", { n: late }) : T("all_clear")) + "</div></a></div>";
+    // Hero: a gauge with the day's progress, four stat tiles and a card to ask Bit.
+    var kd = dkey(), dueToday = tasks().filter(function (t) { return t.data.due === kd; }), doneToday = dueToday.filter(function (t) { return t.data.done; }).length;
+    var hDone = hb.filter(function (h) { return (h.data.log || {})[kd]; }).length, parts = [Math.min(1, p / Math.max(1, s.goal))];
+    if (dueToday.length) parts.push(doneToday / dueToday.length);
+    if (hb.length) parts.push(hDone / hb.length);
+    var score = Math.round(parts.reduce(function (x, y) { return x + y; }, 0) / parts.length * 100);
+    var mood = score >= 80 ? "hero_great" : score >= 45 ? "hero_good" : score > 0 ? "hero_going" : "hero_start";
+    var R = 80, L = Math.PI * R, off = L * (1 - score / 100);
+    var gauge = '<svg class="gauge" viewBox="0 0 200 112" aria-hidden="true"><path d="M20 100 A80 80 0 0 1 180 100" class="g-track"/><path d="M20 100 A80 80 0 0 1 180 100" class="g-val" style="stroke-dasharray:' + L.toFixed(1) + ";stroke-dashoffset:" + off.toFixed(1) + '"/></svg>';
+    function tile(href, ic, label, val, foot, warn) { return '<a class="tile" href="' + href + '"><span class="tile-top"><span class="tile-ic">' + icon(ic) + '</span><span class="tile-go">' + icon("arrowur") + '</span></span><b>' + val + '</b><span class="tile-l">' + label + '</span>' + (foot ? '<span class="tile-f' + (warn ? " warn" : "") + '">' + foot + "</span>" : "") + "</a>"; }
+    var kpis = '<div class="hero">' +
+      '<a class="hero-main" href="#foco"><div class="hm-top"><span>' + T("hero_today") + '</span><span class="chip">' + esc(cap(fmt(now, { weekday: "long" }))) + "</span></div>" +
+      '<div class="hm-gauge">' + gauge + '<div class="hm-val"><small>' + T(mood) + "</small><b>" + score + "<i>%</i></b></div></div>" +
+      '<div class="hm-legend"><span><i style="background:var(--accent)"></i>' + T("hero_pomos", { a: p, b: s.goal }) + "</span>" + (dueToday.length ? "<span><i style=\"background:#2e90fa\"></i>" + T("hero_tasks", { a: doneToday, b: dueToday.length }) + "</span>" : "") + (hb.length ? '<span><i style="background:#17b26a"></i>' + T("hero_habits", { a: hDone, b: hb.length }) + "</span>" : "") + "</div></a>" +
+      '<div class="tiles">' +
+      tile("#foco", "target", T("kpi_focus"), p + "<small>/" + s.goal + "</small>", "") +
+      tile("#foco", "clock", T("kpi_min"), minutesOn(dkey()), T("week_total", { t: dur(weekMin) })) +
+      tile("#habitos", "habits", T("kpi_streak"), studyStreak(), T("streak_d")) +
+      tile("#tareas", "flag", T("kpi_week"), wk.length, late ? T("overdue_x", { n: late }) : T("all_clear"), late) + "</div>" +
+      '<div class="mentor"><span class="mentor-bot">' + botSVG(currentBotState()) + '</span><div class="mentor-t"><b>' + T("hero_ask") + "</b><span>" + T("hero_ask_d") + '</span></div><button class="btn mentor-btn" data-action="bit">' + T("hero_ask_btn") + "</button></div>" +
+      "</div>";
     var k = dkey(), nowMin = now.getHours() * 60 + now.getMinutes(), rows = [];
     dayBlocks(k).forEach(function (b) { rows.push({ s: b.s, html: '<div class="sched-row' + (b.e <= nowMin ? " past" : b.s <= nowMin ? " now" : "") + '" data-action="' + (b.kind === "class" ? "edit-class" : "edit-event") + '" data-id="' + b.id + '" style="--c:' + b.color + '"><span class="tm">' + fromMin(b.s) + " – " + fromMin(b.e) + '</span><span class="ln"></span><div class="bd"><b>' + esc(b.title) + "</b>" + (b.sub ? "<span>" + esc(b.sub) + "</span>" : "") + "</div></div>" }); });
     freeSlots(k).forEach(function (f) { rows.push({ s: f[0], html: '<div class="sched-row free" data-action="new-event" data-k="' + k + '" data-s="' + fromMin(f[0]) + '" data-e="' + fromMin(Math.min(f[0] + 60, f[1])) + '"><span class="tm">' + fromMin(f[0]) + " – " + fromMin(f[1]) + '</span><span class="ln"></span><div class="bd"><b>' + T("free_time") + " · " + dur(f[1] - f[0]) + "</b></div></div>" }); });
@@ -530,8 +561,8 @@
       (hb.length ? hb.map(function (h) {
         var on = (h.data.log || {})[k];
         return '<div class="hab-row"><button class="check ' + (on ? "on" : "") + '" data-action="habit-day" data-id="' + h.id + '" data-k="' + k + '">' + icon("check") + '</button><span class="nm">' + esc(h.data.icon || "") + " " + esc(h.data.name) + '</span><span class="small muted">' + streak(h) + "d</span></div>";
-      }).join("") : emptyBox("habits", '<a href="#habitos">' + T("habits_empty") + "</a>")) + "</div>";
-    return head + kpis + '<div class="dash"><div class="stack">' + sched + upcoming + '</div><div class="stack">' + focus + bit + hab + activity() + "</div></div>";
+      }).join("") : emptyBox("habits", T("habits_empty"), ["#habitos", T("new_habit")])) + "</div>";
+    return head + kpis + '<div class="dash"><div class="stack">' + sched + upcoming + '</div><div class="stack">' + focus + hab + activity() + "</div></div>";
   };
   function activity() {
     var k = dkey(), ev = [];
@@ -961,7 +992,7 @@
   function initial() { var n = userName() || (Sync.session ? Sync.session.user.email : ""); return n ? n.trim().charAt(0).toUpperCase() : "?"; }
   function chrome() {
     $$("[data-route]").forEach(function (a) { var r = a.getAttribute("data-route"), lb = $(".lb", a); if (lb) lb.textContent = T(NAV[r]); a.setAttribute("aria-label", T(NAV[r])); });
-    applyMode();
+    applyMode(); sideTitles();
     $("#navTools").textContent = T("tools"); var tbs = $("#tbSearch"); if (tbs) tbs.textContent = T("search"); $("#navMusic").textContent = T("music");
     $("#radioClose").innerHTML = icon("x");
     var ses = Sync.session;
@@ -1706,6 +1737,9 @@
       }
     });
     if (Chat.busy) out.push('<div class="bm ai typing"><i></i><i></i><i></i></div>');
+    else if (Chat.msgs.length && Chat.msgs[Chat.msgs.length - 1].role === "assistant" && !Chat.msgs[Chat.msgs.length - 1].local)
+      out.push('<div class="bit-next">' + [["fu_quiz", "check"], ["fu_cards", "boxes"], ["fu_diagram", "workflow"], ["fu_simple", "sparkle"]].map(function (k) {
+        return '<button data-action="bit-do" data-t="' + esc(T(k[0] + "_t")) + '">' + icon(k[1]) + esc(T(k[0])) + "</button>"; }).join("") + "</div>");
     return out.join("");
   }
   function drawChat() {
@@ -1845,6 +1879,7 @@
   function cmdAction(a, el) {
     switch (a) {
       case "cmdk": cmdOpen(true); return true;
+      case "side-toggle": sideMini(); return true;
       case "ck-close": cmdOpen(false); return true;
       case "ck-f": Cmd.f = el.getAttribute("data-f"); Cmd.sel = 0; cmdDraw(); $("#ckQ").focus(); return true;
       case "ck-go": cmdRun(+el.getAttribute("data-i")); return true;
