@@ -1,0 +1,156 @@
+package com.jdswe.estudio.data
+
+import com.jdswe.estudio.data.auth.Session
+import com.jdswe.estudio.data.auth.SessionStore
+import com.jdswe.estudio.data.local.ItemDao
+import com.jdswe.estudio.data.local.ItemEntity
+import com.jdswe.estudio.data.remote.ApiException
+import com.jdswe.estudio.data.remote.AuthResponse
+import com.jdswe.estudio.data.remote.ItemRow
+import com.jdswe.estudio.data.remote.SupabaseApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import java.time.Instant
+import java.time.OffsetDateTime
+import java.util.UUID
+
+/** A stored item with its parsed JSON fields. */
+data class Item(val id: String, val kind: String, val data: JsonObject, val updatedAt: String)
+
+enum class SyncState { Idle, Running, Ok, Error, Offline }
+
+/**
+ * Single source of truth: the UI reads Room, writes go to Room marked dirty, and [sync] reconciles
+ * with Supabase using the same protocol as the web (push dirty, pull since last pull, newest wins).
+ */
+class Repository(
+    private val dao: ItemDao,
+    private val api: SupabaseApi,
+    private val sessions: SessionStore,
+) {
+    private val json = api.json
+    private val mutex = Mutex()
+    private val _state = MutableStateFlow(SyncState.Idle)
+    val syncState: StateFlow<SyncState> = _state
+
+    val session: Flow<Session?> = sessions.session
+
+    fun observe(kind: String): Flow<List<Item>> = dao.observeKind(kind).map { rows -> rows.map { it.toItem() } }
+
+    suspend fun get(id: String): Item? = dao.get(id)?.takeIf { !it.deleted }?.toItem()
+
+    suspend fun put(kind: String, data: JsonObject, id: String? = null): String {
+        val key = id ?: UUID.randomUUID().toString()
+        dao.upsert(listOf(ItemEntity(key, kind, data.toString(), deleted = false, updatedAt = now(), dirty = true)))
+        return key
+    }
+
+    suspend fun patch(id: String, changes: Map<String, JsonElement>) {
+        val cur = dao.get(id) ?: return
+        val merged = JsonObject(parse(cur.data) + changes)
+        dao.upsert(listOf(cur.copy(data = merged.toString(), updatedAt = now(), dirty = true)))
+    }
+
+    /** Soft delete so the deletion reaches the other devices. */
+    suspend fun remove(id: String) {
+        val cur = dao.get(id) ?: return
+        dao.upsert(listOf(cur.copy(deleted = true, updatedAt = now(), dirty = true)))
+    }
+
+    // ---------- auth ----------
+
+    suspend fun signIn(email: String, password: String) {
+        keep(api.signIn(email.trim(), password))
+        sessions.setLastPull(SessionStore.EPOCH)
+        sync()
+    }
+
+    suspend fun signOut() {
+        sync()
+        sessions.current()?.let { api.signOut(it.accessToken) }
+        sessions.clear()
+        dao.clear()
+        _state.value = SyncState.Idle
+    }
+
+    private suspend fun keep(r: AuthResponse) {
+        val name = r.user.metadata?.get("name")?.jsonPrimitive?.contentOrNull.orEmpty()
+        sessions.save(
+            Session(r.accessToken, r.refreshToken, System.currentTimeMillis() + r.expiresIn * 1000, r.user.id, r.user.email.orEmpty(), name),
+        )
+    }
+
+    private suspend fun validSession(): Session? {
+        val s = sessions.current() ?: return null
+        if (s.expiresAt - System.currentTimeMillis() > 60_000) return s
+        return try {
+            keep(api.refresh(s.refreshToken)); sessions.current()
+        } catch (e: ApiException) {
+            // A revoked or expired refresh token means the user has to sign in again.
+            if (e.status in 400..499) { sessions.clear(); dao.clear() }
+            null
+        }
+    }
+
+    // ---------- sync ----------
+
+    suspend fun sync(): Boolean = mutex.withLock {
+        val s = validSession() ?: return false
+        _state.value = SyncState.Running
+        return try {
+            val dirty = dao.dirty()
+            api.push(s.accessToken, dirty.map { ItemRow(it.id, s.userId, it.kind, parse(it.data), it.deleted, it.updatedAt) })
+            dirty.forEach { dao.markCleanOne(it.id, it.updatedAt) }
+
+            val last = sessions.lastPull()
+            // Look back 10 minutes like the web, to tolerate clock skew between devices.
+            val since = Instant.parse(normalize(last)).minusSeconds(600).toString()
+            val rows = api.pull(s.accessToken, since)
+            var max = last
+            val apply = rows.mapNotNull { r ->
+                if (isNewer(r.updatedAt, max)) max = r.updatedAt
+                val local = dao.get(r.id)
+                if (shouldApplyRemote(local?.dirty, local?.updatedAt, r.updatedAt)) {
+                    ItemEntity(r.id, r.kind, r.data.toString(), r.deleted, r.updatedAt, dirty = false)
+                } else null
+            }
+            if (apply.isNotEmpty()) dao.upsert(apply)
+            sessions.setLastPull(max)
+            _state.value = SyncState.Ok
+            true
+        } catch (e: java.io.IOException) {
+            _state.value = SyncState.Offline; false
+        } catch (e: Exception) {
+            _state.value = SyncState.Error; false
+        }
+    }
+
+    private fun ItemEntity.toItem() = Item(id, kind, parse(data), updatedAt)
+    private fun parse(s: String): JsonObject = runCatching { json.parseToJsonElement(s).jsonObject }.getOrDefault(JsonObject(emptyMap()))
+
+    companion object {
+        fun now(): String = Instant.now().toString()
+
+        /** Postgres may send `+00:00` offsets; [Instant.parse] needs a `Z`. */
+        fun normalize(ts: String): String = OffsetDateTime.parse(ts).toInstant().toString()
+
+        fun isNewer(a: String, b: String): Boolean =
+            OffsetDateTime.parse(a).toInstant().isAfter(OffsetDateTime.parse(b).toInstant())
+
+        /** Remote wins unless the local copy has unpushed edits or is already newer. */
+        fun shouldApplyRemote(localDirty: Boolean?, localUpdatedAt: String?, remoteUpdatedAt: String): Boolean {
+            if (localDirty == null || localUpdatedAt == null) return true
+            if (localDirty) return false
+            return isNewer(remoteUpdatedAt, localUpdatedAt)
+        }
+    }
+}

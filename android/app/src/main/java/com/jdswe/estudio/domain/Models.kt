@@ -1,0 +1,89 @@
+package com.jdswe.estudio.domain
+
+import com.jdswe.estudio.data.Item
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.temporal.TemporalAdjusters
+
+// Field names match the web app (see docs/ARCHITECTURE.md), so both clients read the same items.
+
+data class Task(
+    val id: String,
+    val title: String,
+    val subject: String,
+    val due: LocalDate?,
+    val time: String,
+    /** 1 low, 2 medium, 3 high. */
+    val prio: Int,
+    val notes: String,
+    val done: Boolean,
+)
+
+data class Habit(val id: String, val name: String, val icon: String, val order: Int, val log: Set<LocalDate>)
+
+data class FocusSession(val day: LocalDate?, val minutes: Int, val mode: String)
+
+data class Settings(val name: String = "", val goal: Int = 8, val focus: Int = 25)
+
+const val SETTINGS_ID = "00000000-0000-4000-8000-000000000001"
+
+private fun JsonObject.str(k: String) = this[k]?.let { (it as? JsonPrimitive)?.contentOrNull }.orEmpty()
+private fun JsonObject.int(k: String, def: Int) = (this[k] as? JsonPrimitive)?.intOrNull ?: (this[k] as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull()?.toInt() ?: def
+private fun JsonObject.bool(k: String) = (this[k] as? JsonPrimitive)?.booleanOrNull ?: false
+private fun day(s: String): LocalDate? = runCatching { LocalDate.parse(s) }.getOrNull()
+
+fun Item.toTask() = Task(
+    id, data.str("title"), data.str("subject"), day(data.str("due")), data.str("time"),
+    data.int("prio", 2), data.str("notes"), data.bool("done"),
+)
+
+fun Item.toHabit(): Habit {
+    val log = runCatching { data["log"]?.jsonObject }.getOrNull()
+        ?.filter { (it.value as? JsonPrimitive)?.booleanOrNull == true }
+        ?.keys?.mapNotNull { day(it) }?.toSet().orEmpty()
+    return Habit(id, data.str("name"), data.str("icon"), data.int("order", 0), log)
+}
+
+fun Item.toSession() = FocusSession(day(data.str("day")), data.int("minutes", 0), data.str("mode"))
+
+fun Item?.toSettings(): Settings = this?.let { Settings(data.str("name"), data.int("goal", 8), data.int("focus", 25)) } ?: Settings()
+
+// ---------- rules shared with the web ----------
+
+fun weekStart(d: LocalDate): LocalDate = d.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+
+enum class TaskGroup { Overdue, Today, ThisWeek, Later, NoDate }
+
+fun group(t: Task, today: LocalDate): TaskGroup {
+    val due = t.due ?: return TaskGroup.NoDate
+    val endOfWeek = weekStart(today).plusDays(6)
+    return when {
+        due.isBefore(today) -> TaskGroup.Overdue
+        due == today -> TaskGroup.Today
+        !due.isAfter(endOfWeek) -> TaskGroup.ThisWeek
+        else -> TaskGroup.Later
+    }
+}
+
+/** Consecutive days ending today (or yesterday, if today is not checked yet). */
+fun streak(days: Set<LocalDate>, today: LocalDate): Int {
+    var d = if (today in days) today else today.minusDays(1)
+    var n = 0
+    while (d in days) { n++; d = d.minusDays(1) }
+    return n
+}
+
+/** Average of the day's parts (pomodoro goal, tasks due today, habits), like the web gauge. */
+fun dayScore(pomos: Int, goal: Int, tasksDone: Int, tasksDue: Int, habitsDone: Int, habits: Int): Int {
+    val parts = mutableListOf(minOf(1.0, pomos.toDouble() / maxOf(1, goal)))
+    if (tasksDue > 0) parts += tasksDone.toDouble() / tasksDue
+    if (habits > 0) parts += habitsDone.toDouble() / habits
+    return Math.round(parts.average() * 100).toInt()
+}

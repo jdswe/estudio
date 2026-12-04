@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="Typos">
+    <string name="nav_home">Início</string>
+    <string name="nav_tasks">Tarefas</string>
+    <string name="nav_habits">Hábitos</string>
+    <string name="nav_account">Conta</string>
+    <string name="login_title">Bem-vindo de volta</string>
+    <string name="login_subtitle">Entre para sincronizar com sua conta do Estudio.</string>
+    <string name="login_hint">Use a mesma conta da web. Crie em jdswe.github.io/estudio.</string>
+    <string name="email">E-mail</string>
+    <string name="password">Senha</string>
+    <string name="show_password">Mostrar senha</string>
+    <string name="sign_in">Entrar</string>
+    <string name="err_credentials">E-mail ou senha incorretos.</string>
+    <string name="err_network">Sem conexão. Verifique sua internet e tente de novo.</string>
+    <string name="err_unknown">Algo deu errado. Tente de novo.</string>
+    <string name="good_morning">Bom dia</string>
+    <string name="good_afternoon">Boa tarde</string>
+    <string name="good_evening">Boa noite</string>
+    <string name="todays_progress">Progresso de hoje</string>
+    <string name="mood_great">Incrível</string>
+    <string name="mood_good">Bom</string>
+    <string name="mood_going">No caminho</string>
+    <string name="mood_start">Vamos começar</string>
+    <string name="legend_pomos" tools:ignore="PluralsCandidate">%1$d/%2$d pomodoros</string>
+    <string name="legend_tasks" tools:ignore="PluralsCandidate">%1$d/%2$d tarefas</string>
+    <string name="legend_habits" tools:ignore="PluralsCandidate">%1$d/%2$d hábitos</string>
+    <string name="focus_today">Foco hoje</string>
+    <string name="minutes_focused">Minutos de foco</string>
+    <string name="study_streak">Sequência de estudo</string>
+    <string name="due_this_week">Para esta semana</string>
+    <string name="tasks_summary" tools:ignore="PluralsCandidate">%1$d abertas · %2$d atrasadas</string>
+    <string name="filter_open">Abertas</string>
+    <string name="filter_done">Feitas</string>
+    <string name="group_overdue">Atrasadas</string>
+    <string name="group_today">Hoje</string>
+    <string name="group_week">Esta semana</string>
+    <string name="group_later">Depois</string>
+    <string name="group_nodate">Sem data</string>
+    <string name="empty_tasks">Nada pendente. Aproveite a vista.</string>
+    <string name="empty_done">Ainda não há tarefas feitas.</string>
+    <string name="new_task">Nova tarefa</string>
+    <string name="edit_task">Editar tarefa</string>
+    <string name="title">Título</string>
+    <string name="subject">Matéria</string>
+    <string name="notes">Notas</string>
+    <string name="priority">Prioridade</string>
+    <string name="prio_low">Baixa</string>
+    <string name="prio_medium">Média</string>
+    <string name="prio_high">Alta</string>
+    <string name="no_date">Sem data</string>
+    <string name="clear_date">Remover data</string>
+    <string name="today">Hoje</string>
+    <string name="untitled">Sem título</string>
+    <string name="mark_open">Marcar como aberta</string>
+    <string name="save">Salvar</string>
+    <string name="cancel">Cancelar</string>
+    <string name="delete">Excluir</string>
+    <string name="ok">OK</string>
+    <string name="delete_task_q">Excluir esta tarefa? Não dá para desfazer.</string>
+    <string name="habits_sub">Pequenas vitórias diárias que somam.</string>
+    <string name="empty_habits">Crie hábitos como \"Revisar 20 min\" ou \"Ler\".</string>
+    <string name="new_habit">Novo hábito</string>
+    <string name="edit_habit">Editar hábito</string>
+    <string name="name">Nome</string>
+    <string name="delete_habit_q">Excluir este hábito e seu histórico?</string>
+    <string name="sync_ok">Sincronizado</string>
+    <string name="sync_running">Sincronizando…</string>
+    <string name="sync_offline">Sem conexão: as mudanças ficam no celular</string>
+    <string name="sync_error">Falha na sincronização. Tente de novo.</string>
+    <string name="sync_idle">Ainda não sincronizado</string>
+    <string name="sync_now">Sincronizar</string>
+    <string name="sign_out">Sair</string>
+    <string name="sign_out_q">Sair neste celular? Seus dados ficam na sua conta.</string>
+    <plurals name="streak_days">
+        <item quantity="one">Sequência: %1$d dia</item>
+        <item quantity="many">Sequência: %1$d dias</item>
+        <item quantity="other">Sequência: %1$d dias</item>
+    </plurals>
+    <plurals name="overdue_n">
+        <item quantity="one">%1$d atrasada</item>
+        <item quantity="many">%1$d atrasadas</item>
+        <item quantity="other">%1$d atrasadas</item>
+    </plurals>
+</resources>

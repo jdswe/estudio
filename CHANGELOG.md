@@ -4,6 +4,10 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Added
+- Android app 0.1.0 (Kotlin, Jetpack Compose): sign in with the web account, Home, Tasks and Habits, offline first with background sync (#8, #9, #10, #11, #13, #14)
+- Android CI: unit tests, lint (warnings as errors) and a debug APK on every PR
+
 ### Fixed
 - QA round 1 (#28): habits and settings layout on phones, larger calendar labels with two-line event titles, proper card titles, real version in Settings
 - Loose helper texts replaced by a dismissible tip; secondary text larger and AA contrast in dark theme (#3)
