@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Estudio</title>
 <meta name="theme-color" content="#0a0c1c">
-<meta name="description" content="Pomodoro, tareas, horario y hábitos para estudiar.">
+<meta name="description" content="Pomodoro, tasks, calendar and habits for studying.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,8 +13,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Estudio">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/cormorant.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -29,12 +29,12 @@
 <div id="app">
   <nav class="rail" id="rail">
     <div class="rail-logo" aria-hidden="true" data-icon="logo"></div>
-    <a href="#inicio" data-route="inicio"><span class="ic" data-icon="home"></span><span class="lb">Inicio</span></a>
-    <a href="#foco" data-route="foco"><span class="ic" data-icon="focus"></span><span class="lb">Foco</span></a>
-    <a href="#tareas" data-route="tareas"><span class="ic" data-icon="tasks"></span><span class="lb">Tareas</span></a>
-    <a href="#horario" data-route="horario"><span class="ic" data-icon="calendar"></span><span class="lb">Horario</span></a>
-    <a href="#habitos" data-route="habitos"><span class="ic" data-icon="spark"></span><span class="lb">Hábitos</span></a>
-    <a href="#ajustes" data-route="ajustes" class="rail-end"><span class="ic" data-icon="settings"></span><span class="lb">Ajustes</span></a>
+    <a href="#inicio" data-route="inicio"><span class="ic" data-icon="home"></span><span class="lb">Home</span></a>
+    <a href="#foco" data-route="foco"><span class="ic" data-icon="focus"></span><span class="lb">Focus</span></a>
+    <a href="#tareas" data-route="tareas"><span class="ic" data-icon="tasks"></span><span class="lb">Tasks</span></a>
+    <a href="#calendario" data-route="calendario"><span class="ic" data-icon="calendar"></span><span class="lb">Calendar</span></a>
+    <a href="#habitos" data-route="habitos"><span class="ic" data-icon="spark"></span><span class="lb">Habits</span></a>
+    <a href="#ajustes" data-route="ajustes" class="rail-end"><span class="ic" data-icon="settings"></span><span class="lb">Settings</span></a>
   </nav>
   <div class="main">
     <header class="topbar">
@@ -42,9 +42,9 @@
       <div class="tb-mini" id="tbMini"></div>
       <div class="tb-right">
         <span class="tb-clock" id="tbClock">--:--</span>
-        <span class="sync-dot" id="syncDot" title="Sincronización"></span>
-        <button class="btn ghost small" data-action="lofi" id="tbMusic" title="Música lofi (M)">♪</button>
-        <button class="btn ghost small" data-action="aod" title="Modo reloj (R)">◐ Reloj</button>
+        <span class="sync-dot" id="syncDot" title="Sync"></span>
+        <button class="btn ghost small" data-action="lofi" id="tbMusic" title="Lofi (M)">♪</button>
+        <button class="btn ghost small" data-action="aod" id="tbClockBtn" title="Clock (R)">◐ Clock</button>
       </div>
     </header>
     <main id="view" tabindex="-1"></main>
@@ -60,16 +60,18 @@
     <div class="aod-date" id="aodDate"></div>
     <div class="aod-timer" id="aodTimer"></div>
     <div class="aod-next" id="aodNext"></div>
+    <div class="aod-quote" id="aodQuote"></div>
     <div class="aod-bot" id="aodBot"></div>
   </div>
-  <div class="aod-hint">toca para salir</div>
+  <div class="aod-hint" id="aodHint">tap to exit</div>
 </div>
 
 <div id="modal" class="modal hidden"><div class="modal-card" id="modalCard"></div></div>
 <div id="toast" class="toast hidden"></div>
-<div id="radio" class="radio hidden"><div class="radio-bar"><span>📻 Lofi Girl · en vivo</span><button class="btn ghost small" data-action="radio">✕</button></div><div id="radioFrame"></div></div>
+<div id="radio" class="radio hidden"><div class="radio-bar"><span>📻 Lofi Girl · live</span><button class="btn ghost small" data-action="radio">✕</button></div><div id="radioFrame"></div></div>
 
 <script src="config.js"></script>
+<script src="i18n.js"></script>
 <script src="scene.js"></script>
 <script src="lofi.js"></script>
 <script src="app.js"></script>
