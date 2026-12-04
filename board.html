@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Estudio · Whiteboard</title>
+<style>
+  html, body, #root { margin: 0; height: 100%; background: transparent; }
+  .boot { height: 100%; display: grid; place-items: center; font: 14px system-ui, sans-serif; color: #8a8a96; }
+</style>
+<script>window.EXCALIDRAW_ASSET_PATH = "https://esm.sh/@excalidraw/excalidraw@0.17.6/dist/";</script>
+<script type="importmap">
+{ "imports": {
+  "react": "https://esm.sh/react@18.3.1",
+  "react/jsx-runtime": "https://esm.sh/react@18.3.1/jsx-runtime",
+  "react-dom": "https://esm.sh/react-dom@18.3.1",
+  "react-dom/client": "https://esm.sh/react-dom@18.3.1/client"
+} }
+</script>
+</head>
+<body>
+<div id="root"><div class="boot">Loading whiteboard…</div></div>
+<script type="module">
+  // Pizarra Excalidraw (MIT). La app principal le pasa la escena y guarda los cambios (sincronizados con Supabase).
+  import React from "react";
+  import { createRoot } from "react-dom/client";
+  import EX from "https://esm.sh/@excalidraw/excalidraw@0.17.6?external=react,react-dom";
+  var Excalidraw = EX.Excalidraw;
+
+  var parentOrigin = location.origin, timer = null, lastJSON = "", root = createRoot(document.getElementById("root"));
+  function send(msg) { parent.postMessage(Object.assign({ src: "estudio-board" }, msg), parentOrigin); }
+
+  function mount(data) {
+    var scene = {};
+    try { scene = data.scene ? JSON.parse(data.scene) : {}; } catch (e) { scene = {}; }
+    lastJSON = data.scene || "";
+    var initial = { elements: scene.elements || [], files: scene.files || {}, appState: { viewBackgroundColor: (scene.appState && scene.appState.viewBackgroundColor) || "#ffffff", currentItemFontFamily: 1 }, scrollToContent: true };
+    root.render(React.createElement(Excalidraw, {
+      initialData: initial,
+      theme: data.theme === "dark" ? "dark" : "light",
+      langCode: data.lang === "es" ? "es-ES" : data.lang === "pt" ? "pt-BR" : "en",
+      UIOptions: { canvasActions: { loadScene: false, saveToActiveFile: false, export: { saveFileToDisk: true } } },
+      onChange: function (elements, appState, files) {
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          var live = elements.filter(function (el) { return !el.isDeleted; });
+          var used = {}; live.forEach(function (el) { if (el.fileId && files[el.fileId]) used[el.fileId] = files[el.fileId]; });
+          var json = JSON.stringify({ elements: live, appState: { viewBackgroundColor: appState.viewBackgroundColor }, files: used });
+          if (json !== lastJSON) { lastJSON = json; send({ type: "change", scene: json }); }
+        }, 700);
+      }
+    }));
+  }
+
+  window.addEventListener("message", function (e) {
+    if (e.origin !== parentOrigin || !e.data || e.data.src !== "estudio-app") return;
+    if (e.data.type === "load") mount(e.data);
+  });
+  send({ type: "ready" });
+</script>
+</body>
+</html>

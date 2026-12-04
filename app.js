@@ -56,6 +56,28 @@
     left: '<path d="m15 18-6-6 6-6"/>', right: '<path d="m9 18 6-6-6-6"/>',
     pin: '<path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>',
     flag: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/>',
+    database: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/>',
+    boxes: '<rect width="8" height="6" x="2" y="3" rx="1"/><rect width="8" height="6" x="14" y="15" rx="1"/><path d="M6 9v3a2 2 0 0 0 2 2h8"/><path d="M14 14l2-2-2-2"/>',
+    arrowlr: '<path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>',
+    workflow: '<rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/>',
+    circledot: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="1"/>',
+    server: '<rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 6h.01"/><path d="M6 18h.01"/>',
+    code: '<path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/>',
+    clip: '<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>',
+    folder: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+    folderplus: '<path d="M12 10v6"/><path d="M9 13h6"/><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+    dots: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
+    columns: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 3v18"/>',
+    sparkle: '<path d="M9.94 14.06 4 20"/><path d="m12 3 1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3z"/>',
+    board: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 7v7"/><path d="M12 7v4"/><path d="M16 7v9"/>',
+    note: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+    pen: '<path d="M12 20h9"/><path d="M16.38 3.62a1 1 0 0 1 3 3L7.37 18.64a2 2 0 0 1-.86.5l-2.87.84a.5.5 0 0 1-.62-.62l.84-2.87a2 2 0 0 1 .5-.86z"/>',
+    users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    grid: '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
+    search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+    trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+    eye: '<path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/>',
+    volume: '<path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/>',
     music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
     logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>',
     play: '<polygon points="6 3 20 12 6 21 6 3"/>',
@@ -106,7 +128,24 @@
 
   // ===================== tema =====================
   function theme() { return LS.getItem("es.theme") || "system"; }
+  var BGS = ["plain", "aurora", "sunset", "ocean", "forest", "dusk", "candy", "mint", "nebula", "grid", "dots", "paper", "landscape"], ACCENTS = { violet: "#7c6cff", blue: "#3b82f6", teal: "#14b8a6", green: "#22c55e", orange: "#f97316", pink: "#ec4899" };
+  function bgName() { return LS.getItem("es.bg") || "aurora"; }
+  function accentName() { return LS.getItem("es.accent") || "violet"; }
+  function applyBg() {
+    var h = document.documentElement, b = bgName(); h.setAttribute("data-bg", b); h.setAttribute("data-accent", accentName());
+    var L = $("#bgLayer"); if (!L) return;
+    if (b === "landscape" && window.Scene) { var ph = Scene.phaseFor(new Date().getHours()); if (L.getAttribute("data-ph") !== ph) { L.setAttribute("data-ph", ph); L.innerHTML = '<div class="bg-scene">' + Scene.art("auto") + "</div>"; } }
+    else if (L.getAttribute("data-ph")) { L.removeAttribute("data-ph"); L.innerHTML = "<i></i><i></i><i></i>"; }
+  }
+  function applyMode() {
+    var eng = (S().mode || "student") === "engineer";
+    document.documentElement.classList.toggle("mode-engineer", eng);
+    var nav = $("#nav"); if (!nav) return;
+    var order = eng ? ["inicio", "foco", "tareas", "proyectos", "notas", "calendario", "habitos"] : ["inicio", "foco", "tareas", "calendario", "proyectos", "notas", "habitos"];
+    order.forEach(function (r) { var a = $('[data-route="' + r + '"]', nav); if (a) nav.appendChild(a); });
+  }
   function applyTheme() {
+    applyBg();
     var t = theme(); if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", t);
     var m = $('meta[name="theme-color"]'); if (m) m.setAttribute("content", t === "light" ? "#f7f7f8" : "#09090b");
@@ -239,8 +278,9 @@
   function refreshBots() { var st = currentBotState(); $$(".bot").forEach(function (b) { b.setAttribute("class", "bot " + st); }); }
   function greeting() { var h = new Date().getHours(); return T(h < 12 ? "bit_gm" : h < 19 ? "bit_ga" : "bit_ge"); }
   function userName() { return S().name || (Sync.session && Sync.session.user.name) || ""; }
+  function firstName() { return (userName() || "").trim().split(/\s+/)[0] || ""; }
   function botLine() {
-    var h = new Date().getHours(), name = userName() ? ", " + userName() : "";
+    var h = new Date().getHours(), name = firstName() ? ", " + firstName() : "";
     var late = tasksLate().length, today = tasksToday().length, nx = nextItem();
     if (Timer.st.running && Timer.st.mode === "focus") return T("bit_focus");
     if (h >= 23 || h < 6) return T("bit_late_night", { name: esc(name) });
@@ -447,7 +487,7 @@
   views.inicio = function () {
     var now = new Date(), s = S(), p = pomosToday(), hb = habits(), wk = tasksThisWeek(), late = tasksLate().length;
     var weekMin = 0; for (var i = 0; i < 7; i++) weekMin += minutesOn(dkey(addDays(weekStart(dkey()), i)));
-    var name = userName();
+    var name = firstName();
     var head = pageHead(esc(greeting() + (name ? ", " + name : "")),
       esc(cap(longDate(now))) + (s.quotes ? '<span class="quote"> · “' + esc(quote()) + "”</span>" : ""),
       '<button class="btn" data-action="aod">' + icon("clock") + T("tile_clock") + '</button><button class="btn primary" data-action="new-task">' + icon("plus") + T("tile_task") + "</button>");
@@ -470,7 +510,7 @@
     var focus = '<div class="card">' + cardHead(T("tile_pomo"), '<a class="btn ghost small" href="#foco">' + T("open_focus") + icon("right") + "</a>") +
       '<div class="focus-mini"><div style="flex:1"><div class="t" id="homeTimer">' + mmss(Timer.remaining()) + '</div><div class="m">' + T(st.mode === "focus" ? "focus" : st.mode === "short" ? "short_break" : "long_break") + "</div></div>" +
       (st.running ? '<button class="btn" data-action="pause">' + icon("pause") + T("pause") + "</button>" : '<button class="btn primary" data-action="start">' + icon("play") + T("start") + "</button>") + "</div></div>";
-    var bit = '<div class="card">' + cardHead(T("assistant")) + '<div class="assistant">' + botSVG(currentBotState()) + '<div class="msg">' + botLine() + "</div></div></div>";
+    var bit = '<div class="card">' + cardHead(T("assistant"), '<button class="btn ghost small" data-action="bit">' + icon("sparkle") + T("bit_talk") + "</button>") + '<div class="assistant" data-action="bit" style="cursor:pointer">' + botSVG(currentBotState()) + '<div class="msg">' + botLine() + "</div></div></div>";
     var hdone = hb.filter(function (h) { return (h.data.log || {})[k]; }).length;
     var hab = '<div class="card">' + cardHead(T("habits_today"), '<span class="chip">' + hdone + "/" + hb.length + "</span>") +
       (hb.length ? hb.map(function (h) {
@@ -562,7 +602,7 @@
       return '<button class="' + (st.mode === m ? "on" : "") + '" data-action="mode" data-m="' + m + '">' + T(m === "focus" ? "m_focus" : m === "short" ? "m_short" : "m_long", { n: m === "focus" ? s.focus : m === "short" ? s.short : s.long }) + "</button>";
     }).join("") + "</div>" +
       '<div class="ring ' + (st.mode !== "focus" ? "brk" : "") + '"><svg viewBox="0 0 300 300"><defs>' +
-      '<linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c6cff"/><stop offset=".6" stop-color="#a78bfa"/><stop offset="1" stop-color="#f0abfc"/></linearGradient>' +
+      '<linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--accent)"/><stop offset="1" style="stop-color:var(--accent-2)"/></linearGradient>' +
       '<linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22c55e"/><stop offset="1" stop-color="#38bdf8"/></linearGradient></defs>' +
       '<circle class="track" cx="150" cy="150" r="140" fill="none" stroke-width="8"/>' +
       '<circle class="prog" id="ringProg" cx="150" cy="150" r="140" fill="none" stroke-width="8" stroke-dasharray="' + C + '" stroke-dashoffset="' + (C * (1 - frac)) + '"/></svg>' +
@@ -572,11 +612,9 @@
       '<button class="btn icon-only lg" data-action="skip" title="Skip">' + icon("skip") + "</button></div></div>";
     var side = '<div class="stack"><div class="card">' + cardHead(T("working_on")) + '<select data-action="pick-task"><option value="">' + T("no_task") + "</option>" + opts + "</select>" +
       '<div class="row" style="margin-top:14px"><span class="small muted">' + T("today_stats", { p: pomosToday(), m: minutesOn(dkey()) }) + "</span></div></div>" +
-      '<div class="card">' + cardHead(T("music"), '<span class="eq' + (Lofi.playing ? " on" : "") + '" id="eq"><i></i><i></i><i></i><i></i></span>') +
-      '<div class="row wrap"><button id="btnLofi" class="btn ' + (Lofi.playing ? "" : "primary") + '" data-action="lofi">' + (Lofi.playing ? icon("pause") + T("lofi_pause") : icon("play") + T("lofi_play")) + "</button>" +
-      '<button id="btnRain" class="btn ghost' + (Lofi.rain ? " on" : "") + '" data-action="rain">' + icon("rain") + T("rain") + '</button><button class="btn ghost" data-action="radio">' + icon("radio") + T("radio") + "</button></div>" +
-      '<div class="row" style="margin-top:14px"><span class="small muted">' + T("vol") + '</span><input type="range" min="0" max="1" step="0.05" value="' + Lofi.volume + '" data-action="vol" style="flex:1"></div>' +
-      '<p class="small muted" style="margin:10px 0 0">' + T("lofi_note") + "</p></div>" +
+      '<div class="card">' + cardHead(T("music"), '<button class="btn ghost small" data-action="music-panel">' + T("all_music") + icon("right") + "</button>") +
+      '<div id="focusPlayer">' + playerHTML(false) + "</div>" +
+      '<button id="btnRain" class="btn ghost small' + (Lofi.rain ? " on" : "") + '" data-action="rain" style="margin-top:12px">' + icon("rain") + T("rain") + "</button></div>" +
       '<div class="card">' + cardHead(T("clock_set")) + '<p class="small muted" style="margin:0 0 12px">' + T("clock_d") + '</p><button class="btn block" data-action="aod">' + icon("clock") + T("clock_screen") + "</button></div></div>";
     return pageHead(T("focus"), T("sub_focus")) + '<div class="focus-grid">' + timer + side + "</div>";
   };
@@ -614,7 +652,7 @@
         var a = Math.max(b.s, H0 * 60), e = Math.min(b.e, H1 * 60); if (e <= a) return;
         var w = 100 / b.lanes, top = (a - H0 * 60) / 60 * HOUR, hgt = Math.max(20, (e - a) / 60 * HOUR - 2);
         html += '<div class="cal-ev ' + b.kind + (b.type ? " t-" + b.type : "") + '" data-action="' + (b.kind === "class" ? "edit-class" : "edit-event") + '" data-id="' + b.id + '" style="top:' + top + "px;height:" + hgt + "px;left:calc(" + (b.lane * w) + "% + 2px);width:calc(" + w + "% - 4px);--c:" + b.color + '">' +
-          "<b>" + (b.kind === "event" ? icon("pin", "mini") : "") + esc(b.title) + "</b><span>" + fromMin(b.s) + "–" + fromMin(b.e) + (b.sub ? " · " + esc(b.sub) : "") + "</span></div>";
+          "<b>" + (b.kind === "event" ? icon(b.type === "meeting" ? "users" : "pin", "mini") : "") + esc(b.title) + "</b><span>" + fromMin(b.s) + "–" + fromMin(b.e) + (b.sub ? " · " + esc(b.sub) : "") + "</span></div>";
       });
       sessions().forEach(function (x) {
         if (x.data.day !== k || x.data.mode !== "focus") return; var end = new Date(x.data.at), e = end.getHours() * 60 + end.getMinutes(), a = e - x.data.minutes;
@@ -686,8 +724,13 @@
       '<div class="card set-card">' + cardHead(T("account")) + acct + "</div>" +
       '<div class="card set-card">' + cardHead(T("appearance")) +
       row(T("language"), T("lang_d"), segs(I18N.langs, I18N.lang, "lang", "l"), true) +
-      row(T("theme"), T("theme_d"), segs([["system", T("theme_system")], ["light", T("theme_light")], ["dark", T("theme_dark")]], theme(), "theme", "t"), true) + "</div>" +
-      '<div class="card set-card">' + cardHead(T("profile")) + row(T("s_name"), T("name_d"), '<input data-set="name" maxlength="40" value="' + esc(s.name) + '">') + "</div>" +
+      row(T("theme"), T("theme_d"), segs([["system", T("theme_system")], ["light", T("theme_light")], ["dark", T("theme_dark")]], theme(), "theme", "t"), true) +
+      '<div class="set-row col"><div class="lbl"><b>' + T("background") + "</b><span>" + T("background_d") + '</span></div><div class="bg-pick">' + BGS.map(function (b) { return '<button class="bg-opt' + (bgName() === b ? " on" : "") + '" data-action="set-bg" data-b="' + b + '"><span class="bg-sw bg-' + b + '"></span><small>' + T("bg_" + b) + "</small></button>"; }).join("") + "</div></div>" +
+      row(T("accent"), T("accent_d"), '<div class="acc-pick">' + Object.keys(ACCENTS).map(function (k) { return '<button class="acc' + (accentName() === k ? " on" : "") + '" data-action="set-accent" data-a="' + k + '" style="background:' + ACCENTS[k] + '" title="' + k + '"></button>'; }).join("") + "</div>", true) + "</div>" +
+      '<div class="card set-card">' + cardHead("Bit · AI") + row(T("ai_model"), T("ai_model_d"), segs([["claude", "Claude Haiku"], ["gemini", "Gemini"]], aiProvider(), "set-ai", "p"), true) + "</div>" +
+      '<div class="card set-card">' + cardHead(T("profile")) + row(T("s_name"), T("name_d"), '<input data-set="name" maxlength="40" value="' + esc(s.name) + '">') +
+      '<div class="set-row col"><div class="lbl"><b>' + T("mode") + "</b><span>" + T("mode_d") + '</span></div><div class="mode-pick">' +
+      [["student", "habits", "mode_student", "mode_student_d"], ["engineer", "code", "mode_engineer", "mode_engineer_d"]].map(function (m) { return '<button class="mode-opt' + ((s.mode || "student") === m[0] ? " on" : "") + '" data-action="set-mode" data-m="' + m[0] + '">' + icon(m[1]) + "<b>" + T(m[2]) + "</b><span>" + T(m[3]) + "</span></button>"; }).join("") + "</div></div></div>" +
       '<div class="card set-card">' + cardHead(T("focus_set")) +
       row(T("s_focus"), "", num("focus", s.focus)) + row(T("s_short"), "", num("short", s.short)) + row(T("s_long"), "", num("long", s.long)) +
       row(T("s_every"), "", num("longEvery", s.longEvery)) + row(T("s_goal"), "", num("goal", s.goal)) +
@@ -714,13 +757,15 @@
       '<span class="spacer"></span>' + (extra || "") + '<button class="btn ghost" data-action="close">' + T("cancel") + '</button><button class="btn primary" data-action="' + saveAction + '" data-id="' + (id || "") + '">' + T("save") + "</button></div>";
   }
   function taskForm(t) {
-    var d = t ? t.data : { title: "", subject: "", due: dkey(), time: "", prio: 2, notes: "" };
+    var d = t ? t.data : Object.assign({ title: "", subject: "", due: dkey(), time: "", prio: 2, notes: "" }, taskPreset || {}); taskPreset = null;
     var subs = {}; tasks().forEach(function (x) { if (x.data.subject) subs[x.data.subject] = 1; }); classes().forEach(function (c) { subs[c.data.name] = 1; });
     openModal("<h2>" + T(t ? "edit_task" : "new_task") + "</h2>" +
       '<label class="f">' + T("what") + '</label><input id="fTitle" value="' + esc(d.title) + '" placeholder="' + T("what_ph") + '">' +
-      '<label class="f">' + T("subject") + '</label><input id="fSub" list="subList" value="' + esc(d.subject) + '"><datalist id="subList">' + Object.keys(subs).map(function (s) { return '<option value="' + esc(s) + '">'; }).join("") + "</datalist>" +
+      '<label class="f">' + T((S().mode || "student") === "engineer" ? "area" : "subject") + '</label><input id="fSub" list="subList" value="' + esc(d.subject) + '"><datalist id="subList">' + Object.keys(subs).map(function (s) { return '<option value="' + esc(s) + '">'; }).join("") + "</datalist>" +
       '<div class="grid g2" style="gap:12px"><div><label class="f">' + T("due_date") + '</label><input id="fDue" type="date" value="' + esc(d.due || "") + '"></div><div><label class="f">' + T("time") + '</label><input id="fTime" type="time" value="' + esc(d.time || "") + '"></div></div>' +
       '<label class="f">' + T("priority") + '</label><div class="seg" id="fPrio">' + [[1, "low"], [2, "medium"], [3, "high"]].map(function (p) { return '<button type="button" class="' + ((d.prio || 2) === p[0] ? "on" : "") + '" data-action="prio" data-p="' + p[0] + '">' + T(p[1]) + "</button>"; }).join("") + "</div>" +
+      '<div class="grid g2" style="gap:12px"><div><label class="f">' + T("project") + '</label><select id="fProj"><option value="">—</option>' + projects().map(function (p) { return '<option value="' + p.id + '"' + (d.project === p.id ? " selected" : "") + ">" + esc(p.data.name) + "</option>"; }).join("") + "</select></div>" +
+      '<div><label class="f">' + T("status") + '</label><select id="fStatus">' + STATUSES.map(function (x) { var cur = d.done ? "done" : d.status || "todo"; return '<option value="' + x + '"' + (cur === x ? " selected" : "") + ">" + T("st_" + x) + "</option>"; }).join("") + "</select></div></div>" +
       '<label class="f">' + T("notes") + '</label><textarea id="fNotes" rows="3">' + esc(d.notes || "") + "</textarea>" +
       foot("del-task", t && t.id, (t && d.url ? '<a class="btn ghost" target="_blank" rel="noopener" href="' + esc(d.url) + '">' + icon("link") + "Canvas</a>" : "") +
         (t && d.due ? '<a class="btn ghost" target="_blank" rel="noopener" href="' + gcalLink(t) + '">' + icon("calendar") + "Google</a>" : ""), "save-task"));
@@ -740,12 +785,13 @@
     var d = ev ? ev.data : Object.assign({ title: "", type: "study", date: dkey(), start: "14:00", end: "15:00", color: COLORS[0], notes: "" }, pre || {});
     openModal("<h2>" + T(ev ? "edit_block" : "new_block_t") + "</h2>" +
       '<label class="f">' + T("block_title") + '</label><input id="eTitle" value="' + esc(d.title) + '" placeholder="' + T("block_ph") + '">' +
-      '<label class="f">' + T("type") + '</label><div class="seg" id="eType">' + [["study", "study_block"], ["busy", "busy"], ["personal", "personal"]].map(function (x) {
+      '<label class="f">' + T("type") + '</label><div class="seg" id="eType">' + [["study", "study_block"], ["meeting", "meeting"], ["busy", "busy"], ["personal", "personal"]].map(function (x) {
         return '<button type="button" class="' + (d.type === x[0] ? "on" : "") + '" data-action="prio" data-p="' + x[0] + '">' + T(x[1]) + "</button>";
       }).join("") + "</div>" +
       '<div class="g3c"><div><label class="f">' + T("date") + '</label><input id="eDate" type="date" value="' + d.date + '"></div><div><label class="f">' + T("start_t") + '</label><input id="eStart" type="time" value="' + d.start + '"></div><div><label class="f">' + T("end_t") + '</label><input id="eEnd" type="time" value="' + d.end + '"></div></div>' +
       '<label class="f">' + T("color") + "</label>" + swatches("eColor", d.color) +
-      '<label class="f">' + T("notes") + '</label><textarea id="eNotes" rows="2">' + esc(d.notes || "") + "</textarea>" + foot("del-event", ev && ev.id, "", "save-event"));
+      '<label class="f">' + T("meet_link") + '</label><input id="eLink" type="url" inputmode="url" placeholder="https://meet.google.com/…" value="' + esc(d.link || "") + '">' +
+      '<label class="f">' + T("notes") + '</label><textarea id="eNotes" rows="2">' + esc(d.notes || "") + "</textarea>" + foot("del-event", ev && ev.id, d.link ? '<a class="btn ghost" target="_blank" rel="noopener" href="' + esc(d.link) + '">' + icon("link") + T("join") + "</a>" : "", "save-event"));
   }
   function habitForm(h) {
     var d = h ? h.data : { name: "", icon: "📖" };
@@ -795,19 +841,77 @@
   }
 
   // ===================== música =====================
-  function musicUI() {
-    var b = $("#tbMusic"); if (b) { b.classList.toggle("on", Lofi.playing); b.innerHTML = Lofi.playing ? '<span class="eq on"><i></i><i></i><i></i><i></i></span>' : icon("music"); }
-    var p = $("#btnLofi"); if (p) { p.className = "btn " + (Lofi.playing ? "" : "primary"); p.innerHTML = Lofi.playing ? icon("pause") + T("lofi_pause") : icon("play") + T("lofi_play"); }
-    var r = $("#btnRain"); if (r) r.classList.toggle("on", Lofi.rain);
-    var e = $("#eq"); if (e) e.classList.toggle("on", Lofi.playing);
+  var STATIONS = [
+    ["rFZHOHl-L8A", "Lofi Girl", "lofi hip hop"], ["5yx6BWlEVcY", "Chillhop", "jazzy lofi"], ["7NOSDKb0HlU", "Chillhop", "lofi beats"],
+    ["N0snMcR6aaA", "Lofi Girl", "relaxing piano"], ["jXAEIWcGXwE", "Lofi Girl", "classical"], ["4xDzrJKXOOY", "Lofi Girl", "synthwave"],
+    ["JD-kMIpDfnY", "Lofi Girl", "sleep & chill"], ["4t4AQ15yj1M", "Lofi Girl", "christmas lofi"]
+  ];
+  var radioIdx = -1, panelOn = false;
+  function musicPrefs() { try { return JSON.parse(LS.getItem("es.music") || "{}"); } catch (e) { return {}; } }
+  function saveMusic() { LS.setItem("es.music", JSON.stringify({ vol: Lofi.volume, track: Lofi.track })); }
+  (function () { var m = musicPrefs(); if (typeof m.vol === "number") Lofi.setVolume(m.vol); if (typeof m.track === "number") Lofi.setTrack(m.track); })();
+  function nowPlaying() {
+    if (radioIdx >= 0) return { t: STATIONS[radioIdx][2], s: STATIONS[radioIdx][1] + " · " + T("live") };
+    return { t: Lofi.tracks[Lofi.track], s: "Bit's lofi · " + (Lofi.track + 1) + "/" + Lofi.tracks.length };
   }
-  function toggleRadio() {
+  function anyPlaying() { return Lofi.playing || radioIdx >= 0; }
+  function eqHTML() { return '<span class="eq on"><i></i><i></i><i></i><i></i></span>'; }
+  function playerHTML(big) {
+    var np = nowPlaying(), on = anyPlaying();
+    return '<div class="player' + (big ? " big" : "") + '"><div class="cover' + (on ? " on" : "") + '">' + (on ? eqHTML() : icon("music")) + '</div>' +
+      '<div class="np"><b>' + esc(np.t) + "</b><span>" + esc(np.s) + "</span></div>" +
+      '<div class="pctl"><button class="btn ghost icon-only small" data-action="m-prev" title="Previous">' + icon("left") + "</button>" +
+      '<button class="btn icon-only play-btn" data-action="m-play" title="Play / pause">' + icon(on ? "pause" : "play") + "</button>" +
+      '<button class="btn ghost icon-only small" data-action="m-next" title="Next">' + icon("right") + "</button></div></div>" +
+      '<div class="vol-row">' + icon("volume") + '<input type="range" min="0" max="1" step="0.02" value="' + Lofi.volume + '" data-action="vol" aria-label="' + T("vol") + '"><span class="vol-n" data-voln>' + Math.round(Lofi.volume * 100) + "</span></div>";
+  }
+  function panelHTML() {
+    var tr = Lofi.tracks.map(function (n, i) { var on = radioIdx < 0 && Lofi.track === i; return '<button class="m-item' + (on ? " on" : "") + '" data-action="m-track" data-i="' + i + '">' + (on && Lofi.playing ? eqHTML() : '<span class="m-n">' + (i + 1) + "</span>") + "<span>" + esc(n) + "</span></button>"; }).join("");
+    var st = STATIONS.map(function (x, i) { var on = radioIdx === i; return '<button class="m-item' + (on ? " on" : "") + '" data-action="m-radio" data-i="' + i + '">' + (on ? eqHTML() : icon("radio")) + "<span>" + esc(x[2]) + "<small>" + esc(x[1]) + "</small></span></button>"; }).join("");
+    return '<div class="mp-head"><b>' + T("music") + '</b><button class="btn ghost icon-only small" data-action="music-panel">' + icon("x") + "</button></div>" +
+      playerHTML(true) +
+      '<div class="mp-sec">' + T("bit_tracks") + ' <span class="muted">· offline</span></div><div class="m-list">' + tr + "</div>" +
+      '<div class="mp-sec">' + T("live_radio") + ' <span class="muted">· YouTube</span></div><div class="m-list">' + st + "</div>" +
+      '<button class="btn ghost block' + (Lofi.rain ? " on" : "") + '" data-action="rain" style="margin-top:12px">' + icon("rain") + T("rain") + "</button>";
+  }
+  function musicUI() {
+    var on = anyPlaying();
+    var b = $("#tbMusic"); if (b) { b.classList.toggle("on", on); b.innerHTML = on ? eqHTML() : icon("music"); }
+    var pn = $("#musicPanel"); if (pn && panelOn) pn.innerHTML = panelHTML();
+    var fp = $("#focusPlayer"); if (fp) fp.innerHTML = playerHTML(false);
+    var r = $("#btnRain"); if (r) r.classList.toggle("on", Lofi.rain);
+  }
+  function togglePanel(force) {
+    panelOn = force === undefined ? !panelOn : force;
+    var pn = $("#musicPanel");
+    if (!pn) { pn = document.createElement("div"); pn.id = "musicPanel"; pn.className = "mpanel hidden"; document.body.appendChild(pn); }
+    pn.classList.toggle("hidden", !panelOn);
+    if (panelOn) pn.innerHTML = panelHTML();
+  }
+  function radioCmd(func, args) { var f = $("#radioFrame iframe"); if (f) try { f.contentWindow.postMessage(JSON.stringify({ event: "command", func: func, args: args || [] }), "*"); } catch (e) { } }
+  function playRadio(i) {
     var box = $("#radio"), fr = $("#radioFrame");
-    if (box.classList.contains("hidden")) {
-      if (Lofi.playing) { Lofi.stop(); musicUI(); }
-      fr.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/jfKfPfyJRdk?autoplay=1&playsinline=1" title="Lofi Girl" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
-      box.classList.remove("hidden");
-    } else { fr.innerHTML = ""; box.classList.add("hidden"); }
+    if (Lofi.playing) Lofi.stop();
+    radioIdx = i;
+    fr.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + STATIONS[i][0] + '?autoplay=1&playsinline=1&enablejsapi=1" title="' + esc(STATIONS[i][2]) + '" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+    $(".radio-bar span", box).textContent = STATIONS[i][1] + " · " + STATIONS[i][2];
+    box.classList.remove("hidden");
+    var f = $("iframe", fr); f.addEventListener("load", function () { setTimeout(function () { radioCmd("setVolume", [Math.round(Lofi.volume * 100)]); }, 900); });
+    musicUI();
+  }
+  function stopRadio() { radioIdx = -1; $("#radioFrame").innerHTML = ""; $("#radio").classList.add("hidden"); musicUI(); }
+  function musicToggle() {
+    if (radioIdx >= 0) { stopRadio(); return; }
+    Lofi.toggle(); musicUI();
+  }
+  function musicStep(d) {
+    if (radioIdx >= 0) { playRadio((radioIdx + d + STATIONS.length) % STATIONS.length); return; }
+    Lofi.setTrack(Lofi.track + d); if (!Lofi.playing) Lofi.play(); saveMusic(); musicUI();
+  }
+  function setVol(v) {
+    Lofi.setVolume(v); radioCmd("setVolume", [Math.round(v * 100)]); saveMusic();
+    $$("[data-voln]").forEach(function (n) { n.textContent = Math.round(v * 100); });
+    $$('input[data-action="vol"]').forEach(function (n) { if (+n.value !== v) n.value = v; });
   }
   function toggleFullscreen() {
     var d = document, el = d.documentElement;
@@ -820,11 +924,12 @@
   }
 
   // ===================== render =====================
-  var NAV = { inicio: "nav_home", foco: "nav_focus", tareas: "nav_tasks", calendario: "nav_cal", habitos: "nav_habits", ajustes: "nav_settings" };
+  var NAV = { inicio: "nav_home", foco: "nav_focus", tareas: "nav_tasks", calendario: "nav_cal", proyectos: "nav_projects", notas: "nav_notes", pizarra: "nav_board", habitos: "nav_habits", ajustes: "nav_settings", mas: "nav_more" };
   function initial() { var n = userName() || (Sync.session ? Sync.session.user.email : ""); return n ? n.trim().charAt(0).toUpperCase() : "?"; }
   function chrome() {
     $$("[data-route]").forEach(function (a) { var r = a.getAttribute("data-route"), lb = $(".lb", a); if (lb) lb.textContent = T(NAV[r]); a.setAttribute("aria-label", T(NAV[r])); });
-    $("#navTools").textContent = T("tools"); $("#navClock").textContent = T("tile_clock");
+    applyMode();
+    $("#navTools").textContent = T("tools"); $("#navClock").textContent = T("tile_clock"); $("#navMusic").textContent = T("music");
     $("#tbClockBtn").innerHTML = icon("clock"); $("#radioClose").innerHTML = icon("x");
     var ses = Sync.session;
     $("#hAvatar").innerHTML = ses ? esc(initial()) : icon("user");
@@ -834,12 +939,14 @@
   function render() {
     if (!appOn) return;
     var r = (location.hash || "#inicio").slice(1); if (r === "horario") r = "calendario"; if (!views[r]) r = "inicio";
+    if (r === route && $("#view [data-keep]") && ($("#view [data-keep-always]") || (document.activeElement && document.activeElement.closest && document.activeElement.closest("[data-keep]")))) { clock(); return; }
     var changed = r !== route; route = r;
     var v = $("#view"), y = window.scrollY;
     v.innerHTML = views[r]();
     if (changed) { v.style.animation = "none"; v.offsetHeight; v.style.animation = ""; window.scrollTo(0, 0); calScrolled = false; } else window.scrollTo(0, y);
     $$("[data-route]").forEach(function (a) { a.classList.toggle("active", a.getAttribute("data-route") === r); });
     var n = tasksLate().length + tasksToday().length, nc = $("#navCount"); nc.textContent = n; nc.classList.toggle("hidden", !n);
+    if (r === "notas") { var dv = $("#diagView"), dc = $("#diagCode"); if (dv && dc) renderMermaid(dv, dc.value); renderMdDiagrams($("#notePrev")); }
     if (r === "calendario") {
       var sc = $("#calScroll");
       if (sc) { if (!calScrolled) { var now = new Date(); sc.scrollTop = Math.max(0, (now.getHours() - S().dayFrom - 1) * HOUR); calScrolled = true; } else sc.scrollTop = calRender.top || 0; sc.addEventListener("scroll", function () { calRender.top = sc.scrollTop; }); }
@@ -863,16 +970,562 @@
   }
   function syncLang() { var l = S().lang; if (l && l !== I18N.lang) { I18N.set(l); if (appOn) chrome(); } }
 
+
+  // ===================== proyectos, notas y pizarras =====================
+  var STATUSES = ["todo", "doing", "done"], taskPreset = null;
+  function projects() { return Store.list("project").sort(function (a, b) { return (a.data.order || 0) - (b.data.order || 0) || (a.data.name || "").localeCompare(b.data.name || ""); }); }
+  function notes() { return Store.list("note").sort(function (a, b) { return (b.data.pinned ? 1 : 0) - (a.data.pinned ? 1 : 0) || (b.updated_at || "").localeCompare(a.updated_at || ""); }); }
+  function boards() { return Store.list("board").sort(function (a, b) { return (b.updated_at || "").localeCompare(a.updated_at || ""); }); }
+  function projTasks(pid) { return tasks().filter(function (t) { return t.data.project === pid; }); }
+  function taskStatus(t) { return t.data.done ? "done" : t.data.status || "todo"; }
+  function projById(id) { var p = id ? Store.get(id) : null; return p && p.kind === "project" ? p : null; }
+  function projChip(id) { var p = projById(id); return p ? '<span class="chip"><i class="dot" style="background:' + p.data.color + '"></i>' + esc(p.data.name) + "</span>" : ""; }
+  function ago(iso) {
+    if (!iso) return ""; var m = Math.round((Date.now() - new Date(iso)) / 60000);
+    return m < 1 ? T("just_now") : m < 60 ? T("min_ago", { n: m }) : m < 1440 ? T("h_ago", { n: Math.round(m / 60) }) : fmt(new Date(iso), { day: "numeric", month: "short" });
+  }
+  var projSel = LS.getItem("es.proj") || "", noteSel = "", noteQ = "";
+
+  // ---- proyectos (tablero kanban) ----
+  views.proyectos = function () {
+    var ps = projects();
+    if (!projById(projSel)) projSel = ps.length ? ps[0].id : "";
+    var head = pageHead(T("projects"), T("sub_projects"), '<button class="btn primary" data-action="new-project">' + icon("plus") + T("new_project") + "</button>");
+    if (!ps.length) return head + '<div class="card">' + emptyBox("board", T("no_projects")) + '<div style="text-align:center;margin-top:-8px"><button class="btn primary" data-action="new-project">' + icon("plus") + T("new_project") + "</button></div></div>";
+    var tabs = '<div class="ptabs">' + ps.map(function (p) {
+      var n = projTasks(p.id).filter(function (t) { return !t.data.done; }).length;
+      return '<button class="ptab' + (p.id === projSel ? " on" : "") + '" data-action="pick-project" data-id="' + p.id + '"><i class="dot" style="background:' + p.data.color + '"></i>' + esc(p.data.name) + (n ? '<span class="count">' + n + "</span>" : "") + "</button>";
+    }).join("") + "</div>";
+    var p = projById(projSel), list = projTasks(p.id), done = list.filter(function (t) { return t.data.done; }).length;
+    var pct = list.length ? Math.round(done / list.length * 100) : 0;
+    var pn = notes().filter(function (n) { return n.data.project === p.id; }), pb = boards().filter(function (b) { return b.data.project === p.id; });
+    var info = '<div class="card proj-info"><div class="pi-main"><div class="pi-title"><i class="dot" style="background:' + p.data.color + '"></i><h2>' + esc(p.data.name) + "</h2></div>" +
+      (p.data.desc ? '<p class="muted">' + esc(p.data.desc) + "</p>" : "") +
+      '<div class="pi-prog"><div class="bar"><i style="width:' + pct + '%"></i></div><span class="small muted">' + T("x_of_y", { a: done, b: list.length }) + " · " + pct + "%</span></div></div>" +
+      '<div class="pi-side"><button class="btn ghost small" data-action="proj-notes" data-id="' + p.id + '">' + icon("note") + T("nav_notes") + " · " + pn.length + "</button>" +
+      '<button class="btn ghost small" data-action="proj-board" data-id="' + p.id + '">' + icon("pen") + T("nav_board") + " · " + pb.length + "</button>" +
+      '<button class="btn ghost small icon-only" data-action="edit-project" data-id="' + p.id + '" title="' + T("edit") + '">' + icon("settings") + "</button></div></div>";
+    var cols = STATUSES.map(function (st) {
+      var items = list.filter(function (t) { return taskStatus(t) === st; }).sort(function (a, b) { return taskDueMs(a) - taskDueMs(b); });
+      return '<div class="kcol" data-drop="' + st + '"><div class="kcol-head"><span class="kdot k-' + st + '"></span><b>' + T("st_" + st) + '</b><span class="count">' + items.length + '</span><span class="spacer"></span>' +
+        '<button class="btn ghost small icon-only" data-action="kadd" data-st="' + st + '" title="' + T("tile_task") + '">' + icon("plus") + "</button></div>" +
+        '<div class="kcards">' + items.map(kcard).join("") + (items.length ? "" : '<div class="kempty">' + T("drop_here") + "</div>") + "</div></div>";
+    }).join("");
+    return head + tabs + info + '<div class="kanban">' + cols + "</div>";
+  };
+  function kcard(t) {
+    var d = t.data, pr = d.prio || 2, st = taskStatus(t), i = STATUSES.indexOf(st);
+    var late = !d.done && d.due && taskDueMs(t) < Date.now();
+    return '<div class="kcard' + (d.done ? " done" : "") + '" draggable="true" data-drag="' + t.id + '"><div class="kc-t" data-action="edit-task" data-id="' + t.id + '">' + esc(d.title) + "</div>" +
+      '<div class="kc-m"><span class="badge prio-' + pr + '">' + T(pr === 3 ? "high" : pr === 1 ? "low" : "medium") + "</span>" + (d.due ? '<span class="' + (late ? "late" : "") + '">' + icon("calendar", "mini") + esc(relDay(d.due)) + (d.time ? " " + d.time : "") + "</span>" : "") +
+      '<span class="spacer"></span>' + (i > 0 ? '<button class="kmv" data-action="kmove" data-id="' + t.id + '" data-st="' + STATUSES[i - 1] + '" title="←">' + icon("left") + "</button>" : "") +
+      (i < 2 ? '<button class="kmv" data-action="kmove" data-id="' + t.id + '" data-st="' + STATUSES[i + 1] + '" title="→">' + icon("right") + "</button>" : "") + "</div></div>";
+  }
+  function moveTask(id, st) {
+    var t = Store.get(id); if (!t || taskStatus(t) === st) return;
+    Store.patch(id, { status: st, done: st === "done", doneAt: st === "done" ? new Date().toISOString() : "" });
+    if (st === "done") { celebrate(); chime("break"); }
+    render();
+  }
+  document.addEventListener("dragstart", function (e) { var c = e.target.closest && e.target.closest("[data-drag]"); if (!c) return; e.dataTransfer.setData("text/plain", c.getAttribute("data-drag")); c.classList.add("dragging"); });
+  document.addEventListener("dragend", function (e) { var c = e.target.closest && e.target.closest("[data-drag]"); if (c) c.classList.remove("dragging"); $$(".kcol.over").forEach(function (x) { x.classList.remove("over"); }); });
+  document.addEventListener("dragover", function (e) { var col = e.target.closest && e.target.closest("[data-drop]"); if (!col) return; e.preventDefault(); $$(".kcol.over").forEach(function (x) { if (x !== col) x.classList.remove("over"); }); col.classList.add("over"); });
+  document.addEventListener("drop", function (e) { var col = e.target.closest && e.target.closest("[data-drop]"); if (!col) return; e.preventDefault(); moveTask(e.dataTransfer.getData("text/plain"), col.getAttribute("data-drop")); });
+  function projectForm(p) {
+    var d = p ? p.data : { name: "", desc: "", color: COLORS[projects().length % COLORS.length] };
+    openModal("<h2>" + T(p ? "edit_project" : "new_project") + "</h2>" +
+      '<label class="f">' + T("name") + '</label><input id="pName" value="' + esc(d.name) + '" placeholder="' + T("project_ph") + '">' +
+      '<label class="f">' + T("description") + '</label><textarea id="pDesc" rows="2">' + esc(d.desc || "") + "</textarea>" +
+      '<label class="f">' + T("color") + "</label>" + swatches("pColor", d.color) + foot("del-project", p && p.id, "", "save-project"));
+  }
+
+  // ---- biblioteca: carpetas, notas (Markdown) y pizarras (Excalidraw) ----
+  var openFolders = JSON.parse(LS.getItem("es.open") || "{}"), folderSel = "", noteMode = LS.getItem("es.nmode") || "edit";
+  function folders() { return Store.list("folder").sort(function (a, b) { return (a.data.name || "").localeCompare(b.data.name || ""); }); }
+  function docs() { return Store.list("note").concat(Store.list("board"), Store.list("diagram")); }
+  function folderPath(fid) { var out = [], f = fid ? Store.get(fid) : null, guard = 0; while (f && f.kind === "folder" && guard++ < 20) { out.unshift(f); f = f.data.parent ? Store.get(f.data.parent) : null; } return out; }
+  function mdLite(src) {
+    var lines = String(src || "").split("\n"), out = [], i = 0, list = null;
+    function inline(x) {
+      x = esc(x);
+      return x.replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[^*])\*([^*]+)\*/g, "$1<i>$2</i>")
+        .replace(/~~(.+?)~~/g, "<s>$1</s>").replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+        .replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, '$1<a href="$2" target="_blank" rel="noopener">$2</a>');
+    }
+    function closeList() { if (list) { out.push("</" + list + ">"); list = null; } }
+    while (i < lines.length) {
+      var ln = lines[i], m;
+      if (/^```/.test(ln)) {
+        closeList(); var lang = ln.slice(3).trim(), code = []; i++;
+        while (i < lines.length && !/^```/.test(lines[i])) code.push(lines[i++]);
+        out.push('<pre data-lang="' + esc(lang) + '"><code>' + esc(code.join("\n")) + "</code></pre>"); i++; continue;
+      }
+      if (/^\s*\|.*\|\s*$/.test(ln) && i + 1 < lines.length && /^\s*\|?[\s:-]+\|[\s|:-]*$/.test(lines[i + 1])) {
+        closeList(); var row = function (r) { return r.trim().replace(/^\||\|$/g, "").split("|"); };
+        var th = row(ln).map(function (c) { return "<th>" + inline(c.trim()) + "</th>"; }).join(""); i += 2; var trs = "";
+        while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) { trs += "<tr>" + row(lines[i]).map(function (c) { return "<td>" + inline(c.trim()) + "</td>"; }).join("") + "</tr>"; i++; }
+        out.push('<div class="tbl"><table><thead><tr>' + th + "</tr></thead><tbody>" + trs + "</tbody></table></div>"); continue;
+      }
+      if ((m = ln.match(/^\s*[-*] \[( |x|X)\] (.*)$/))) { if (list !== "ul") { closeList(); out.push("<ul>"); list = "ul"; } out.push('<li class="todo' + (m[1] !== " " ? " ok" : "") + '" data-action="md-check" data-ln="' + i + '">' + inline(m[2]) + "</li>"); i++; continue; }
+      if ((m = ln.match(/^\s*[-*] (.*)$/))) { if (list !== "ul") { closeList(); out.push("<ul>"); list = "ul"; } out.push("<li>" + inline(m[1]) + "</li>"); i++; continue; }
+      if ((m = ln.match(/^\s*\d+[.)] (.*)$/))) { if (list !== "ol") { closeList(); out.push("<ol>"); list = "ol"; } out.push("<li>" + inline(m[1]) + "</li>"); i++; continue; }
+      if ((m = ln.match(/^\s*(?:Q|P):\s*(.+)$/)) && i + 1 < lines.length && /^\s*(?:A|R):\s*/.test(lines[i + 1])) {
+        closeList(); var ans = [lines[i + 1].replace(/^\s*(?:A|R):\s*/, "")]; i += 2;
+        while (i < lines.length && lines[i].trim() !== "" && !/^\s*(?:Q|P):/.test(lines[i]) && !/^#/.test(lines[i])) ans.push(lines[i++]);
+        out.push('<div class="fc" data-action="fc-flip"><div class="fc-q">' + inline(m[1]) + '</div><div class="fc-a">' + ans.map(inline).join("<br>") + '</div><span class="fc-hint">' + T("fc_tap") + "</span></div>"); continue;
+      }
+      closeList();
+      if ((m = ln.match(/^(#{1,4}) (.*)$/))) out.push("<h" + (m[1].length + 1) + ">" + inline(m[2]) + "</h" + (m[1].length + 1) + ">");
+      else if (/^(-{3,}|\*{3,})\s*$/.test(ln)) out.push("<hr>");
+      else if ((m = ln.match(/^> ?(.*)$/))) out.push("<blockquote>" + inline(m[1]) + "</blockquote>");
+      else if (ln.trim() === "") out.push('<div class="gap"></div>');
+      else out.push("<p>" + inline(ln) + "</p>");
+      i++;
+    }
+    closeList();
+    return out.join("");
+  }
+  function docIcon(x) { return x.kind === "board" ? "pen" : x.kind === "diagram" ? ((DIAGRAMS[x.data.type] || {}).ic || "workflow") : "note"; }
+  function docTitle(x) { return x.data.title || T("untitled"); }
+  function fileRow(x, depth, cur) {
+    return '<button class="tr-row file' + (cur && cur.id === x.id ? " on" : "") + '" style="--d:' + depth + '" data-action="open-doc" data-id="' + x.id + '"><span class="tr-caret"></span>' + icon(docIcon(x)) + '<span class="tr-name">' + esc(docTitle(x)) + "</span>" + (x.data.pinned ? icon("pin", "mini") : "") + "</button>";
+  }
+  function treeHTML(parent, depth, cur, ds) {
+    var html = "";
+    folders().filter(function (f) { return (f.data.parent || "") === parent; }).forEach(function (f) {
+      var open = !!openFolders[f.id], n = ds.filter(function (x) { return x.data.folder === f.id; }).length;
+      html += '<div class="tr-row folder' + (folderSel === f.id ? " sel" : "") + '" style="--d:' + depth + '" data-action="toggle-folder" data-id="' + f.id + '"><span class="tr-caret' + (open ? " open" : "") + '">' + icon("right") + "</span>" + icon("folder") +
+        '<span class="tr-name">' + esc(f.data.name) + '</span><span class="tr-n">' + (n || "") + '</span><span class="tr-acts"><span data-action="new-pick" data-id="' + f.id + '" title="' + T("nc_title") + '">' + icon("plus") + '</span><span data-action="folder-menu" data-id="' + f.id + '" title="' + T("edit") + '">' + icon("dots") + "</span></span></div>";
+      if (open) html += treeHTML(f.id, depth + 1, cur, ds);
+    });
+    ds.filter(function (x) { return (x.data.folder || "") === parent; }).sort(function (a, b) { return (b.data.pinned ? 1 : 0) - (a.data.pinned ? 1 : 0) || docTitle(a).localeCompare(docTitle(b)); }).forEach(function (x) { html += fileRow(x, depth, cur); });
+    return html;
+  }
+  views.notas = function () {
+    var ds = docs(), q = noteQ.toLowerCase();
+    var cur = noteSel ? Store.get(noteSel) : null; if (cur && ["note", "board", "diagram"].indexOf(cur.kind) < 0) cur = null;
+    var list;
+    if (q) {
+      var hits = ds.filter(function (x) { return (docTitle(x) + " " + (x.data.body || "")).toLowerCase().indexOf(q) >= 0; });
+      list = hits.length ? hits.map(function (x) { var fp = folderPath(x.data.folder).map(function (f) { return f.data.name; }).join(" / "); return fileRow(x, 0, cur).replace("</button>", (fp ? '<span class="tr-path">' + esc(fp) + "</span>" : "") + "</button>"); }).join("") : '<p class="small muted" style="padding:10px">' + T("no_results") + "</p>";
+    } else list = ds.length || folders().length ? treeHTML("", 0, cur, ds) : '<p class="small muted" style="padding:10px 12px">' + T("lib_empty") + "</p>";
+    var side = '<div class="n-side"><div class="n-tools"><div class="n-search">' + icon("search") + '<input id="noteQ" placeholder="' + T("search_notes") + '" value="' + esc(noteQ) + '"></div>' +
+      '<button class="btn ghost small icon-only" data-action="new-folder" title="' + T("new_folder") + '">' + icon("folderplus") + "</button></div>" +
+      '<div class="n-list tree" data-action="tree-bg">' + list + "</div>" +
+      '<div class="n-foot"><button class="btn primary small" data-action="new-pick" data-id="' + folderSel + '">' + icon("plus") + T("nc_new") + '</button><button class="btn ghost small" data-action="new-folder">' + icon("folderplus") + T("new_folder") + "</button></div></div>";
+    var ed;
+    if (cur) {
+      var d = cur.data, crumbs = folderPath(d.folder).map(function (f) { return esc(f.data.name); });
+      var folderOpts = '<option value="">' + T("root") + "</option>" + (function walk(par, pre) { return folders().filter(function (f) { return (f.data.parent || "") === par; }).map(function (f) { return '<option value="' + f.id + '"' + (d.folder === f.id ? " selected" : "") + ">" + pre + esc(f.data.name) + "</option>" + walk(f.id, pre + "— "); }).join(""); })("", "");
+      var bar = '<div class="n-bar"><button class="btn ghost small icon-only n-back" data-action="close-note">' + icon("left") + "</button>" +
+        '<select id="docFolder" class="small-sel" title="' + T("move_to") + '">' + folderOpts + "</select>" +
+        '<span class="spacer"></span><span class="small muted nowrap" id="noteSaved">' + ago(cur.updated_at) + "</span>";
+      if (cur.kind === "diagram") {
+        ed = '<div class="n-editor dged" data-keep>' + bar + '<a class="btn ghost small" target="_blank" rel="noopener" href="https://mermaid.js.org/intro/syntax-reference.html" title="Docs">' + T("syntax") + "</a>" +
+          '<button class="btn ghost small icon-only" data-action="dl-svg" title="SVG">' + icon("download") + '</button><button class="btn ghost small icon-only" data-action="del-note" title="' + T("delete") + '">' + icon("trash") + "</button></div>" +
+          '<input id="noteTitle" class="n-title small-t" placeholder="' + T("untitled") + '" value="' + esc(d.title || "") + '">' +
+          '<div class="n-panes"><textarea id="diagCode" class="n-body code" spellcheck="false">' + esc(d.code || "") + '</textarea><div class="mmd big" id="diagView"><div class="small muted">' + T("loading") + "</div></div></div></div>";
+      } else if (cur.kind === "board") {
+        ed = '<div class="n-editor wbed" data-keep data-keep-always>' + bar + '<button class="btn ghost small icon-only" data-action="del-note" title="' + T("delete") + '">' + icon("trash") + "</button></div>" +
+          '<input id="noteTitle" class="n-title small-t" placeholder="' + T("untitled") + '" value="' + esc(d.title || "") + '">' +
+          '<iframe id="wbFrame" class="wb-frame" src="board.html" title="Whiteboard"></iframe></div>';
+      } else {
+        var seg = '<div class="seg mini">' + [["edit", "pen"], ["split", "columns"], ["preview", "eye"]].map(function (m) { return '<button class="' + (noteMode === m[0] ? "on" : "") + '" data-action="note-mode" data-m="' + m[0] + '" title="' + T("mode_" + m[0]) + '">' + icon(m[1]) + "</button>"; }).join("") + "</div>";
+        ed = '<div class="n-editor mode-' + noteMode + '" data-keep>' + bar + seg +
+          '<select id="noteProj" class="small-sel hide-sm"><option value="">' + T("no_project") + "</option>" + projects().map(function (p) { return '<option value="' + p.id + '"' + (d.project === p.id ? " selected" : "") + ">" + esc(p.data.name) + "</option>"; }).join("") + "</select>" +
+          '<button class="btn ghost small icon-only' + (d.pinned ? " on" : "") + '" data-action="pin-note" title="' + T("pin") + '">' + icon("pin") + "</button>" +
+          '<button class="btn ghost small icon-only" data-action="ask-bit-note" title="Bit">' + icon("sparkle") + "</button>" +
+          '<button class="btn ghost small icon-only" data-action="del-note" title="' + T("delete") + '">' + icon("trash") + "</button></div>" +
+          '<input id="noteTitle" class="n-title" placeholder="' + T("untitled") + '" value="' + esc(d.title || "") + '">' +
+          '<div class="n-panes"><textarea id="noteBody" class="n-body" spellcheck="true" placeholder="' + T("note_ph") + '">' + esc(d.body || "") + "</textarea>" +
+          '<div class="n-preview md" id="notePrev">' + (mdLite(d.body) || '<p class="muted">' + T("empty_note") + "</p>") + "</div></div></div>";
+      }
+    } else ed = '<div class="n-editor n-none">' + emptyBox("note", T("pick_note")) + '<div class="row" style="justify-content:center;gap:8px;margin-top:-6px"><button class="btn primary" data-action="new-pick" data-id="' + folderSel + '">' + icon("plus") + T("nc_new") + '</button><button class="btn" data-action="new-folder">' + icon("folderplus") + T("new_folder") + "</button></div></div>";
+    return pageHead(T("nav_notes"), T("sub_notes"), '<button class="btn" data-action="new-folder">' + icon("folderplus") + T("new_folder") + '</button><button class="btn primary" data-action="new-pick" data-id="' + folderSel + '">' + icon("plus") + T("nc_new") + "</button>") + '<div class="notes' + (cur ? " editing" : "") + '">' + side + ed + "</div>";
+  };
+  var noteTimer = null;
+  function saveNoteSoon() {
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(function () {
+      var n = Store.get(noteSel); if (!n) return;
+      var t = $("#noteTitle"), b = $("#noteBody");
+      Store.put(n.kind, Object.assign({}, n.data, { title: t ? t.value : n.data.title, body: b ? b.value : n.data.body }), n.id);
+      var sv = $("#noteSaved"); if (sv) sv.textContent = T("saved");
+    }, 450);
+  }
+  document.addEventListener("input", function (e) {
+    var id = e.target.id;
+    if (id === "noteTitle" || id === "noteBody") { saveNoteSoon(); if (id === "noteBody") { var pv = $("#notePrev"); if (pv) { pv.innerHTML = mdLite(e.target.value); clearTimeout(pv._mt); pv._mt = setTimeout(function () { renderMdDiagrams(pv); }, 600); } } }
+    else if (id === "noteQ") { noteQ = e.target.value; var pos = e.target.selectionStart; render(); var q = $("#noteQ"); if (q) { q.focus(); q.setSelectionRange(pos, pos); } }
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.target.id !== "noteBody") return;
+    var ta = e.target;
+    if (e.key === "Tab") { e.preventDefault(); var st = ta.selectionStart; ta.setRangeText("  ", st, ta.selectionEnd, "end"); saveNoteSoon(); }
+    else if (e.key === "Enter") { // continuar listas
+      var before = ta.value.slice(0, ta.selectionStart), line = before.slice(before.lastIndexOf("\n") + 1), m = line.match(/^(\s*)([-*] \[[ xX]\] |[-*] |(\d+)[.)] )/);
+      if (!m) return;
+      e.preventDefault();
+      if (line.trim() === m[2].trim()) { ta.setRangeText("", ta.selectionStart - line.length, ta.selectionStart, "end"); }
+      else { var nxt = m[3] ? (+m[3] + 1) + ". " : m[2].replace(/\[[xX]\]/, "[ ]"); ta.setRangeText("\n" + m[1] + nxt, ta.selectionStart, ta.selectionEnd, "end"); }
+      ta.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+  });
+  document.addEventListener("change", function (e) {
+    if (e.target.id === "noteProj" && noteSel) Store.patch(noteSel, { project: e.target.value });
+    if (e.target.id === "docFolder" && noteSel) { var fd = e.target.value; Store.patch(noteSel, { folder: fd }); if (fd) openFolders[fd] = 1; folderPath(fd).forEach(function (f) { openFolders[f.id] = 1; }); LS.setItem("es.open", JSON.stringify(openFolders)); route = ""; render(); }
+  });
+  function newDoc(kind, pre) {
+    var base = kind === "board" ? { title: "", scene: "", project: "", folder: folderSel } : kind === "diagram" ? { title: "", type: "flow", code: "", project: "", folder: folderSel } : { title: "", body: "", project: "", pinned: false, folder: folderSel };
+    var n = Store.put(kind, Object.assign(base, pre || {}));
+    if (n.data.folder) { folderPath(n.data.folder).forEach(function (f) { openFolders[f.id] = 1; }); LS.setItem("es.open", JSON.stringify(openFolders)); }
+    noteSel = n.id; noteQ = ""; route = ""; if (location.hash !== "#notas") location.hash = "#notas"; else render();
+    setTimeout(function () { var t = $("#noteTitle"); if (t && !(pre && pre.title)) t.focus(); }, 60);
+    return n;
+  }
+  function newNote(pre) { return newDoc("note", pre); }
+  function folderForm(f, parent) {
+    var d = f ? f.data : { name: "", parent: parent || "" };
+    openModal("<h2>" + T(f ? "edit_folder" : "new_folder") + "</h2>" + '<label class="f">' + T("name") + '</label><input id="fdName" value="' + esc(d.name) + '" placeholder="' + T("folder_ph") + '">' +
+      (f ? "" : '<p class="small muted" style="margin:10px 0 0">' + T("inside") + ": " + (parent ? esc(folderPath(parent).map(function (x) { return x.data.name; }).join(" / ")) : T("root")) + "</p>") +
+      foot("del-folder", f && f.id, f ? '<button class="btn ghost" data-action="sub-folder" data-id="' + f.id + '">' + icon("folderplus") + T("subfolder") + "</button>" : "", "save-folder") + '<input type="hidden" id="fdParent" value="' + esc(d.parent || "") + '">');
+  }
+  // board <-> iframe
+  window.addEventListener("message", function (e) {
+    if (e.origin !== location.origin || !e.data || e.data.src !== "estudio-board") return;
+    var b = noteSel ? Store.get(noteSel) : null, fr = $("#wbFrame"); if (!b || b.kind !== "board" || !fr) return;
+    if (e.data.type === "ready") fr.contentWindow.postMessage({ src: "estudio-app", type: "load", scene: b.data.scene || "", theme: document.documentElement.getAttribute("data-theme"), lang: I18N.lang }, location.origin);
+    if (e.data.type === "change") { Store.put("board", Object.assign({}, Store.get(b.id).data, { scene: e.data.scene }), b.id); var sv = $("#noteSaved"); if (sv) sv.textContent = T("saved"); }
+  });
+  views.pizarra = function () { location.replace("#notas"); return views.notas(); };
+
+
+  // ---- diagramas (Mermaid): UML, ER, casos de uso, secuencia... ----
+  var DIAGRAMS = {
+    er: { ic: "database", code: "erDiagram\n  ESTUDIANTE ||--o{ INSCRIPCION : hace\n  CURSO ||--o{ INSCRIPCION : tiene\n  PROFESOR ||--|{ CURSO : dicta\n  ESTUDIANTE {\n    int id PK\n    string nombre\n    string correo\n  }\n  CURSO {\n    int id PK\n    string nombre\n    int creditos\n  }\n  INSCRIPCION {\n    int estudiante_id FK\n    int curso_id FK\n    date fecha\n  }\n  PROFESOR {\n    int id PK\n    string nombre\n  }" },
+    klass: { ic: "boxes", code: "classDiagram\n  class Usuario {\n    +int id\n    +String nombre\n    +login() bool\n  }\n  class Estudiante {\n    +String carrera\n    +inscribir(Curso c)\n  }\n  class Curso {\n    +String codigo\n    +int cupo\n  }\n  Usuario <|-- Estudiante\n  Estudiante \"*\" --> \"*\" Curso : inscribe" },
+    usecase: { ic: "users", code: "flowchart LR\n  E([\"🧑 Estudiante\"])\n  P([\"👩‍🏫 Profesor\"])\n  subgraph Sistema de cursos\n    U1((Inscribirse))\n    U2((Ver notas))\n    U3((Subir tarea))\n    U4((Calificar))\n  end\n  E --- U1\n  E --- U2\n  E --- U3\n  P --- U4\n  U3 -. include .-> U1" },
+    sequence: { ic: "arrowlr", code: "sequenceDiagram\n  actor U as Usuario\n  participant F as Frontend\n  participant A as API\n  participant DB as Base de datos\n  U->>F: Inicia sesión\n  F->>A: POST /login\n  A->>DB: SELECT usuario\n  DB-->>A: fila\n  A-->>F: 200 + token\n  F-->>U: Panel principal" },
+    flow: { ic: "workflow", code: "flowchart TD\n  A[Inicio] --> B{¿Hay tareas?}\n  B -- Sí --> C[Elegir la más urgente]\n  C --> D[Pomodoro 25 min]\n  D --> B\n  B -- No --> E[Descanso]" },
+    state: { ic: "circledot", code: "stateDiagram-v2\n  [*] --> Pendiente\n  Pendiente --> EnCurso : empezar\n  EnCurso --> Revision : terminar\n  Revision --> EnCurso : cambios\n  Revision --> Hecho : aprobar\n  Hecho --> [*]" },
+    arch: { ic: "server", code: "flowchart LR\n  subgraph Cliente\n    W[Web / PWA]\n    M[Móvil]\n  end\n  subgraph Backend\n    G[API Gateway] --> S1[Servicio de usuarios]\n    G --> S2[Servicio de tareas]\n  end\n  W --> G\n  M --> G\n  S1 --> DB[(PostgreSQL)]\n  S2 --> DB\n  S2 --> Q[[Cola de eventos]]" },
+    gantt: { ic: "calendar", code: "gantt\n  title Proyecto final\n  dateFormat YYYY-MM-DD\n  section Diseño\n  Requisitos      :a1, 2026-12-01, 4d\n  Modelo de datos :a2, after a1, 3d\n  section Desarrollo\n  Backend         :b1, after a2, 7d\n  Frontend        :b2, after a2, 8d\n  section Entrega\n  Pruebas y demo  :c1, after b2, 3d" }
+  };
+  var mermaidP = null, mermaidN = 0;
+  function loadMermaid() {
+    if (!mermaidP) mermaidP = import("https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs").then(function (m) { return m.default; });
+    return mermaidP.then(function (mm) {
+      var dark = document.documentElement.getAttribute("data-theme") === "dark";
+      mm.initialize({ startOnLoad: false, securityLevel: "strict", theme: dark ? "dark" : "default", fontFamily: "Geist, system-ui, sans-serif", themeVariables: { primaryColor: dark ? "#1d1b2e" : "#efedff", primaryBorderColor: getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#7c6cff", lineColor: dark ? "#8b8b96" : "#52525b" } });
+      return mm;
+    });
+  }
+  function renderMermaid(box, code) {
+    if (!box) return;
+    var my = ++mermaidN; box.setAttribute("data-n", my);
+    loadMermaid().then(function (mm) { return mm.render("mmd" + my, code); }).then(function (r) {
+      if (box.getAttribute("data-n") == my) { box.innerHTML = r.svg; box.classList.remove("err"); }
+    }).catch(function (err) {
+      if (box.getAttribute("data-n") == my) { box.classList.add("err"); var m = box.querySelector(".mmd-err") || document.createElement("div"); m.className = "mmd-err"; m.textContent = T("diagram_err") + " " + String((err && err.message) || err).split("\n")[0].slice(0, 160); if (!m.parentNode) box.appendChild(m); }
+      var junk = document.getElementById("dmmd" + my); if (junk) junk.remove();
+    });
+  }
+  function renderMdDiagrams(root) { $$('pre[data-lang="mermaid"]', root || document).forEach(function (pre) { var d = document.createElement("div"); d.className = "mmd"; pre.replaceWith(d); renderMermaid(d, pre.textContent); }); }
+  var diagTimer = null;
+  document.addEventListener("input", function (e) {
+    if (e.target.id !== "diagCode") return;
+    clearTimeout(diagTimer);
+    diagTimer = setTimeout(function () { var n = Store.get(noteSel); if (!n) return; Store.put("diagram", Object.assign({}, n.data, { code: e.target.value }), n.id); var sv = $("#noteSaved"); if (sv) sv.textContent = T("saved"); renderMermaid($("#diagView"), e.target.value); }, 350);
+  });
+  function newChooser(folder) {
+    var eng = (S().mode || "student") === "engineer";
+    var dg = Object.keys(DIAGRAMS).map(function (k) { return '<button class="nc-item" data-action="new-diagram" data-t="' + k + '" data-id="' + esc(folder || "") + '">' + icon(DIAGRAMS[k].ic) + "<b>" + T("dg_" + k) + "</b><span>" + T("dgd_" + k) + "</span></button>"; }).join("");
+    var basic = '<button class="nc-item" data-action="new-in" data-k="note" data-id="' + esc(folder || "") + '">' + icon("note") + "<b>" + T("note") + "</b><span>" + T("nc_note") + '</span></button><button class="nc-item" data-action="new-in" data-k="board" data-id="' + esc(folder || "") + '">' + icon("pen") + "<b>" + T("nav_board") + "</b><span>" + T("nc_board") + "</span></button>";
+    openModal("<h2>" + T("nc_title") + "</h2>" + (folder ? '<p class="small muted" style="margin:-4px 0 12px">' + icon("folder", "mini") + " " + esc(folderPath(folder).map(function (f) { return f.data.name; }).join(" / ")) + "</p>" : "") +
+      (eng ? '<div class="mp-sec">' + T("diagrams") + '</div><div class="nc-grid">' + dg + '</div><div class="mp-sec">' + T("docs") + '</div><div class="nc-grid">' + basic + "</div>"
+        : '<div class="nc-grid">' + basic + '</div><div class="mp-sec">' + T("diagrams") + '</div><div class="nc-grid">' + dg + "</div>") +
+      '<div class="modal-foot"><span class="spacer"></span><button class="btn" data-action="close-modal">' + T("cancel") + "</button></div>");
+  }
+  function downloadSVG() {
+    var svg = $("#diagView svg"), n = Store.get(noteSel); if (!svg || !n) return;
+    var blob = new Blob([new XMLSerializer().serializeToString(svg)], { type: "image/svg+xml" }), a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = (n.data.title || "diagram").replace(/[^\w\-áéíóúñ ]/gi, "_") + ".svg"; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  }
+
+  // ---- más (móvil) ----
+  views.mas = function () {
+    var items = [["#proyectos", "board", "nav_projects", "sub_projects"], ["#notas", "folder", "nav_notes", "sub_notes"], ["#habitos", "habits", "nav_habits", "sub_habits"], ["#ajustes", "settings", "nav_settings", "sub_settings"]];
+    return pageHead(T("nav_more")) + '<div class="more-grid">' + items.map(function (x) { return '<a class="more-item" href="' + x[0] + '">' + icon(x[1]) + "<b>" + T(x[2]) + "</b><span>" + T(x[3]) + "</span></a>"; }).join("") +
+      '<button class="more-item" data-action="music-panel">' + icon("music") + "<b>" + T("music") + "</b><span>" + T("all_music") + '</span></button><button class="more-item" data-action="aod">' + icon("clock") + "<b>" + T("clock_set") + "</b><span>" + T("clock_d") + "</span></button></div>";
+  };
+
+  function e_stop(el) { }
+  function studyAction(a, el, id) {
+    switch (a) {
+      case "new-project": projectForm(null); return true;
+      case "edit-project": projectForm(Store.get(id)); return true;
+      case "pick-project": projSel = id; LS.setItem("es.proj", id); render(); return true;
+      case "save-project":
+        var pn = $("#pName").value.trim(); if (!pn) { toast(T("t_need_title")); return true; }
+        var old = id ? Store.get(id) : null;
+        var p = Store.put("project", Object.assign({ order: projects().length }, old ? old.data : {}, { name: pn, desc: $("#pDesc").value.trim(), color: $("#pColor").getAttribute("data-color") }), id || null);
+        projSel = p.id; LS.setItem("es.proj", p.id); closeModal(); if (route !== "proyectos") location.hash = "#proyectos"; render(); return true;
+      case "del-project":
+        if (!confirm(T("t_del_project"))) return true;
+        projTasks(id).forEach(function (t) { Store.patch(t.id, { project: "" }); });
+        Store.remove(id); projSel = ""; closeModal(); render(); return true;
+      case "kadd": taskPreset = { project: projSel, status: el.getAttribute("data-st"), due: "" }; taskForm(null); return true;
+      case "kmove": moveTask(id, el.getAttribute("data-st")); return true;
+      case "proj-notes": noteQ = ""; var pnotes = notes().filter(function (n) { return n.data.project === id; }); if (pnotes.length) { noteSel = pnotes[0].id; route = ""; location.hash = "#notas"; render(); } else newNote({ project: id, title: (projById(id) || { data: {} }).data.name || "" }); return true;
+      case "proj-board": var pbs = boards().filter(function (b) { return b.data.project === id; }); if (pbs.length) { noteSel = pbs[0].id; route = ""; location.hash = "#notas"; render(); } else newDoc("board", { title: (projById(id) || { data: {} }).data.name || "", project: id }); return true;
+      case "new-note": newNote(); return true;
+      case "new-in": closeModal(); e_stop(el); if (el.getAttribute("data-id")) { folderSel = el.getAttribute("data-id"); openFolders[folderSel] = 1; LS.setItem("es.open", JSON.stringify(openFolders)); } newDoc(el.getAttribute("data-k") === "board" ? "board" : "note"); return true;
+      case "open-doc": noteSel = id; route = ""; render(); return true;
+      case "close-note": noteSel = ""; route = ""; render(); return true;
+      case "toggle-folder": if (openFolders[id] && folderSel === id) delete openFolders[id]; else openFolders[id] = 1; folderSel = id; LS.setItem("es.open", JSON.stringify(openFolders)); route = ""; render(); return true;
+      case "tree-bg": folderSel = ""; route = ""; render(); return true;
+      case "new-folder": folderForm(null, folderSel); return true;
+      case "sub-folder": folderForm(null, id); return true;
+      case "folder-menu": folderForm(Store.get(id)); return true;
+      case "save-folder":
+        var fdn = $("#fdName").value.trim(); if (!fdn) { toast(T("t_need_title")); return true; }
+        var ofd = id ? Store.get(id) : null, par = $("#fdParent").value;
+        var nf = Store.put("folder", Object.assign({}, ofd ? ofd.data : { parent: par }, { name: fdn }), id || null);
+        if (par) openFolders[par] = 1; openFolders[nf.id] = 1; folderSel = nf.id; LS.setItem("es.open", JSON.stringify(openFolders)); closeModal(); route = ""; render(); return true;
+      case "del-folder":
+        if (!confirm(T("t_del_folder"))) return true;
+        var dfp = (Store.get(id) || { data: {} }).data.parent || "";
+        docs().forEach(function (x) { if (x.data.folder === id) Store.patch(x.id, { folder: dfp }); });
+        folders().forEach(function (f) { if (f.data.parent === id) Store.patch(f.id, { parent: dfp }); });
+        Store.remove(id); folderSel = dfp; closeModal(); route = ""; render(); return true;
+      case "note-mode": noteMode = el.getAttribute("data-m"); LS.setItem("es.nmode", noteMode); var ne = $(".n-editor"); if (ne) { ne.className = ne.className.replace(/mode-\w+/, "mode-" + noteMode); $$(".seg.mini button", ne).forEach(function (b) { b.classList.toggle("on", b === el); }); } return true;
+      case "fc-flip": el.classList.toggle("open"); return true;
+      case "md-check":
+        var mb = $("#noteBody"), ln = +el.getAttribute("data-ln"); if (!mb) return true;
+        var ls = mb.value.split("\n"); ls[ln] = /\[ \]/.test(ls[ln]) ? ls[ln].replace("[ ]", "[x]") : ls[ln].replace(/\[[xX]\]/, "[ ]"); mb.value = ls.join("\n"); mb.dispatchEvent(new Event("input", { bubbles: true })); return true;
+      case "pin-note": var nn = Store.get(noteSel); Store.patch(noteSel, { pinned: !nn.data.pinned }); route = ""; render(); return true;
+      case "del-note": if (confirm(T("t_del_note"))) { Store.remove(noteSel); noteSel = ""; route = ""; render(); } return true;
+      case "new-board": newDoc("board"); return true;
+      case "new-pick": newChooser(el.getAttribute("data-id") || folderSel); return true;
+      case "new-diagram": closeModal(); var nf2 = el.getAttribute("data-id"); if (nf2) folderSel = nf2; var dt = el.getAttribute("data-t"); newDoc("diagram", { title: T("dg_" + dt), type: dt, code: DIAGRAMS[dt].code }); return true;
+      case "dl-svg": downloadSVG(); return true;
+      case "close-modal": closeModal(); return true;
+    }
+    return false;
+  }
+
+
+  // ===================== Bit con IA =====================
+  // El chat se guarda en este dispositivo. Los mensajes van a la función "bit" de Supabase, que llama al modelo.
+  var Chat = { msgs: JSON.parse(LS.getItem("es.chat") || "[]"), busy: false, file: null, open: false };
+  function chatSave() { if (Chat.msgs.length > 80) Chat.msgs = Chat.msgs.slice(firstUserText(Chat.msgs.length - 60)); LS.setItem("es.chat", JSON.stringify(Chat.msgs)); }
+  function firstUserText(from) { for (var i = Math.max(0, from); i < Chat.msgs.length; i++) { var m = Chat.msgs[i]; if (m.role === "user" && !(Array.isArray(m.content) && m.content[0] && m.content[0].type === "tool_result")) return i; } return 0; }
+  function aiProvider() { return LS.getItem("es.ai") || "claude"; }
+  function bitContext() {
+    var now = new Date(), lines = [];
+    lines.push("Today: " + dkey() + " (" + fmt(now, { weekday: "long" }) + "), time " + hm(now) + ", time zone " + (Intl.DateTimeFormat().resolvedOptions().timeZone || "") + ". App language: " + I18N.lang + ". Mode: " + (S().mode || "student") + ".");
+    var open = tasksOpen().slice(0, 120);
+    lines.push("Open tasks (" + open.length + "):");
+    open.forEach(function (t) { var d = t.data, p = projById(d.project); lines.push("- id=" + t.id + " | " + d.title + (d.due ? " | due " + d.due + (d.time ? " " + d.time : "") : "") + (d.subject ? " | subject " + d.subject : "") + (p ? " | project " + p.data.name : "") + " | " + taskStatus(t) + " | prio " + (d.prio || 2)); });
+    var ps = projects(); if (ps.length) lines.push("Projects: " + ps.map(function (p) { return p.data.name; }).join("; "));
+    var fs = folders(); if (fs.length) lines.push("Folders: " + fs.map(function (f) { return folderPath(f.id).map(function (x) { return x.data.name; }).join("/"); }).join("; "));
+    var subj = {}; tasks().forEach(function (t) { if (t.data.subject) subj[t.data.subject] = 1; }); classes().forEach(function (c) { subj[c.data.name] = 1; });
+    if (Object.keys(subj).length) lines.push("Subjects: " + Object.keys(subj).join("; "));
+    var cl = classes(); if (cl.length) lines.push("Weekly classes: " + cl.map(function (c) { return c.data.name + " " + ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][c.data.day] + " " + c.data.start + "-" + c.data.end; }).join("; "));
+    var a = dkey(), b = dkey(addDays(new Date(), 14)), evs = events().filter(function (e) { return e.data.date >= a && e.data.date <= b; }).sort(function (x, y) { return (x.data.date + x.data.start).localeCompare(y.data.date + y.data.start); });
+    if (evs.length) lines.push("Calendar next 14 days: " + evs.map(function (e) { return e.data.date + " " + e.data.start + "-" + e.data.end + " " + e.data.title + " (" + (e.data.type || "study") + ")"; }).join("; "));
+    return "<context>\n" + lines.join("\n") + "\n</context>";
+  }
+  // --- aplicar las acciones que pide el modelo ---
+  function projByName(name, create) {
+    if (!name) return ""; var n = name.trim().toLowerCase();
+    var p = projects().filter(function (x) { return (x.data.name || "").trim().toLowerCase() === n; })[0];
+    if (!p && create) p = Store.put("project", { name: name.trim(), desc: "", color: COLORS[projects().length % COLORS.length], order: projects().length });
+    return p ? p.id : "";
+  }
+  function folderByPath(path) {
+    if (!path) return ""; var parent = "";
+    String(path).split("/").map(function (x) { return x.trim(); }).filter(Boolean).forEach(function (name) {
+      var f = folders().filter(function (x) { return (x.data.parent || "") === parent && (x.data.name || "").toLowerCase() === name.toLowerCase(); })[0];
+      if (!f) f = Store.put("folder", { name: name, parent: parent });
+      parent = f.id;
+    });
+    return parent;
+  }
+  var DATE_RE = /^\d{4}-\d{2}-\d{2}$/, TIME_RE = /^\d{2}:\d{2}$/;
+  function applyTool(name, inp) {
+    inp = inp || {};
+    function str(v) { return typeof v === "string" ? v.trim() : ""; }
+    switch (name) {
+      case "create_task":
+        if (!str(inp.title)) return { ok: false, msg: "title is required" };
+        var st = inp.status === "doing" ? "doing" : "todo";
+        var t = Store.put("task", { title: str(inp.title), subject: str(inp.subject), due: DATE_RE.test(inp.due) ? inp.due : "", time: TIME_RE.test(inp.time) ? inp.time : "", prio: [1, 2, 3].indexOf(inp.priority) >= 0 ? inp.priority : 2, notes: str(inp.notes), project: projByName(str(inp.project), true), status: st, done: false });
+        return { ok: true, msg: "created task id=" + t.id, card: { ic: "tasks", t: T("bit_task"), s: t.data.title + (t.data.due ? " · " + relDay(t.data.due) + (t.data.time ? " " + t.data.time : "") : ""), href: "#tareas" } };
+      case "update_task": case "complete_task":
+        var x = Store.get(str(inp.id)); if (!x || x.kind !== "task") return { ok: false, msg: "no task with that id" };
+        var ch = {};
+        if (name === "complete_task" || inp.status === "done") { ch.done = true; ch.status = "done"; ch.doneAt = new Date().toISOString(); }
+        else if (inp.status) { ch.status = inp.status; ch.done = false; ch.doneAt = ""; }
+        if (str(inp.title)) ch.title = str(inp.title);
+        if (typeof inp.due === "string") ch.due = DATE_RE.test(inp.due) ? inp.due : "";
+        if (typeof inp.time === "string") ch.time = TIME_RE.test(inp.time) ? inp.time : "";
+        if (typeof inp.subject === "string") ch.subject = str(inp.subject);
+        if ([1, 2, 3].indexOf(inp.priority) >= 0) ch.prio = inp.priority;
+        if (typeof inp.project === "string") ch.project = projByName(str(inp.project), true);
+        if (typeof inp.notes === "string") ch.notes = inp.notes;
+        Store.patch(x.id, ch);
+        return { ok: true, msg: "updated", card: { ic: ch.done ? "check" : "tasks", t: T(ch.done ? "bit_done" : "bit_updated"), s: Store.get(x.id).data.title, href: "#tareas" } };
+      case "create_event":
+        if (!str(inp.title) || !DATE_RE.test(inp.date) || !TIME_RE.test(inp.start)) return { ok: false, msg: "title, date (YYYY-MM-DD) and start (HH:MM) are required" };
+        var end = TIME_RE.test(inp.end) && toMin(inp.end) > toMin(inp.start) ? inp.end : fromMin(Math.min(toMin(inp.start) + 60, 1439));
+        var ty = ["meeting", "study", "busy", "personal"].indexOf(inp.type) >= 0 ? inp.type : "study";
+        var ev = Store.put("event", { title: str(inp.title), type: ty, date: inp.date, start: inp.start, end: end, color: ty === "meeting" ? COLORS[4 % COLORS.length] : COLORS[0], notes: str(inp.notes), link: /^https?:\/\//.test(str(inp.link)) ? str(inp.link) : "" });
+        return { ok: true, msg: "created event id=" + ev.id, card: { ic: ty === "meeting" ? "users" : "calendar", t: T(ty === "meeting" ? "meeting" : "bit_event"), s: ev.data.title + " · " + relDay(ev.data.date) + " " + ev.data.start, href: "#calendario" } };
+      case "create_project":
+        if (!str(inp.name)) return { ok: false, msg: "name is required" };
+        var pid = projByName(str(inp.name), true); if (str(inp.description)) Store.patch(pid, { desc: str(inp.description) });
+        return { ok: true, msg: "project id=" + pid, card: { ic: "board", t: T("bit_project"), s: str(inp.name), href: "#proyectos", pid: pid } };
+      case "create_note":
+        if (!str(inp.title)) return { ok: false, msg: "title is required" };
+        var nt = Store.put("note", { title: str(inp.title), body: typeof inp.body === "string" ? inp.body : "", folder: folderByPath(str(inp.folder)), project: projByName(str(inp.project), false), pinned: false });
+        return { ok: true, msg: "created note id=" + nt.id, card: { ic: "note", t: T("bit_note"), s: nt.data.title + (inp.folder ? " · " + inp.folder : ""), doc: nt.id } };
+    }
+    return { ok: false, msg: "unknown tool" };
+  }
+  // --- red ---
+  function bitCall() {
+    return Sync.refresh().then(function () {
+      return fetch(CFG.supabaseUrl + "/functions/v1/bit", { method: "POST", headers: { apikey: CFG.supabaseKey, Authorization: "Bearer " + Sync.session.access_token, "Content-Type": "application/json" }, body: JSON.stringify({ provider: aiProvider(), messages: Chat.msgs.filter(function (m) { return !m.local; }).map(function (m) { return { role: m.role, content: m.content }; }) }) });
+    }).then(function (r) { return r.json().then(function (j) { j._status = r.status; return j; }); });
+  }
+  function bitError(j) {
+    var e = (j && j.error) || "net";
+    var k = e === "missing_key" ? "bit_err_key" : e === "bad_key" ? "bit_err_badkey" : e === "rate_limited" ? "bit_err_rate" : e === "unauthorized" ? "bit_err_auth" : e === "too_long" ? "bit_err_long" : (j && j._status === 404) ? "bit_err_deploy" : "bit_err";
+    Chat.msgs.push({ role: "assistant", local: true, content: [{ type: "text", text: T(k, { p: aiProvider() === "gemini" ? "GEMINI_API_KEY" : "ANTHROPIC_API_KEY" }) }] });
+  }
+  function bitLoop(rounds) {
+    return bitCall().then(function (j) {
+      if (!j || j.error || !j.content) { bitError(j); return; }
+      if (j.stop_reason === "refusal") { Chat.msgs.push({ role: "assistant", local: true, content: [{ type: "text", text: T("bit_refusal") }] }); return; }
+      Chat.msgs.push({ role: "assistant", content: j.content });
+      var uses = j.content.filter(function (b) { return b.type === "tool_use"; });
+      if (!uses.length) return;
+      var results = [], cards = [];
+      uses.forEach(function (u) { var r; try { r = applyTool(u.name, u.input); } catch (err) { r = { ok: false, msg: String(err.message || err) }; } results.push({ type: "tool_result", tool_use_id: u.id, content: r.msg, is_error: !r.ok }); if (r.card) cards.push(r.card); });
+      Chat.msgs.push({ role: "user", content: results, cards: cards });
+      chatSave(); render(); drawChat();
+      if (rounds > 0) return bitLoop(rounds - 1);
+    });
+  }
+  function bitSend(text) {
+    text = (text || "").trim(); var f = Chat.file;
+    if ((!text && !f) || Chat.busy) return;
+    if (!Sync.session) { toast(T("bit_need_acct"), 3500); return; }
+    if (!navigator.onLine) { toast(T("bit_offline")); return; }
+    var content = [{ type: "text", text: bitContext() }];
+    if (f) content.push({ type: "text", text: "<document name=\"" + f.name.replace(/"/g, "") + "\">\n" + f.text + "\n</document>" });
+    content.push({ type: "text", text: text || T("bit_doc_default") });
+    Chat.msgs.push({ role: "user", content: content, show: text, fileName: f ? f.name : "" });
+    Chat.file = null; Chat.busy = true; chatSave(); drawChat();
+    bitLoop(4).catch(function () { bitError(null); }).then(function () { Chat.busy = false; chatSave(); drawChat(); render(); });
+  }
+  // --- archivos: PDF (pdf.js), texto y Markdown ---
+  function readFile(file) {
+    if (/\.pdf$/i.test(file.name) || file.type === "application/pdf") {
+      return import("https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs").then(function (pdfjs) {
+        pdfjs.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
+        return file.arrayBuffer().then(function (buf) { return pdfjs.getDocument({ data: buf }).promise; }).then(function (doc) {
+          var pages = [], n = Math.min(doc.numPages, 80);
+          var next = function (i) { if (i > n) return Promise.resolve(pages.join("\n\n")); return doc.getPage(i).then(function (pg) { return pg.getTextContent(); }).then(function (tc) { pages.push("[page " + i + "]\n" + tc.items.map(function (it) { return it.str + (it.hasEOL ? "\n" : " "); }).join("")); return next(i + 1); }); };
+          return next(1);
+        });
+      });
+    }
+    return file.text();
+  }
+  // --- interfaz ---
+  function chatHTML() {
+    var out = [];
+    Chat.msgs.forEach(function (m) {
+      if (m.role === "user") {
+        if (m.cards && m.cards.length) out.push('<div class="bit-cards">' + m.cards.map(function (c) { return '<a class="bit-card" ' + (c.doc ? 'data-action="open-doc" data-id="' + c.doc + '" href="#notas"' : c.pid ? 'data-action="pick-project" data-id="' + c.pid + '" href="#proyectos"' : 'href="' + c.href + '"') + ">" + icon(c.ic) + "<span><b>" + esc(c.t) + "</b>" + esc(c.s) + "</span></a>"; }).join("") + "</div>");
+        else if (typeof m.show === "string") out.push('<div class="bm me">' + (m.fileName ? '<div class="bm-file">' + icon("note") + esc(m.fileName) + "</div>" : "") + (m.show ? esc(m.show).replace(/\n/g, "<br>") : "") + "</div>");
+      } else {
+        var txt = (m.content || []).filter(function (b) { return b.type === "text" && b.text; }).map(function (b) { return b.text; }).join("\n\n");
+        if (txt) out.push('<div class="bm ai md' + (m.local ? " sys" : "") + '">' + mdLite(txt) + "</div>");
+      }
+    });
+    if (Chat.busy) out.push('<div class="bm ai typing"><i></i><i></i><i></i></div>');
+    return out.join("");
+  }
+  function drawChat() {
+    var p = $("#bitPanel"); if (!p || !Chat.open) return;
+    var log = $("#bitLog", p);
+    var hasMsgs = Chat.msgs.some(function (m) { return typeof m.show === "string" || m.role === "assistant"; });
+    log.innerHTML = hasMsgs || Chat.busy ? chatHTML() : '<div class="bit-hello">' + botSVG("happy") + "<b>" + T("bit_hi", { n: firstName() ? ", " + esc(firstName()) : "" }) + "</b><p>" + T("bit_intro") + '</p><div class="bit-sugg">' +
+      ["bit_s1", "bit_s2", "bit_s3", "bit_s4"].map(function (k) { return '<button data-action="bit-sugg" data-t="' + esc(T(k)) + '">' + esc(T(k)) + "</button>"; }).join("") + "</div></div>";
+    log.scrollTop = log.scrollHeight;
+    var fc = $("#bitFile", p); fc.classList.toggle("hidden", !Chat.file); if (Chat.file) fc.innerHTML = '<div class="bf-name">' + icon("note") + "<span>" + esc(Chat.file.name) + "</span><button data-action=\"bit-unfile\">" + icon("x") + '</button></div><div class="bf-chips">' +
+      [["bit_do_study", "note"], ["bit_do_cards", "boxes"], ["bit_do_tasks", "check"]].map(function (k) { return '<button data-action="bit-do" data-t="' + esc(T(k[0] + "_t")) + '">' + icon(k[1]) + esc(T(k[0])) + "</button>"; }).join("") + "</div>";
+    $("#bitSend", p).disabled = Chat.busy;
+    var who = $("#bitWho", p); if (who) who.innerHTML = (aiProvider() === "gemini" ? "Gemini" : "Claude Haiku") + " ⇄";
+  }
+  function toggleChat(force) {
+    Chat.open = force === undefined ? !Chat.open : force;
+    var p = $("#bitPanel");
+    if (!p) {
+      p = document.createElement("div"); p.id = "bitPanel"; p.className = "bitpanel hidden";
+      p.innerHTML = '<div class="bit-head">' + '<span class="bit-av">' + botSVG("idle") + '</span><div><b>Bit</b><button type="button" id="bitWho" class="bit-who" data-action="ai-swap" title="Claude Haiku / Gemini"></button></div><span class="spacer"></span>' +
+        '<button class="btn ghost small icon-only" data-action="bit-clear" title="' + T("bit_clear") + '">' + icon("trash") + '</button><button class="btn ghost small icon-only" data-action="bit-close">' + icon("x") + "</button></div>" +
+        '<div class="bit-log" id="bitLog"></div><div class="bit-file hidden" id="bitFile"></div>' +
+        '<form class="bit-input" id="bitForm"><label class="btn ghost icon-only" title="PDF / .txt / .md">' + icon("clip") + '<input type="file" id="bitAttach" accept=".pdf,.txt,.md,.csv,application/pdf,text/*" hidden></label>' +
+        '<textarea id="bitText" rows="1" placeholder="' + T("bit_ph") + '"></textarea><button class="btn primary icon-only" id="bitSend" type="submit">' + icon("arrow") + "</button></form>";
+      document.body.appendChild(p);
+    }
+    p.classList.toggle("hidden", !Chat.open);
+    document.body.classList.toggle("bit-open", Chat.open);
+    if (Chat.open) { drawChat(); setTimeout(function () { var t = $("#bitText"); if (t && window.innerWidth > 900) t.focus(); }, 50); }
+  }
+  document.addEventListener("submit", function (e) { if (e.target.id === "bitForm") { e.preventDefault(); var t = $("#bitText"); var v = t.value; t.value = ""; t.style.height = ""; bitSend(v); } });
+  document.addEventListener("keydown", function (e) { if (e.target.id === "bitText" && e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#bitForm").requestSubmit ? $("#bitForm").requestSubmit() : $("#bitSend").click(); } });
+  document.addEventListener("input", function (e) { if (e.target.id === "bitText") { e.target.style.height = "auto"; e.target.style.height = Math.min(e.target.scrollHeight, 160) + "px"; } });
+  document.addEventListener("change", function (e) {
+    if (e.target.id !== "bitAttach" || !e.target.files[0]) return;
+    var file = e.target.files[0]; e.target.value = "";
+    if (file.size > 15 * 1024 * 1024) { toast(T("bit_err_long")); return; }
+    toast(T("bit_reading"));
+    readFile(file).then(function (txt) { txt = String(txt || "").trim(); if (!txt) { toast(T("bit_no_text"), 3500); return; } Chat.file = { name: file.name, text: txt.slice(0, 150000) }; drawChat(); }).catch(function () { toast(T("bit_no_text"), 3500); });
+  });
+  function bitAction(a, el) {
+    switch (a) {
+      case "bit": toggleChat(); return true;
+      case "bit-close": toggleChat(false); return true;
+      case "bit-sugg": $("#bitText").value = el.getAttribute("data-t"); $("#bitText").focus(); return true;
+      case "bit-unfile": Chat.file = null; drawChat(); return true;
+      case "bit-do": $("#bitText").value = el.getAttribute("data-t"); $("#bitForm").requestSubmit ? $("#bitForm").requestSubmit() : $("#bitSend").click(); return true;
+      case "bit-clear": if (confirm(T("bit_clear_q"))) { Chat.msgs = []; chatSave(); drawChat(); } return true;
+      case "ask-bit-note":
+        var n = Store.get(noteSel); if (!n) return true;
+        toggleChat(true); Chat.file = { name: (n.data.title || T("untitled")) + ".md", text: n.data.body || "" }; drawChat(); return true;
+      case "ai-swap": LS.setItem("es.ai", aiProvider() === "gemini" ? "claude" : "gemini"); drawChat(); toast((aiProvider() === "gemini" ? "Gemini" : "Claude Haiku") + " ✓"); return true;
+      case "set-ai": LS.setItem("es.ai", el.getAttribute("data-p")); render(); drawChat(); return true;
+    }
+    return false;
+  }
+
   // ===================== eventos =====================
   function pickSeg(el) { $$("button", el.parentNode).forEach(function (b) { b.classList.toggle("on", b === el); }); }
   document.addEventListener("submit", function (e) { if (e.target.id === "authForm") { e.preventDefault(); doAuth(); } });
   document.addEventListener("click", function (e) {
     unlockAudio();
+    if (panelOn && !e.target.closest("#musicPanel") && !e.target.closest('[data-action="music-panel"]')) togglePanel(false);
     var el = e.target.closest("[data-action]"); if (!el) return;
     var a = el.getAttribute("data-action"), id = el.getAttribute("data-id");
     if (a === "aod-exit") { aodExit(); return; }
     if (el.tagName === "SELECT" || (el.tagName === "INPUT" && el.type === "file") || a === "vol") return;
     if (el.tagName === "A" && !el.getAttribute("href")) e.preventDefault();
+    if (studyAction(a, el, id) || bitAction(a, el)) return;
     switch (a) {
       // cuenta
       case "auth-mode": renderAuth(el.getAttribute("data-m")); break;
@@ -891,11 +1544,20 @@
       // generales
       case "aod": aodEnter(); break;
       case "fullscreen": toggleFullscreen(); break;
-      case "lofi": Lofi.toggle(); musicUI(); break;
+      case "lofi": musicToggle(); break;
+      case "music-panel": togglePanel(); break;
+      case "m-play": musicToggle(); break;
+      case "m-prev": musicStep(-1); break;
+      case "m-next": musicStep(1); break;
+      case "m-track": if (radioIdx >= 0) stopRadio(); Lofi.setTrack(+el.getAttribute("data-i")); if (!Lofi.playing) Lofi.play(); saveMusic(); musicUI(); break;
+      case "m-radio": playRadio(+el.getAttribute("data-i")); break;
       case "rain": Lofi.setRain(!Lofi.rain); musicUI(); break;
-      case "radio": toggleRadio(); break;
+      case "radio": stopRadio(); break;
       case "lang": I18N.set(el.getAttribute("data-l")); if (appOn) { setS({ lang: I18N.lang }); chrome(); render(); } else renderAuth(authMode); break;
       case "theme": LS.setItem("es.theme", el.getAttribute("data-t")); applyTheme(); render(); break;
+      case "set-mode": setS({ mode: el.getAttribute("data-m") }); applyMode(); render(); toast(T("mode_set", { m: T("mode_" + el.getAttribute("data-m")) })); break;
+      case "set-bg": LS.setItem("es.bg", el.getAttribute("data-b")); applyBg(); render(); break;
+      case "set-accent": LS.setItem("es.accent", el.getAttribute("data-a")); applyBg(); render(); break;
       case "start": Timer.start(); break;
       case "pause": Timer.pause(); break;
       case "reset": Timer.reset(); break;
@@ -904,7 +1566,7 @@
       case "filter": taskFilter = el.getAttribute("data-f"); render(); break;
       case "new-task": taskForm(null); break;
       case "edit-task": e.stopPropagation(); taskForm(Store.get(id)); break;
-      case "toggle-task": var t = Store.get(id), dn = !t.data.done; Store.patch(id, { done: dn, doneAt: dn ? new Date().toISOString() : "" }); if (dn) { celebrate(); chime("break"); } render(); break;
+      case "toggle-task": var t = Store.get(id), dn = !t.data.done; Store.patch(id, { done: dn, status: dn ? "done" : "todo", doneAt: dn ? new Date().toISOString() : "" }); if (dn) { celebrate(); chime("break"); } render(); break;
       case "focus-task": Timer.st.taskId = id; Timer.setMode("focus"); location.hash = "#foco"; break;
       case "prio": pickSeg(el); break;
       case "color": el.parentNode.setAttribute("data-color", el.getAttribute("data-c")); pickSeg(el); break;
@@ -913,7 +1575,8 @@
       case "save-task":
         var ttl = $("#fTitle").value.trim(); if (!ttl) { toast(T("t_need_title")); return; }
         var pb = $("#fPrio .on"), old = id ? Store.get(id) : null;
-        Store.put("task", Object.assign({}, old ? old.data : { done: false }, { title: ttl, subject: $("#fSub").value.trim(), due: $("#fDue").value, time: $("#fTime").value, prio: pb ? +pb.getAttribute("data-p") : 2, notes: $("#fNotes").value }), id || null);
+        var fst = $("#fStatus") ? $("#fStatus").value : "todo", wasDone = old && old.data.done;
+        Store.put("task", Object.assign({}, old ? old.data : { done: false }, { title: ttl, subject: $("#fSub").value.trim(), due: $("#fDue").value, time: $("#fTime").value, prio: pb ? +pb.getAttribute("data-p") : 2, notes: $("#fNotes").value, project: $("#fProj") ? $("#fProj").value : "", status: fst, done: fst === "done", doneAt: fst === "done" ? (wasDone ? old.data.doneAt : new Date().toISOString()) : "" }), id || null);
         closeModal(); render(); toast(T("t_task_saved")); break;
       case "del-task": if (confirm(T("t_del_task"))) { Store.remove(id); closeModal(); render(); } break;
       case "new-class": classForm(null); break;
@@ -932,7 +1595,7 @@
         var et = $("#eTitle").value.trim(); if (!et) { toast(T("t_need_block")); return; }
         if (toMin($("#eEnd").value) <= toMin($("#eStart").value)) { toast(T("t_end_after")); return; }
         var ty = $("#eType .on");
-        Store.put("event", { title: et, type: ty ? ty.getAttribute("data-p") : "study", date: $("#eDate").value, start: $("#eStart").value, end: $("#eEnd").value, color: $("#eColor").getAttribute("data-color"), notes: $("#eNotes").value }, id || null);
+        Store.put("event", { title: et, type: ty ? ty.getAttribute("data-p") : "study", date: $("#eDate").value, start: $("#eStart").value, end: $("#eEnd").value, color: $("#eColor").getAttribute("data-color"), notes: $("#eNotes").value, link: ($("#eLink").value || "").trim() }, id || null);
         closeModal(); render(); toast(T("t_block_saved")); break;
       case "del-event": if (confirm(T("t_del_block"))) { Store.remove(id); closeModal(); render(); } break;
       case "cal-slot":
@@ -983,14 +1646,14 @@
     if (k === "name") chrome();
     toast(T("t_saved"), 1200);
   });
-  document.addEventListener("input", function (e) { if (e.target.getAttribute("data-action") === "vol") Lofi.setVolume(+e.target.value); });
+  document.addEventListener("input", function (e) { if (e.target.getAttribute("data-action") === "vol") setVol(+e.target.value); });
   $("#modal").addEventListener("click", function (e) { if (e.target.id === "modal") closeModal(); });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") { if (aodOn) aodExit(); else closeModal(); }
     if (!appOn || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
     if (e.key === " " && route === "foco") { e.preventDefault(); Timer.st.running ? Timer.pause() : Timer.start(); }
     if (e.key === "r" || e.key === "R") aodOn ? aodExit() : aodEnter();
-    if (e.key === "m" || e.key === "M") { Lofi.toggle(); musicUI(); }
+    if (e.key === "m" || e.key === "M") musicToggle();
   });
   window.addEventListener("hashchange", render);
   document.addEventListener("visibilitychange", function () { if (!document.hidden && appOn) { Timer.tick(); Sync.run(); if (aodOn) requestWake(); render(); } });
@@ -1002,7 +1665,7 @@
     if (!appOn) return;
     Timer.tick(); clock();
     var m = new Date().getMinutes();
-    if (m !== lastMin) { lastMin = m; checkReminders(); refreshBots(); if (aodOn) aodShift(); }
+    if (m !== lastMin) { lastMin = m; checkReminders(); refreshBots(); applyBg(); if (aodOn) aodShift(); }
   }, 500);
   setInterval(function () { Sync.run(); }, 60000);
   if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(function (e) { console.warn("sw", e); });
