@@ -816,6 +816,24 @@
   // ===================== formularios =====================
   function openModal(html) { $("#modalCard").innerHTML = html; $("#modal").classList.remove("hidden"); var f = $("#modalCard input"); if (f && window.innerWidth > 900) f.focus(); }
   function closeModal() { $("#modal").classList.add("hidden"); $("#modalCard").innerHTML = ""; }
+  // In-app confirmation instead of the browser's native dialog. The first click on an action opens
+  // the dialog and returns false; "OK" marks the element and clicks it again, which returns true.
+  function confirmed(el, msg, okLabel, danger, ic) {
+    if (el && el.getAttribute("data-ok") === "1") { el.removeAttribute("data-ok"); return true; }
+    var box = document.createElement("div"); box.className = "dlg"; box.setAttribute("role", "alertdialog"); box.setAttribute("aria-modal", "true");
+    box.innerHTML = '<div class="dlg-card"><span class="dlg-ic' + (danger ? " bad" : "") + '">' + icon(ic || (danger ? "trash" : "logout")) + '</span><p class="dlg-msg"></p>' +
+      '<div class="dlg-foot"><button class="btn" data-dlg="no">' + esc(T("cancel")) + '</button><button class="btn ' + (danger ? "danger-solid" : "primary") + '" data-dlg="yes">' + esc(okLabel || T("delete")) + "</button></div></div>";
+    $(".dlg-msg", box).textContent = msg;
+    function done(yes) {
+      document.removeEventListener("keydown", key, true); box.classList.add("out"); setTimeout(function () { box.remove(); }, 140);
+      if (yes && el && document.body.contains(el)) { el.setAttribute("data-ok", "1"); el.click(); }
+    }
+    function key(e) { if (e.key === "Escape") { e.stopPropagation(); done(false); } else if (e.key === "Enter") { e.preventDefault(); done(true); } }
+    box.addEventListener("click", function (e) { var b = e.target.closest("[data-dlg]"); if (b) done(b.getAttribute("data-dlg") === "yes"); else if (e.target === box) done(false); });
+    document.addEventListener("keydown", key, true);
+    document.body.appendChild(box); setTimeout(function () { var y = $('[data-dlg="yes"]', box); if (y) y.focus(); }, 30);
+    return false;
+  }
   function foot(delAction, id, extra, saveAction) {
     return '<div class="modal-foot">' + (id ? '<button class="btn ghost danger" data-action="' + delAction + '" data-id="' + id + '">' + T("delete") + "</button>" : "") +
       '<span class="spacer"></span>' + (extra || "") + '<button class="btn ghost" data-action="close">' + T("cancel") + '</button><button class="btn primary" data-action="' + saveAction + '" data-id="' + (id || "") + '">' + T("save") + "</button></div>";
@@ -1415,7 +1433,7 @@
       case "ink-undo": inkUndo(false); return true;
       case "ink-redo": inkUndo(true); return true;
       case "ink-addpage": Ink.pages.push({ s: [] }); inkSave(); var n = Store.get(Ink.id); if (n) { inkMount(n); var pg = $$(".ink-page"); pg[pg.length - 1].scrollIntoView({ behavior: "smooth", block: "start" }); } return true;
-      case "ink-delpage": if (!confirm(T("ink_delpage_q"))) return true; Ink.pages.splice(+el.getAttribute("data-p"), 1); Ink.hist = []; Ink.fut = []; inkSave(); var n2 = Store.get(Ink.id); if (n2) inkMount(n2); return true;
+      case "ink-delpage": if (!confirmed(el, T("ink_delpage_q"), T("delete"), true)) return true; Ink.pages.splice(+el.getAttribute("data-p"), 1); Ink.hist = []; Ink.fut = []; inkSave(); var n2 = Store.get(Ink.id); if (n2) inkMount(n2); return true;
       case "ink-pdf": inkExport(); return true;
     }
     return false;
@@ -1523,7 +1541,7 @@
         var p = Store.put("project", Object.assign({ order: projects().length }, old ? old.data : {}, { name: pn, desc: $("#pDesc").value.trim(), color: $("#pColor").getAttribute("data-color") }), id || null);
         projSel = p.id; LS.setItem("es.proj", p.id); closeModal(); if (route !== "proyectos") location.hash = "#proyectos"; render(); return true;
       case "del-project":
-        if (!confirm(T("t_del_project"))) return true;
+        if (!confirmed(el, T("t_del_project"), T("delete"), true)) return true;
         projTasks(id).forEach(function (t) { Store.patch(t.id, { project: "" }); });
         Store.remove(id); projSel = ""; closeModal(); render(); return true;
       case "kadd": taskPreset = { project: projSel, status: el.getAttribute("data-st"), due: "" }; taskForm(null); return true;
@@ -1545,7 +1563,7 @@
         var nf = Store.put("folder", Object.assign({}, ofd ? ofd.data : { parent: par }, { name: fdn }), id || null);
         if (par) openFolders[par] = 1; openFolders[nf.id] = 1; folderSel = nf.id; LS.setItem("es.open", JSON.stringify(openFolders)); closeModal(); route = ""; render(); return true;
       case "del-folder":
-        if (!confirm(T("t_del_folder"))) return true;
+        if (!confirmed(el, T("t_del_folder"), T("delete"), true)) return true;
         var dfp = (Store.get(id) || { data: {} }).data.parent || "";
         docs().forEach(function (x) { if (x.data.folder === id) Store.patch(x.id, { folder: dfp }); });
         folders().forEach(function (f) { if (f.data.parent === id) Store.patch(f.id, { parent: dfp }); });
@@ -1556,7 +1574,7 @@
         var mb = $("#noteBody"), ln = +el.getAttribute("data-ln"); if (!mb) return true;
         var ls = mb.value.split("\n"); ls[ln] = /\[ \]/.test(ls[ln]) ? ls[ln].replace("[ ]", "[x]") : ls[ln].replace(/\[[xX]\]/, "[ ]"); mb.value = ls.join("\n"); mb.dispatchEvent(new Event("input", { bubbles: true })); return true;
       case "pin-note": var nn = Store.get(noteSel); Store.patch(noteSel, { pinned: !nn.data.pinned }); route = ""; render(); return true;
-      case "del-note": if (confirm(T("t_del_note"))) { Store.remove(noteSel); noteSel = ""; route = ""; render(); } return true;
+      case "del-note": if (confirmed(el, T("t_del_note"), T("delete"), true)) { Store.remove(noteSel); noteSel = ""; route = ""; render(); } return true;
       case "new-board": newDoc("board"); return true;
       case "new-pick": newChooser(el.getAttribute("data-id") || folderSel); return true;
       case "new-diagram": closeModal(); var nf2 = el.getAttribute("data-id"); if (nf2) folderSel = nf2; var dt = el.getAttribute("data-t"); newDoc("diagram", { title: T("dg_" + dt), type: dt, code: DIAGRAMS[dt].code }); return true;
@@ -1787,7 +1805,7 @@
       case "bit-sugg": $("#bitText").value = el.getAttribute("data-t"); $("#bitText").focus(); return true;
       case "bit-unfile": Chat.file = null; drawChat(); return true;
       case "bit-do": $("#bitText").value = el.getAttribute("data-t"); $("#bitForm").requestSubmit ? $("#bitForm").requestSubmit() : $("#bitSend").click(); return true;
-      case "bit-clear": if (confirm(T("bit_clear_q"))) { Chat.msgs = []; chatSave(); drawChat(); } return true;
+      case "bit-clear": if (confirmed(el, T("bit_clear_q"), T("bit_new"), false, "plus")) { Chat.msgs = []; chatSave(); drawChat(); } return true;
       case "ask-bit-note":
         var n = Store.get(noteSel); if (!n) return true;
         toggleChat(true); Chat.file = { name: (n.data.title || T("untitled")) + ".md", text: n.data.body || "" }; drawChat(); return true;
@@ -1914,7 +1932,7 @@
         var np = $("#npw").value; if (np.length < 6) { toast(T("t_cred")); return; }
         Sync.setPassword(np).then(function () { closeModal(); toast(T("pw_changed")); }).catch(function (err) { toast(err.message, 4500); }); break;
       case "logout":
-        if (!confirm(T("t_logout"))) return;
+        if (!confirmed(el, T("t_logout"), T("logout"), false)) return;
         Sync.run().then(function () { Sync.signOut(); Store.clear(); Timer.st = { mode: "focus", running: false, endAt: 0, left: 0, count: 0, taskId: "" }; showAuth("in"); }); break;
       // generales
       case "aod": aodEnter(); break;
@@ -1954,7 +1972,7 @@
         var fst = $("#fStatus") ? $("#fStatus").value : "todo", wasDone = old && old.data.done;
         Store.put("task", Object.assign({}, old ? old.data : { done: false }, { title: ttl, subject: $("#fSub").value.trim(), due: $("#fDue").value, time: $("#fTime").value, prio: pb ? +pb.getAttribute("data-p") : 2, notes: $("#fNotes").value, project: $("#fProj") ? $("#fProj").value : "", status: fst, done: fst === "done", doneAt: fst === "done" ? (wasDone ? old.data.doneAt : new Date().toISOString()) : "" }), id || null);
         closeModal(); render(); toast(T("t_task_saved")); break;
-      case "del-task": if (confirm(T("t_del_task"))) { Store.remove(id); closeModal(); render(); } break;
+      case "del-task": if (confirmed(el, T("t_del_task"), T("delete"), true)) { Store.remove(id); closeModal(); render(); } break;
       case "new-class": classForm(null); break;
       case "edit-class": e.stopPropagation(); classForm(Store.get(id)); break;
       case "save-class":
@@ -1962,7 +1980,7 @@
         if (toMin($("#cEnd").value) <= toMin($("#cStart").value)) { toast(T("t_end_after")); return; }
         Store.put("class", { name: nm, day: +$("#cDay").value, start: $("#cStart").value, end: $("#cEnd").value, room: $("#cRoom").value.trim(), teacher: $("#cTeacher").value.trim(), color: $("#cColor").getAttribute("data-color") }, id || null);
         closeModal(); render(); toast(T("t_class_saved")); break;
-      case "del-class": if (confirm(T("t_del_class"))) { Store.remove(id); closeModal(); render(); } break;
+      case "del-class": if (confirmed(el, T("t_del_class"), T("delete"), true)) { Store.remove(id); closeModal(); render(); } break;
       case "new-event":
         var k0 = el.getAttribute("data-k");
         eventForm(null, k0 ? { date: k0, start: el.getAttribute("data-s"), end: el.getAttribute("data-e") } : { date: calAnchor > dkey() ? calAnchor : dkey() }); break;
@@ -1973,7 +1991,7 @@
         var ty = $("#eType .on");
         Store.put("event", { title: et, type: ty ? ty.getAttribute("data-p") : "study", date: $("#eDate").value, start: $("#eStart").value, end: $("#eEnd").value, color: $("#eColor").getAttribute("data-color"), notes: $("#eNotes").value, link: ($("#eLink").value || "").trim() }, id || null);
         closeModal(); render(); toast(T("t_block_saved")); break;
-      case "del-event": if (confirm(T("t_del_block"))) { Store.remove(id); closeModal(); render(); } break;
+      case "del-event": if (confirmed(el, T("t_del_block"), T("delete"), true)) { Store.remove(id); closeModal(); render(); } break;
       case "cal-slot":
         if (e.target !== el && !e.target.classList.contains("cal-free")) return;
         var r = el.getBoundingClientRect(), m = S().dayFrom * 60 + (e.clientY - r.top) / HOUR * 60, st0 = Math.floor(m / 30) * 30;
@@ -1991,7 +2009,7 @@
         var oh = id ? Store.get(id) : null;
         Store.put("habit", Object.assign({ log: {}, order: habits().length }, oh ? oh.data : {}, { name: hn, icon: $("#hIcon").getAttribute("data-icon") }), id || null);
         closeModal(); render(); break;
-      case "del-habit": if (confirm(T("t_del_habit"))) { Store.remove(id); closeModal(); render(); } break;
+      case "del-habit": if (confirmed(el, T("t_del_habit"), T("delete"), true)) { Store.remove(id); closeModal(); render(); } break;
       case "habit-day":
         var h = Store.get(id), log = Object.assign({}, h.data.log), k = el.getAttribute("data-k");
         if (log[k]) delete log[k]; else { log[k] = true; celebrate(); }
