@@ -1,0 +1,8 @@
+# The Supabase publishable key in web/config.js is public by design (protected by RLS).
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Public client configuration"
+paths = ['''web/config\.js''', '''android/app/src/main/res/values/supabase\.xml''']
+regexes = ['''sb_publishable_[A-Za-z0-9_-]+''']

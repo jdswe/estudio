@@ -1,2 +1,27 @@
+# Local tooling
 .claude/
+.idea/
+.vscode/
+.DS_Store
+
+# Private test data (never commit)
 .test-import.json
+*.local.json
+
+# Secrets
+.env
+.env.*
+local.properties
+*.keystore
+*.jks
+
+# Android / Gradle
+android/.gradle/
+android/build/
+android/app/build/
+android/captures/
+*.apk
+*.aab
+
+# Supabase CLI
+supabase/.temp/
