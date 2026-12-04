@@ -504,7 +504,7 @@
     var name = firstName();
     var head = pageHead(esc(greeting() + (name ? ", " + name : "")),
       esc(cap(longDate(now))) + (s.quotes ? '<span class="quote"> · “' + esc(quote()) + "”</span>" : ""),
-      '<button class="btn" data-action="aod">' + icon("clock") + T("tile_clock") + '</button><button class="btn primary" data-action="new-task">' + icon("plus") + T("tile_task") + "</button>");
+      '<button class="btn primary" data-action="new-task">' + icon("plus") + T("tile_task") + "</button>");
     var kpis = '<div class="kpis">' +
       '<a class="kpi" href="#foco"><div class="kpi-top">' + T("kpi_focus") + icon("target") + "</div><b>" + p + "<small> / " + s.goal + '</small></b><div class="bar"><i style="width:' + Math.min(100, Math.round(p / s.goal * 100)) + '%"></i></div></a>' +
       '<div class="kpi"><div class="kpi-top">' + T("kpi_min") + icon("clock") + "</div><b>" + minutesOn(dkey()) + '</b><div class="kpi-foot">' + T("week_total", { t: dur(weekMin) }) + "</div></div>" +
@@ -629,7 +629,7 @@
       '<div class="card">' + cardHead(T("music"), '<button class="btn ghost small" data-action="music-panel">' + T("all_music") + icon("right") + "</button>") +
       '<div id="focusPlayer">' + playerHTML(false) + "</div>" +
       '<button id="btnRain" class="btn ghost small' + (Lofi.rain ? " on" : "") + '" data-action="rain" style="margin-top:12px">' + icon("rain") + T("rain") + "</button></div>" +
-      '<div class="card">' + cardHead(T("clock_set")) + '<p class="small muted" style="margin:0 0 12px">' + T("clock_d") + '</p><button class="btn block" data-action="aod">' + icon("clock") + T("clock_screen") + "</button></div></div>";
+      "</div>";
     return pageHead(T("focus"), T("sub_focus")) + '<div class="focus-grid">' + timer + side + "</div>";
   };
 
@@ -721,7 +721,7 @@
       }).join("") + "</div></div></div>";
   };
 
-  views.ajustes = function () {
+  function settingsAll() {
     var s = S(), ses = Sync.session;
     function opt(v, cur, txt) { return '<option value="' + v + '"' + (String(cur) === String(v) ? " selected" : "") + ">" + txt + "</option>"; }
     function hoursOpt(cur) { var o = ""; for (var h = 0; h <= 24; h++) o += opt(h, cur, pad(h) + ":00"); return o; }
@@ -760,7 +760,26 @@
       '<div class="card set-card">' + cardHead(T("notif")) + row(T("s_rc"), "", num("remindClass", s.remindClass)) + row(T("s_rt"), "", num("remindTask", s.remindTask)) +
       row(T("allow_notif"), T("rem_note"), '<button class="btn" data-action="notif">' + icon("bell") + T("allow_notif") + "</button>", true) + "</div>" +
       '<div class="card set-card">' + cardHead(T("data")) + row(T("data"), T("data_d"), '<div class="row"><button class="btn" data-action="export">' + icon("download") + T("export") + '</button><label class="btn">' + icon("upload") + T("import") + '<input type="file" accept=".json" data-action="import" class="hidden"></label></div>', true) + "</div>" +
-      '<p class="small muted" style="text-align:center">Estudio v5</p></div>';
+      '<p class="small muted" style="text-align:center">Estudio v6</p></div>';
+  }
+  // Settings laid out like a settings app: grouped menu on the left, one section on the right.
+  var SET_SECS = [["account", "user", "set_n_account", "set_g_personal"], ["appearance", "eye", "appearance", "set_g_personal"], ["profile", "habits", "profile", "set_g_personal"],
+    ["focus", "focus", "focus_set", "set_g_study"], ["calendar", "calendar", "calendar", "set_g_study"], ["clock", "clock", "clock_set", "set_g_study"], ["notif", "bell", "notif", "set_g_study"], ["data", "database", "set_n_data", "set_g_general"]];
+  var setSec = LS.getItem("es.setsec") || "account";
+  views.ajustes = function () {
+    var tmp = document.createElement("div"); tmp.innerHTML = settingsAll();
+    var cards = $$(".set-card", tmp), cur = 0;
+    SET_SECS.forEach(function (x, i) { if (x[0] === setSec && x[0] !== "clock" && cards[i]) cur = i; });
+    var nav = "", lastG = "";
+    SET_SECS.forEach(function (x, i) {
+      if (!cards[i] || x[0] === "clock") return;
+      if (x[3] !== lastG) { nav += (lastG ? '<div class="sn-sep"></div>' : "") + '<div class="sn-g">' + T(x[3]) + "</div>"; lastG = x[3]; }
+      nav += '<button class="sn-item' + (i === cur ? " on" : "") + '" data-action="set-sec" data-s="' + x[0] + '">' + icon(x[1]) + "<span>" + T(x[2]) + "</span></button>";
+    });
+    var card = cards[cur], head = $(".card-head", card), title = T(SET_SECS[cur][2]);
+    if (head) head.parentNode.removeChild(head);
+    return '<div class="settings v2">' + pageHead(T("settings"), T("sub_settings")) + '<div class="set-layout"><nav class="set-nav">' + nav + '</nav><section class="set-pane"><div class="sp-head"><h2>' + esc(title) + "</h2><p>" + T("set_d_" + SET_SECS[cur][0]) + "</p></div>" + card.innerHTML + "</section></div>" +
+      '<p class="small muted" style="text-align:center;margin-top:18px">Estudio v6</p></div>';
   };
 
   // ===================== formularios =====================
@@ -943,8 +962,8 @@
   function chrome() {
     $$("[data-route]").forEach(function (a) { var r = a.getAttribute("data-route"), lb = $(".lb", a); if (lb) lb.textContent = T(NAV[r]); a.setAttribute("aria-label", T(NAV[r])); });
     applyMode();
-    $("#navTools").textContent = T("tools"); $("#navClock").textContent = T("tile_clock"); $("#navMusic").textContent = T("music");
-    $("#tbClockBtn").innerHTML = icon("clock"); $("#radioClose").innerHTML = icon("x");
+    $("#navTools").textContent = T("tools"); var tbs = $("#tbSearch"); if (tbs) tbs.textContent = T("search"); $("#navMusic").textContent = T("music");
+    $("#radioClose").innerHTML = icon("x");
     var ses = Sync.session;
     $("#hAvatar").innerHTML = ses ? esc(initial()) : icon("user");
     $("#userCard").innerHTML = '<span class="avatar">' + (ses ? esc(initial()) : icon("user")) + '</span><span class="u"><b>' + esc(ses ? userName() || ses.user.email.split("@")[0] : T("guest_short")) + "</b><span>" + esc(ses ? ses.user.email : T("sign_in_btn")) + "</span></span>";
@@ -1458,7 +1477,7 @@
   views.mas = function () {
     var items = [["#proyectos", "board", "nav_projects", "sub_projects"], ["#notas", "folder", "nav_notes", "sub_notes"], ["#habitos", "habits", "nav_habits", "sub_habits"], ["#ajustes", "settings", "nav_settings", "sub_settings"]];
     return pageHead(T("nav_more")) + '<div class="more-mode">' + modeSwitch() + "</div>" + '<div class="more-grid">' + items.map(function (x) { return '<a class="more-item" href="' + x[0] + '">' + icon(x[1]) + "<b>" + T(x[2]) + "</b><span>" + T(x[3]) + "</span></a>"; }).join("") +
-      '<button class="more-item" data-action="music-panel">' + icon("music") + "<b>" + T("music") + "</b><span>" + T("all_music") + '</span></button><button class="more-item" data-action="aod">' + icon("clock") + "<b>" + T("clock_set") + "</b><span>" + T("clock_d") + "</span></button></div>";
+      '<button class="more-item" data-action="music-panel">' + icon("music") + "<b>" + T("music") + "</b><span>" + T("all_music") + "</span></button></div>";
   };
 
   function e_stop(el) { }
@@ -1744,6 +1763,97 @@
     return false;
   }
 
+
+  // ===================== búsqueda global ⌘K =====================
+  var Cmd = { open: false, q: "", f: "all", sel: 0, items: [] };
+  var CMD_FILTERS = [["all", "search"], ["tasks", "tasks"], ["files", "folder"], ["projects", "board"], ["calendar", "calendar"]];
+  function fold(x) { return String(x || "").toLowerCase().normalize ? String(x || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "") : String(x || "").toLowerCase(); }
+  function hiTitle(txt, q) {
+    if (!q) return esc(txt); var f = fold(txt), i = f.indexOf(fold(q)); if (i < 0) return esc(txt);
+    return esc(txt.slice(0, i)) + "<mark>" + esc(txt.slice(i, i + q.length)) + "</mark>" + esc(txt.slice(i + q.length));
+  }
+  function cmdSource() {
+    var out = [];
+    var acts = [
+      ["act", "plus", T("cmd_new_task"), "tasks", function () { taskForm(null); }],
+      ["act", "notebook", T("notebook"), "files", function () { newDoc("notebook"); }],
+      ["act", "note", T("new_note"), "files", function () { newDoc("note"); }],
+      ["act", "workflow", T("diagrams"), "files", function () { location.hash = "#notas"; setTimeout(function () { newChooser(folderSel); }, 80); }],
+      ["act", "board", T("new_project"), "projects", function () { projectForm(null); }],
+      ["act", "calendar", T("new_event"), "calendar", function () { eventForm(null); }],
+      ["act", "sparkle", T("cmd_ask_bit"), "all", function () { toggleChat(true); }],
+      ["act", "focus", T("nav_focus"), "all", function () { location.hash = "#foco"; }],
+      ["act", "settings", T("nav_settings"), "all", function () { location.hash = "#ajustes"; }]
+    ];
+    acts.forEach(function (a) { out.push({ g: "act", ic: a[1], t: a[2], f: a[3], run: a[4], badge: T("cmd_action") }); });
+    tasks().forEach(function (t) { out.push({ g: "tasks", ic: t.data.done ? "check" : "tasks", t: t.data.title, sub: [t.data.subject, t.data.due ? relDay(t.data.due) : ""].filter(Boolean).join(" · "), f: "tasks", done: t.data.done, badge: T("nav_tasks"), run: function () { location.hash = "#tareas"; setTimeout(function () { taskForm(Store.get(t.id)); }, 60); } }); });
+    docs().forEach(function (x) { var fp = folderPath(x.data.folder).map(function (f) { return f.data.name; }).join(" / "); out.push({ g: "files", ic: docIcon(x), t: docTitle(x), sub: fp, body: x.data.body || x.data.code || "", f: "files", badge: x.kind === "notebook" ? T("notebook") : x.kind === "diagram" ? T("cmd_diagram") : x.kind === "board" ? T("nav_board") : T("note"), run: function () { noteSel = x.id; Ink.id = null; route = ""; if (location.hash !== "#notas") location.hash = "#notas"; else render(); } }); });
+    folders().forEach(function (f) { out.push({ g: "files", ic: "folder", t: f.data.name, sub: folderPath(f.data.parent).map(function (p) { return p.data.name; }).join(" / "), f: "files", badge: T("cmd_folder"), run: function () { folderSel = f.id; folderPath(f.id).forEach(function (p) { openFolders[p.id] = 1; }); noteSel = ""; route = ""; if (location.hash !== "#notas") location.hash = "#notas"; else render(); } }); });
+    projects().forEach(function (p) { out.push({ g: "projects", ic: "board", t: p.data.name, sub: p.data.desc || "", f: "projects", badge: T("nav_projects"), run: function () { projSel = p.id; LS.setItem("es.proj", p.id); route = ""; if (location.hash !== "#proyectos") location.hash = "#proyectos"; else render(); } }); });
+    var today = dkey(); events().filter(function (e) { return e.data.date >= today; }).forEach(function (e) { out.push({ g: "calendar", ic: e.data.type === "meeting" ? "users" : "calendar", t: e.data.title, sub: relDay(e.data.date) + " " + e.data.start, f: "calendar", badge: T("nav_cal"), run: function () { location.hash = "#calendario"; setTimeout(function () { eventForm(Store.get(e.id)); }, 60); } }); });
+    return out;
+  }
+  function cmdFilter() {
+    var q = fold(Cmd.q.trim()), all = cmdSource();
+    var list = all.filter(function (x) { return (Cmd.f === "all" || x.f === Cmd.f || (x.g === "act" && x.f === "all" && Cmd.f === "all")) && (!q || fold(x.t).indexOf(q) >= 0 || fold(x.sub).indexOf(q) >= 0 || (x.body && fold(x.body).indexOf(q) >= 0)); });
+    if (!q) list = list.filter(function (x) { return x.g === "act" || !x.done; });
+    list.sort(function (a, b) { var at = q && fold(a.t).indexOf(q) === 0 ? 0 : 1, bt = q && fold(b.t).indexOf(q) === 0 ? 0 : 1; return at - bt; });
+    if (!q) { var acts = list.filter(function (x) { return x.g === "act"; }), rest = list.filter(function (x) { return x.g !== "act"; }).slice(0, 8); list = (Cmd.f === "all" ? acts.slice(0, 6) : acts).concat(rest); }
+    return list.slice(0, 40);
+  }
+  function cmdDraw() {
+    var box = $("#cmdk"); if (!box) return;
+    Cmd.items = cmdFilter(); if (Cmd.sel >= Cmd.items.length) Cmd.sel = Math.max(0, Cmd.items.length - 1);
+    $(".ck-chips", box).innerHTML = CMD_FILTERS.map(function (f) { return '<button class="ck-chip' + (Cmd.f === f[0] ? " on" : "") + '" data-action="ck-f" data-f="' + f[0] + '">' + icon(f[1]) + T("cmd_f_" + f[0]) + "</button>"; }).join("");
+    var q = Cmd.q.trim(), list = $(".ck-list", box), lastG = null;
+    if (!Cmd.items.length) {
+      list.innerHTML = '<div class="ck-empty"><span class="ck-empty-ic">' + icon("folder") + "</span><b>" + T("cmd_none") + "</b><p>" + T("cmd_none_d") + '</p><div class="row" style="justify-content:center;gap:8px"><button class="btn" data-action="ck-clear">' + T("cmd_clear") + '</button><button class="btn" data-action="ck-newnote">' + icon("plus") + T("new_note") + "</button></div></div>";
+      return;
+    }
+    list.innerHTML = Cmd.items.map(function (x, i) {
+      var head = "";
+      if (x.g !== lastG) { head = '<div class="ck-g">' + T("cmd_g_" + x.g) + "</div>"; lastG = x.g; }
+      return head + '<button class="ck-item' + (i === Cmd.sel ? " on" : "") + (x.done ? " done" : "") + '" data-action="ck-go" data-i="' + i + '">' + icon(x.ic) + '<span class="ck-t">' + hiTitle(x.t || T("untitled"), q) + (x.sub ? '<small>' + hiTitle(x.sub, q) + "</small>" : "") + '</span><span class="ck-badge b-' + x.g + '">' + esc(x.badge) + "</span></button>";
+    }).join("");
+    var on = $(".ck-item.on", list); if (on) on.scrollIntoView({ block: "nearest" });
+  }
+  function cmdOpen(on) {
+    Cmd.open = on;
+    var box = $("#cmdk");
+    if (on && !box) {
+      box = document.createElement("div"); box.id = "cmdk"; box.className = "ck-wrap";
+      box.innerHTML = '<div class="ck-back" data-action="ck-close"></div><div class="ck" role="dialog" aria-label="' + T("cmd_ph") + '"><div class="ck-in">' + icon("search") + '<input id="ckQ" autocomplete="off" spellcheck="false" placeholder="' + T("cmd_ph") + '"><kbd>' + (/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl") + ' K</kbd></div><div class="ck-chips"></div><div class="ck-list"></div>' +
+        '<div class="ck-foot"><span><kbd>esc</kbd>' + T("cmd_k_close") + '</span><span class="spacer"></span><span><kbd>↑</kbd><kbd>↓</kbd>' + T("cmd_k_nav") + '</span><span><kbd>↵</kbd>' + T("cmd_k_open") + '</span><span><kbd>tab</kbd>' + T("cmd_k_filter") + "</span></div></div>";
+      document.body.appendChild(box);
+    }
+    if (!box) return;
+    box.classList.toggle("hidden", !on);
+    if (on) { Cmd.q = ""; Cmd.sel = 0; var inp = $("#ckQ"); inp.value = ""; cmdDraw(); setTimeout(function () { inp.focus(); }, 20); }
+  }
+  function cmdRun(i) { var x = Cmd.items[i]; if (!x) return; cmdOpen(false); x.run(); }
+  document.addEventListener("input", function (e) { if (e.target.id === "ckQ") { Cmd.q = e.target.value; Cmd.sel = 0; cmdDraw(); } });
+  document.addEventListener("keydown", function (e) {
+    var k = e.key, typing = /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || "") || (document.activeElement && document.activeElement.isContentEditable);
+    if ((e.ctrlKey || e.metaKey) && k.toLowerCase() === "k") { if (!$("#app") || $("#app").classList.contains("hidden")) return; e.preventDefault(); cmdOpen(!Cmd.open); return; }
+    if (!Cmd.open) { if (k === "/" && !typing && $("#app") && !$("#app").classList.contains("hidden")) { e.preventDefault(); cmdOpen(true); } return; }
+    if (k === "Escape") { e.preventDefault(); cmdOpen(false); }
+    else if (k === "ArrowDown") { e.preventDefault(); Cmd.sel = Math.min(Cmd.sel + 1, Cmd.items.length - 1); cmdDraw(); }
+    else if (k === "ArrowUp") { e.preventDefault(); Cmd.sel = Math.max(Cmd.sel - 1, 0); cmdDraw(); }
+    else if (k === "Enter") { e.preventDefault(); cmdRun(Cmd.sel); }
+    else if (k === "Tab") { e.preventDefault(); var ix = CMD_FILTERS.map(function (f) { return f[0]; }).indexOf(Cmd.f); Cmd.f = CMD_FILTERS[(ix + (e.shiftKey ? CMD_FILTERS.length - 1 : 1)) % CMD_FILTERS.length][0]; Cmd.sel = 0; cmdDraw(); }
+  }, true);
+  function cmdAction(a, el) {
+    switch (a) {
+      case "cmdk": cmdOpen(true); return true;
+      case "ck-close": cmdOpen(false); return true;
+      case "ck-f": Cmd.f = el.getAttribute("data-f"); Cmd.sel = 0; cmdDraw(); $("#ckQ").focus(); return true;
+      case "ck-go": cmdRun(+el.getAttribute("data-i")); return true;
+      case "ck-clear": Cmd.q = ""; $("#ckQ").value = ""; Cmd.f = "all"; cmdDraw(); $("#ckQ").focus(); return true;
+      case "ck-newnote": var title = Cmd.q.trim(); cmdOpen(false); newDoc("note", title ? { title: title } : null); return true;
+    }
+    return false;
+  }
+
   // ===================== eventos =====================
   function pickSeg(el) { $$("button", el.parentNode).forEach(function (b) { b.classList.toggle("on", b === el); }); }
   document.addEventListener("submit", function (e) { if (e.target.id === "authForm") { e.preventDefault(); doAuth(); } });
@@ -1755,7 +1865,7 @@
     if (a === "aod-exit") { aodExit(); return; }
     if (el.tagName === "SELECT" || (el.tagName === "INPUT" && el.type === "file") || a === "vol") return;
     if (el.tagName === "A" && !el.getAttribute("href")) e.preventDefault();
-    if (studyAction(a, el, id) || bitAction(a, el) || inkAction(a, el)) return;
+    if (studyAction(a, el, id) || bitAction(a, el) || inkAction(a, el) || cmdAction(a, el)) return;
     switch (a) {
       // cuenta
       case "auth-mode": renderAuth(el.getAttribute("data-m")); break;
@@ -1785,6 +1895,7 @@
       case "radio": stopRadio(); break;
       case "lang": I18N.set(el.getAttribute("data-l")); if (appOn) { setS({ lang: I18N.lang }); chrome(); render(); } else renderAuth(authMode); break;
       case "theme": LS.setItem("es.theme", el.getAttribute("data-t")); applyTheme(); render(); break;
+      case "set-sec": setSec = el.getAttribute("data-s"); LS.setItem("es.setsec", setSec); render(); break;
       case "set-mode": setS({ mode: el.getAttribute("data-m") }); applyMode(); render(); toast(T("mode_set", { m: T("mode_" + el.getAttribute("data-m")) })); break;
       case "set-bg": LS.setItem("es.bg", el.getAttribute("data-b")); applyBg(); render(); break;
       case "set-accent": LS.setItem("es.accent", el.getAttribute("data-a")); applyBg(); render(); break;
@@ -1882,7 +1993,7 @@
     if (e.key === "Escape") { if (aodOn) aodExit(); else closeModal(); }
     if (!appOn || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
     if (e.key === " " && route === "foco") { e.preventDefault(); Timer.st.running ? Timer.pause() : Timer.start(); }
-    if (e.key === "r" || e.key === "R") aodOn ? aodExit() : aodEnter();
+    if (aodOn && (e.key === "r" || e.key === "R")) aodExit();
     if (e.key === "m" || e.key === "M") musicToggle();
   });
   window.addEventListener("hashchange", render);
