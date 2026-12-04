@@ -405,7 +405,7 @@
     $("#auth").innerHTML =
       '<section class="auth-art"><div class="brand"><span class="logo">' + icon("logo") + "</span>Estudio</div>" +
       "<div><h2>" + T("brand_head") + "</h2><p>" + T("brand_tag") + '</p><div class="feats">' + feats + "</div></div>" +
-      '<div class="auth-preview">' + botSVG("happy") + '<div><div class="t">25:00</div><div class="small" style="opacity:.7">' + T("focus") + " · lofi</div></div></div></section>" +
+      '<div class="auth-preview">' + botSVG("happy") + '<div><div class="t" id="authClock">' + hm(new Date()) + '</div><div class="small" style="opacity:.7">' + T("auth_prev") + "</div></div></div></section>" +
       '<section class="auth-side"><div class="auth-top">' + langs + '</div><form class="auth-form" id="authForm" novalidate><div class="auth-mbrand"><span class="logo">' + icon("logo") + "</span>Estudio</div>" + body + "</form></section>";
   }
   function doAuth() {
@@ -998,6 +998,7 @@
 
   var lastMin = -1;
   setInterval(function () {
+    var ac = document.getElementById("authClock"); if (ac) ac.textContent = hm(new Date());
     if (!appOn) return;
     Timer.tick(); clock();
     var m = new Date().getMinutes();
