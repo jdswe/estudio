@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Estudio</title>
-<meta name="theme-color" content="#0b0e14">
+<meta name="theme-color" content="#0a0c1c">
 <meta name="description" content="Pomodoro, tareas, horario y hábitos para estudiar.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -13,26 +13,37 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Estudio">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/cormorant.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<div id="scene" aria-hidden="true">
+  <div id="sceneArt"></div>
+  <div id="branch"></div>
+  <div id="petals"></div>
+  <div class="vignette"></div>
+  <div class="grain"></div>
+</div>
+
 <div id="app">
   <nav class="rail" id="rail">
-    <div class="rail-logo" aria-hidden="true">◆</div>
-    <a href="#inicio" data-route="inicio"><span class="ic">⌂</span><span>Inicio</span></a>
-    <a href="#foco" data-route="foco"><span class="ic">◷</span><span>Foco</span></a>
-    <a href="#tareas" data-route="tareas"><span class="ic">✓</span><span>Tareas</span></a>
-    <a href="#horario" data-route="horario"><span class="ic">▦</span><span>Horario</span></a>
-    <a href="#habitos" data-route="habitos"><span class="ic">★</span><span>Hábitos</span></a>
-    <a href="#ajustes" data-route="ajustes" class="rail-end"><span class="ic">⚙</span><span>Ajustes</span></a>
+    <div class="rail-logo" aria-hidden="true"><span>富士</span></div>
+    <a href="#inicio" data-route="inicio"><span class="ic">家</span><span>Inicio</span></a>
+    <a href="#foco" data-route="foco"><span class="ic">集</span><span>Foco</span></a>
+    <a href="#tareas" data-route="tareas"><span class="ic">課</span><span>Tareas</span></a>
+    <a href="#horario" data-route="horario"><span class="ic">時</span><span>Horario</span></a>
+    <a href="#habitos" data-route="habitos"><span class="ic">習</span><span>Hábitos</span></a>
+    <a href="#ajustes" data-route="ajustes" class="rail-end"><span class="ic">設</span><span>Ajustes</span></a>
   </nav>
   <div class="main">
     <header class="topbar">
-      <div class="tb-clock" id="tbClock">--:--</div>
+      <div class="tb-brand">ESTUDIO</div>
       <div class="tb-mini" id="tbMini"></div>
       <div class="tb-right">
+        <span class="tb-clock" id="tbClock">--:--</span>
         <span class="sync-dot" id="syncDot" title="Sincronización"></span>
-        <button class="btn ghost small" data-action="aod" title="Modo reloj">◐ Reloj</button>
+        <button class="btn ghost small" data-action="aod" title="Modo reloj (R)">◐ Reloj</button>
       </div>
     </header>
     <main id="view" tabindex="-1"></main>
@@ -40,20 +51,23 @@
 </div>
 
 <div id="aod" class="aod hidden" data-action="aod-exit">
+  <div class="aod-fuji" id="aodFuji"></div>
   <div class="aod-inner" id="aodInner">
+    <div class="aod-kicker" id="aodKicker"></div>
     <div class="aod-time" id="aodTime">--:--</div>
     <div class="aod-date" id="aodDate"></div>
     <div class="aod-timer" id="aodTimer"></div>
     <div class="aod-next" id="aodNext"></div>
     <div class="aod-bot" id="aodBot"></div>
   </div>
-  <div class="aod-hint">Toca para salir</div>
+  <div class="aod-hint">toca para salir</div>
 </div>
 
 <div id="modal" class="modal hidden"><div class="modal-card" id="modalCard"></div></div>
 <div id="toast" class="toast hidden"></div>
 
 <script src="config.js"></script>
+<script src="scene.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
