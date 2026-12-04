@@ -8,7 +8,7 @@
   var CFG = window.ESTUDIO_CONFIG || {};
   var DAYS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
   var DAYS_LONG = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
-  var COLORS = ["#4fd1ff", "#a77bff", "#4ade80", "#fbbf24", "#f87171", "#f472b6", "#2dd4bf", "#fb923c"];
+  var COLORS = ["#f6b4c8", "#b9a8ff", "#86e3c8", "#f5c97a", "#ff9f9f", "#9fd0ff", "#ffcfa8", "#d7c4ff"];
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -73,7 +73,7 @@
 
   // Ajustes: un solo item con id fijo, igual en todos los dispositivos.
   var SETTINGS_ID = "00000000-0000-4000-8000-000000000001";
-  var DEFAULTS = { focus: 25, short: 5, long: 15, longEvery: 4, autoBreak: true, remindClass: 10, remindTask: 60, name: "", sound: true, goal: 8 };
+  var DEFAULTS = { focus: 25, short: 5, long: 15, longEvery: 4, autoBreak: true, remindClass: 10, remindTask: 60, name: "", sound: true, goal: 8, scene: "auto", petals: true };
   function S() { var x = Store.get(SETTINGS_ID); return Object.assign({}, DEFAULTS, x ? x.data : {}); }
   function setS(ch) { Store.put("setting", Object.assign(S(), ch), SETTINGS_ID); }
 
@@ -189,21 +189,21 @@
   // ===================== mascota "Bit" =====================
   function botSVG(state) {
     return '<svg class="bot ' + (state || "") + '" viewBox="0 0 120 120" aria-hidden="true">' +
-      '<defs><linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4fd1ff"/><stop offset="1" stop-color="#a77bff"/></linearGradient></defs>' +
+      '<defs><linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd0dd"/><stop offset=".55" stop-color="#f6a8c0"/><stop offset="1" stop-color="#a99bff"/></linearGradient></defs>' +
       '<ellipse cx="60" cy="112" rx="28" ry="4" fill="#000" opacity=".35"/>' +
       '<g class="body">' +
-      '<line x1="60" y1="22" x2="60" y2="10" stroke="#a77bff" stroke-width="3" stroke-linecap="round"/>' +
-      '<circle class="antenna-tip" cx="60" cy="8" r="5" fill="#4fd1ff"/>' +
+      '<line x1="60" y1="22" x2="60" y2="11" stroke="#8c7bff" stroke-width="3" stroke-linecap="round"/>' +
+      '<g class="antenna-tip" transform="translate(60 8)">' + [0, 72, 144, 216, 288].map(function (a) { return '<ellipse cx="0" cy="-4.2" rx="3.2" ry="4.4" fill="#ffd9e4" transform="rotate(' + a + ')"/>'; }).join("") + '<circle r="2" fill="#e0607e"/></g>' +
       '<rect x="16" y="22" width="88" height="72" rx="26" fill="url(#bg1)"/>' +
-      '<rect x="26" y="33" width="68" height="48" rx="16" fill="#0b0e14"/>' +
-      '<g class="eyes-normal"><rect class="eye" x="40" y="47" width="10" height="14" rx="5" fill="#4fd1ff"/><rect class="eye" x="70" y="47" width="10" height="14" rx="5" fill="#4fd1ff"/></g>' +
-      '<g class="eyes-happy" fill="none" stroke="#4ade80" stroke-width="4" stroke-linecap="round"><path d="M39 57 l6 -7 l6 7"/><path d="M69 57 l6 -7 l6 7"/></g>' +
-      '<g class="eyes-focus" stroke="#4fd1ff" stroke-width="4" stroke-linecap="round"><line x1="38" y1="54" x2="52" y2="52"/><line x1="68" y1="52" x2="82" y2="54"/></g>' +
+      '<rect x="26" y="33" width="68" height="48" rx="16" fill="#120f24"/>' +
+      '<g class="eyes-normal"><rect class="eye" x="40" y="47" width="10" height="14" rx="5" fill="#ffe6ee"/><rect class="eye" x="70" y="47" width="10" height="14" rx="5" fill="#ffe6ee"/></g>' +
+      '<g class="eyes-happy" fill="none" stroke="#86e3c8" stroke-width="4" stroke-linecap="round"><path d="M39 57 l6 -7 l6 7"/><path d="M69 57 l6 -7 l6 7"/></g>' +
+      '<g class="eyes-focus" stroke="#ffe6ee" stroke-width="4" stroke-linecap="round"><line x1="38" y1="54" x2="52" y2="52"/><line x1="68" y1="52" x2="82" y2="54"/></g>' +
       '<g class="eyes-sleep" fill="none" stroke="#8a96ab" stroke-width="3.5" stroke-linecap="round"><path d="M39 52 q6 6 12 0"/><path d="M69 52 q6 6 12 0"/></g>' +
-      '<path class="mouth-normal" d="M52 68 q8 5 16 0" fill="none" stroke="#4fd1ff" stroke-width="3" stroke-linecap="round"/>' +
-      '<path class="mouth-happy" d="M50 66 q10 10 20 0 z" fill="#4ade80"/>' +
+      '<path class="mouth-normal" d="M52 68 q8 5 16 0" fill="none" stroke="#f6a8c0" stroke-width="3" stroke-linecap="round"/>' +
+      '<path class="mouth-happy" d="M50 66 q10 10 20 0 z" fill="#f6a8c0"/>' +
       '<g class="headset"><path d="M14 58 q0 -46 46 -46 q46 0 46 46" fill="none" stroke="#e8edf6" stroke-width="4"/><rect x="8" y="50" width="12" height="22" rx="5" fill="#e8edf6"/><rect x="100" y="50" width="12" height="22" rx="5" fill="#e8edf6"/></g>' +
-      '<rect x="8" y="52" width="8" height="16" rx="4" fill="#7c3aed"/><rect x="104" y="52" width="8" height="16" rx="4" fill="#7c3aed"/>' +
+      '<rect x="8" y="52" width="8" height="16" rx="4" fill="#6f5fe0"/><rect x="104" y="52" width="8" height="16" rx="4" fill="#6f5fe0"/>' +
       '</g>' +
       '<g class="zzz" fill="#8a96ab" font-size="14" font-weight="700"><text x="96" y="20">z</text><text x="106" y="10">z</text></g>' +
       "</svg>";
@@ -357,23 +357,34 @@
     var now = new Date(), nc = nextClass(), open = tasksOpen().slice(0, 5), p = pomosToday(), s = S();
     var hb = habits(), hdone = hb.filter(function (h) { return (h.data.log || {})[dkey()]; }).length;
     return '<div class="grid g3">' +
-      '<div class="card glow"><div class="hero"><div class="bot-wrap">' + botSVG(currentBotState()) + '</div><div class="bubble">' + botLine() + "</div></div></div>" +
-      '<div class="card"><div class="big-time" id="homeTime">' + hm(now) + '</div><div class="big-date">' + esc(longDate(now)) + "</div>" +
+      '<div class="card glow"><div class="hero"><div class="bot-wrap">' + botSVG(currentBotState()) + '</div><div class="bubble"><div class="prompt"><b>bit</b>@estudio:~$</div>' + botLine() + '<span class="caret"></span></div></div></div>' +
+      '<div class="card hero-clock"><div class="kicker"><span class="jp" style="letter-spacing:.3em">今日</span> · ' + Scene.phaseFor(now.getHours()) + '</div><div class="big-time" id="homeTime">' + hm(now) + '</div><div class="big-date">' + esc(longDate(now)) + "</div>" +
       '<div style="margin-top:12px" class="small muted">' + (nc ? (nc.now ? "Ahora: <b style='color:var(--text)'>" + esc(nc.c.data.name) + "</b> hasta " + nc.c.data.end : "Próxima clase: <b style='color:var(--text)'>" + esc(nc.c.data.name) + "</b> · " + (nc.inMin < 1440 ? "en " + (nc.inMin >= 60 ? Math.floor(nc.inMin / 60) + " h " : "") + (nc.inMin % 60) + " min" : DAYS_LONG[nc.c.data.day] + " " + nc.c.data.start)) : "Sin clases registradas") + "</div></div>" +
-      '<div class="card"><h2>Hoy</h2><div class="stats-row">' +
+      '<div class="card"><h2>hoy</h2><div class="stats-row">' +
       '<div class="stat"><b>' + p + "<small class='muted' style='font-size:14px'>/" + s.goal + '</small></b><span>pomodoros</span></div>' +
       '<div class="stat"><b>' + minutesOn(dkey()) + '</b><span>min foco</span></div>' +
       '<div class="stat"><b>' + studyStreak() + '🔥</b><span>racha</span></div></div>' +
       '<div class="small muted" style="margin-top:10px">Hábitos: ' + hdone + "/" + hb.length + "</div></div>" +
       "</div>" +
       '<div class="tiles" style="margin:14px 0">' +
-      '<a class="card tile" href="#foco"><span class="ti">◷</span><div><div class="tt">Pomodoro</div><div class="small muted">' + (Timer.st.running ? mmss(Timer.remaining()) + " corriendo" : "Empezar foco") + "</div></div></a>" +
-      '<a class="card tile" data-action="aod"><span class="ti">◐</span><div><div class="tt">Modo reloj</div><div class="small muted">Siempre encendido</div></div></a>' +
-      '<a class="card tile" data-action="new-task"><span class="ti">＋</span><div><div class="tt">Nueva tarea</div><div class="small muted">Con fecha de entrega</div></div></a>' +
-      '<a class="card tile" href="#habitos"><span class="ti">★</span><div><div class="tt">Hábitos</div><div class="small muted">' + hdone + " de " + hb.length + " hoy</div></div></a></div>" +
-      '<div class="card"><div class="row"><h2 style="margin:0">Próximas entregas</h2><span class="spacer"></span><a class="btn ghost small" href="#tareas">Ver todas</a></div><div class="list" style="margin-top:10px">' +
-      (open.length ? open.map(taskRow).join("") : '<div class="empty">Nada pendiente. Disfruta 😎</div>') + "</div></div>";
+      '<a class="card tile" href="#foco"><span class="ti">集</span><div><div class="tt">Pomodoro</div><div class="small muted">' + (Timer.st.running ? mmss(Timer.remaining()) + " corriendo" : "Empezar foco") + "</div></div></a>" +
+      '<a class="card tile" data-action="aod"><span class="ti">時</span><div><div class="tt">Modo reloj</div><div class="small muted">Siempre encendido</div></div></a>' +
+      '<a class="card tile" data-action="new-task"><span class="ti">課</span><div><div class="tt">Nueva tarea</div><div class="small muted">Con fecha de entrega</div></div></a>' +
+      '<a class="card tile" href="#habitos"><span class="ti">習</span><div><div class="tt">Hábitos</div><div class="small muted">' + hdone + " de " + hb.length + " hoy</div></div></a></div>" +
+      '<div class="card"><div class="row"><h2 style="margin:0">próximas entregas</h2><span class="spacer"></span><a class="btn ghost small" href="#tareas">Ver todas</a></div><div class="list" style="margin-top:10px">' +
+      (open.length ? open.map(taskRow).join("") : '<div class="empty">Nada pendiente. Disfruta el paisaje.</div>') + "</div></div>" + gitLog();
   };
+  function gitLog() {
+    var k = dkey(), ev = [];
+    sessions().forEach(function (x) { if (x.data.day === k && x.data.mode === "focus") ev.push({ at: x.data.at, id: x.id, msg: "focus(" + (x.data.subject || "general").toLowerCase() + "): pomodoro de " + x.data.minutes + " min" }); });
+    tasks().forEach(function (t) { if (t.data.done && (t.data.doneAt || "").slice(0, 10) === k) ev.push({ at: t.data.doneAt, id: t.id, msg: "feat(tareas): " + t.data.title }); });
+    habits().forEach(function (h) { if ((h.data.log || {})[k]) ev.push({ at: h.updated_at, id: h.id, msg: "chore(hábito): " + h.data.name }); });
+    ev.sort(function (a, b) { return (b.at || "").localeCompare(a.at || ""); });
+    return '<div class="card" style="margin-top:16px"><h2>git log --today</h2><div class="log">' +
+      (ev.length ? ev.slice(0, 8).map(function (e) {
+        var d = new Date(e.at); return '<div><span class="h">' + e.id.slice(0, 7) + '</span> <span class="m">' + (isNaN(d) ? "" : hm(d)) + '</span> <span class="a">' + esc(e.msg) + "</span></div>";
+      }).join("") : '<div class="m">nada en el registro todavía · haz tu primer commit con un pomodoro</div>') + "</div></div>";
+  }
 
   function taskRow(t) {
     var d = t.data, cls = d.done ? "done" : "", now = Date.now(), due = taskDueMs(t);
@@ -390,17 +401,17 @@
     var st = Timer.st, total = Timer.dur(st.mode), left = Timer.remaining(), frac = Math.max(0, Math.min(1, left / total));
     var C = 2 * Math.PI * 140, s = S(), t = st.taskId ? Store.get(st.taskId) : null;
     var dots = ""; for (var i = 0; i < s.longEvery; i++) dots += "<i class='" + (i < (st.count % s.longEvery) ? "on" : "") + "'></i>";
-    var label = st.mode === "focus" ? "Foco" : st.mode === "short" ? "Descanso" : "Descanso largo";
+    var label = st.mode === "focus" ? '<span class="jp">集中</span>Foco' : st.mode === "short" ? '<span class="jp">休</span>Descanso' : '<span class="jp">休</span>Descanso largo';
     var opts = tasksOpen().map(function (x) { return '<option value="' + x.id + '"' + (x.id === st.taskId ? " selected" : "") + ">" + esc(x.data.title) + "</option>"; }).join("");
     return '<div class="pomo">' +
       '<div class="seg" style="width:100%;max-width:420px">' +
       ["focus", "short", "long"].map(function (m) { return '<button class="' + (st.mode === m ? "on" : "") + '" data-action="mode" data-m="' + m + '">' + (m === "focus" ? "Foco " + s.focus : m === "short" ? "Corto " + s.short : "Largo " + s.long) + "</button>"; }).join("") + "</div>" +
       '<div class="ring ' + (st.mode !== "focus" ? "brk" : "") + '"><svg viewBox="0 0 300 300"><defs>' +
-      '<linearGradient id="g1"><stop offset="0" stop-color="#4fd1ff"/><stop offset="1" stop-color="#a77bff"/></linearGradient>' +
-      '<linearGradient id="g2"><stop offset="0" stop-color="#4ade80"/><stop offset="1" stop-color="#2dd4bf"/></linearGradient></defs>' +
+      '<linearGradient id="g1"><stop offset="0" stop-color="#ffd0dd"/><stop offset=".5" stop-color="#f6a8c0"/><stop offset="1" stop-color="#b9a8ff"/></linearGradient>' +
+      '<linearGradient id="g2"><stop offset="0" stop-color="#86e3c8"/><stop offset="1" stop-color="#9fd0ff"/></linearGradient></defs>' +
       '<circle class="track" cx="150" cy="150" r="140" fill="none" stroke-width="14"/>' +
       '<circle class="prog" id="ringProg" cx="150" cy="150" r="140" fill="none" stroke-width="14" stroke-dasharray="' + C + '" stroke-dashoffset="' + (C * (1 - frac)) + '"/></svg>' +
-      '<div class="ring-center"><div style="width:70px;margin-bottom:-4px">' + botSVG(currentBotState()) + '</div><div class="ring-time" id="ringTime">' + mmss(left) + '</div><div class="ring-label">' + label + '</div><div class="dots">' + dots + "</div></div></div>" +
+      '<div class="ring-center"><div style="width:64px;margin-bottom:2px">' + botSVG(currentBotState()) + '</div><div class="ring-time" id="ringTime">' + mmss(left) + '</div><div class="ring-label">' + label + '</div><div class="dots">' + dots + "</div></div></div>" +
       '<div class="ctrls">' + (st.running ? '<button class="btn violet" data-action="pause">❚❚ Pausa</button>' : '<button class="btn primary" data-action="start">▶ ' + (left < total ? "Seguir" : "Empezar") + "</button>") +
       '<button class="btn ghost" data-action="reset">↺</button><button class="btn ghost" data-action="skip">⏭</button></div>' +
       '<div class="card" style="width:100%;max-width:420px"><label class="f" style="margin-top:0">Trabajando en</label><select data-action="pick-task"><option value="">— Sin tarea —</option>' + opts + "</select>" +
@@ -416,7 +427,7 @@
     else if (taskFilter === "semana") { var w = dkey(addDays(new Date(), 7)); list = tasksOpen().filter(function (t) { return t.data.due && t.data.due <= w; }); }
     else list = all.filter(function (t) { return t.data.done; }).sort(function (a, b) { return (b.data.doneAt || "").localeCompare(a.data.doneAt || ""); }).slice(0, 60);
     var subjects = {}; tasksOpen().forEach(function (t) { if (t.data.subject) subjects[t.data.subject] = (subjects[t.data.subject] || 0) + 1; });
-    return '<div class="row"><h1>Tareas</h1><span class="spacer"></span><span class="chip ' + (tasksLate().length ? "on" : "") + '">' + tasksLate().length + " atrasadas</span></div>" +
+    return '<div class="row"><h1>Tareas<span class="jp">課題</span></h1><span class="spacer"></span><span class="chip ' + (tasksLate().length ? "on" : "") + '">' + tasksLate().length + " atrasadas</span></div>" +
       '<div class="seg" style="margin-bottom:14px">' + [["pendientes", "Pendientes"], ["hoy", "Hoy"], ["semana", "7 días"], ["hechas", "Hechas"]].map(function (f) {
         return '<button class="' + (taskFilter === f[0] ? "on" : "") + '" data-action="filter" data-f="' + f[0] + '">' + f[1] + "</button>";
       }).join("") + "</div>" +
@@ -428,15 +439,15 @@
   views.horario = function () {
     var cs = classes(), today = new Date().getDay(), order = [1, 2, 3, 4, 5, 6, 0];
     var todays = cs.filter(function (c) { return c.data.day === today; });
-    return '<div class="row"><h1>Horario</h1><span class="spacer"></span><button class="btn ghost small" data-action="ics">⇩ Calendario</button></div>' +
-      '<div class="card" style="margin-bottom:14px"><h2>Hoy · ' + DAYS_LONG[today] + '</h2><div class="list">' +
+    return '<div class="row"><h1>Horario<span class="jp">時間割</span></h1><span class="spacer"></span><button class="btn ghost small" data-action="ics">⇩ Calendario</button></div>' +
+      '<div class="card" style="margin-bottom:14px"><h2>hoy · ' + DAYS_LONG[today].toLowerCase() + '</h2><div class="list">' +
       (todays.length ? todays.map(classRow).join("") : '<div class="empty">Hoy no tienes clases 🎉</div>') + "</div></div>" +
       '<div class="week" style="margin-bottom:14px">' + order.map(function (d) {
         return '<div class="day ' + (d === today ? "today" : "") + '"><h3>' + DAYS[d] + "</h3>" + cs.filter(function (c) { return c.data.day === d; }).map(function (c) {
           return '<div class="cls" style="background:' + (c.data.color || COLORS[0]) + '" data-action="edit-class" data-id="' + c.id + '">' + esc(c.data.name) + "<small>" + c.data.start + "–" + c.data.end + "</small></div>";
         }).join("") + "</div>";
       }).join("") + "</div>" +
-      '<div class="card"><h2>Toda la semana</h2><div class="list">' + (cs.length ? order.map(function (d) {
+      '<div class="card"><h2>toda la semana</h2><div class="list">' + (cs.length ? order.map(function (d) {
         var dc = cs.filter(function (c) { return c.data.day === d; }); if (!dc.length) return "";
         return '<div class="small muted" style="margin-top:6px">' + DAYS_LONG[d] + "</div>" + dc.map(classRow).join("");
       }).join("") : '<div class="empty">Añade tus clases con ＋ y te aviso ' + S().remindClass + " min antes.</div>") + "</div></div>" +
@@ -452,15 +463,15 @@
     var maxP = 1, week = days.map(function (d) { var k = dkey(d), p = pomosOn(k); if (p > maxP) maxP = p; return { d: d, p: p, m: minutesOn(k) }; });
     var totalM = week.reduce(function (a, x) { return a + x.m; }, 0), done7 = tasks().filter(function (t) { return t.data.done && t.data.doneAt && t.data.doneAt.slice(0, 10) >= dkey(days[0]); }).length;
     var bySub = {}; sessions().forEach(function (s) { if (s.data.day >= dkey(days[0]) && s.data.mode === "focus") { var k = s.data.subject || "Sin materia"; bySub[k] = (bySub[k] || 0) + s.data.minutes; } });
-    return '<div class="row"><h1>Hábitos</h1><span class="spacer"></span><button class="btn ghost small" data-action="new-habit">＋ Hábito</button></div>' +
+    return '<div class="row"><h1>Hábitos<span class="jp">習慣</span></h1><span class="spacer"></span><button class="btn ghost small" data-action="new-habit">＋ Hábito</button></div>' +
       '<div class="card" style="margin-bottom:14px"><div class="list">' + (hb.length ? hb.map(function (h) {
         var log = h.data.log || {};
         return '<div class="item habit"><div class="grow" data-action="edit-habit" data-id="' + h.id + '"><div class="t">' + esc(h.data.icon || "★") + " " + esc(h.data.name) + '</div><div class="s">Racha: ' + streak(h) + ' días 🔥</div></div><div class="habit-days">' +
           days.map(function (d) { var k = dkey(d); return '<button class="' + (log[k] ? "on" : "") + '" data-action="habit-day" data-id="' + h.id + '" data-k="' + k + '">' + DAYS[d.getDay()].charAt(0) + "</button>"; }).join("") + "</div></div>";
       }).join("") : '<div class="empty">Crea hábitos como "Repasar 20 min", "Leer", "Dormir 7 h"…</div>') + "</div></div>" +
-      '<div class="grid g2"><div class="card"><h2>Pomodoros · 7 días</h2><div class="bars">' + week.map(function (x) {
+      '<div class="grid g2"><div class="card"><h2>pomodoros --semana</h2><div class="bars">' + week.map(function (x) {
         return '<div class="b"><em>' + (x.p || "") + '</em><i style="height:' + Math.round(x.p / maxP * 100) + '%"></i><span>' + DAYS[x.d.getDay()] + "</span></div>";
-      }).join("") + '</div></div><div class="card"><h2>Resumen semanal</h2><div class="stats-row" style="margin-bottom:12px">' +
+      }).join("") + '</div></div><div class="card"><h2>resumen</h2><div class="stats-row" style="margin-bottom:12px">' +
       '<div class="stat"><b>' + Math.floor(totalM / 60) + "h " + (totalM % 60) + '</b><span>de foco</span></div><div class="stat"><b>' + done7 + '</b><span>tareas hechas</span></div><div class="stat"><b>' + studyStreak() + '🔥</b><span>racha</span></div></div>' +
       '<div class="list">' + Object.keys(bySub).sort(function (a, b) { return bySub[b] - bySub[a]; }).map(function (k) {
         return '<div class="row small"><span class="grow" style="flex:1">' + esc(k) + '</span><span class="muted">' + bySub[k] + " min</span></div>";
@@ -469,23 +480,27 @@
 
   views.ajustes = function () {
     var s = S(), ses = Sync.session;
-    return "<h1>Ajustes</h1>" +
-      '<div class="card" style="margin-bottom:14px"><h2>Cuenta y sincronización</h2>' +
+    return '<h1>Ajustes<span class="jp">設定</span></h1>' +
+      '<div class="card" style="margin-bottom:14px"><h2>cuenta · sync</h2>' +
       (ses ? '<div class="row"><div class="grow" style="flex:1"><div>' + esc(ses.user.email) + '</div><div class="small muted">Tus datos se sincronizan entre Redmi, iPhone y PC.</div></div><button class="btn ghost small" data-action="sync-now">↻</button><button class="btn ghost small danger" data-action="logout">Salir</button></div>'
         : '<p class="small muted" style="margin-top:0">Inicia sesión con la misma cuenta en todos tus dispositivos para tener todo sincronizado.</p>' +
         '<label class="f">Correo</label><input id="authEmail" type="email" autocomplete="email" inputmode="email">' +
         '<label class="f">Contraseña (mín. 6)</label><input id="authPw" type="password" autocomplete="current-password">' +
         '<div class="row" style="margin-top:12px"><button class="btn primary" style="flex:1" data-action="login">Entrar</button><button class="btn ghost" style="flex:1" data-action="signup">Crear cuenta</button></div>') +
       "</div>" +
-      '<div class="card" style="margin-bottom:14px"><h2>Pomodoro</h2><div class="grid g2">' +
+      '<div class="card" style="margin-bottom:14px"><h2>paisaje</h2><div class="grid g2"><div><label class="f">Escena</label><select data-set="scene">' +
+      [["auto", "Automática (según la hora)"], ["amanecer", "Amanecer"], ["dia", "Día"], ["atardecer", "Atardecer"], ["noche", "Noche"]].map(function (o) { return '<option value="' + o[0] + '"' + (s.scene === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") +
+      '</select></div><div><label class="f">Efectos</label><label class="row small" style="padding:12px 0"><input type="checkbox" data-set="petals"' + (s.petals ? " checked" : "") + '> Pétalos de sakura cayendo</label></div></div>' +
+      '<div class="row wrap" style="margin-top:12px"><button class="btn ghost small" data-action="fullscreen">⛶ Pantalla completa</button><span class="small muted">Para bloquear el teléfono en esta app: Android → "Fijar app"; iPhone → "Acceso guiado".</span></div></div>' +
+      '<div class="card" style="margin-bottom:14px"><h2>pomodoro</h2><div class="grid g2">' +
       num("focus", "Foco (min)", s.focus) + num("short", "Descanso corto", s.short) + num("long", "Descanso largo", s.long) + num("longEvery", "Largo cada N pomodoros", s.longEvery) + num("goal", "Meta diaria de pomodoros", s.goal) +
       '<div><label class="f">Tu nombre (para Bit)</label><input data-set="name" value="' + esc(s.name) + '"></div></div>' +
       '<div class="row" style="margin-top:12px"><label class="row small"><input type="checkbox" data-set="autoBreak"' + (s.autoBreak ? " checked" : "") + "> Iniciar descanso automático</label>" +
       '<label class="row small"><input type="checkbox" data-set="sound"' + (s.sound ? " checked" : "") + "> Sonido</label></div></div>" +
-      '<div class="card" style="margin-bottom:14px"><h2>Recordatorios</h2><div class="grid g2">' + num("remindClass", "Aviso antes de clase (min)", s.remindClass) + num("remindTask", "Aviso antes de entrega (min)", s.remindTask) + "</div>" +
+      '<div class="card" style="margin-bottom:14px"><h2>recordatorios</h2><div class="grid g2">' + num("remindClass", "Aviso antes de clase (min)", s.remindClass) + num("remindTask", "Aviso antes de entrega (min)", s.remindTask) + "</div>" +
       '<p class="small muted">Los avisos salen mientras la app está abierta (o en modo reloj). Para avisos aunque la app esté cerrada, usa "Añadir a Google Calendar" en cada tarea y "⇩ Calendario" en Horario.</p>' +
       '<button class="btn ghost small" data-action="notif">Permitir notificaciones</button></div>' +
-      '<div class="card"><h2>Datos</h2><div class="row wrap"><button class="btn ghost small" data-action="export">Exportar copia</button><label class="btn ghost small">Importar<input type="file" accept=".json" data-action="import" class="hidden"></label></div>' +
+      '<div class="card"><h2>datos</h2><div class="row wrap"><button class="btn ghost small" data-action="export">Exportar copia</button><label class="btn ghost small">Importar<input type="file" accept=".json" data-action="import" class="hidden"></label></div>' +
       '<p class="small muted">Estudio v1 · hecho a tu medida.</p></div>';
   };
   function num(k, l, v) { return '<div><label class="f">' + l + '</label><input type="number" min="1" max="180" inputmode="numeric" data-set="' + k + '" value="' + v + '"></div>'; }
@@ -497,7 +512,7 @@
   function taskForm(t) {
     var d = t ? t.data : { title: "", subject: "", due: dkey(), time: "", prio: 2, notes: "" };
     var subs = {}; tasks().forEach(function (x) { if (x.data.subject) subs[x.data.subject] = 1; }); classes().forEach(function (c) { subs[c.data.name] = 1; });
-    openModal('<h2>' + (t ? "Editar tarea" : "Nueva tarea") + "</h2>" +
+    openModal('<h2>' + (t ? "editar tarea" : "nueva tarea") + "</h2>" +
       '<label class="f">Qué hay que hacer</label><input id="fTitle" value="' + esc(d.title) + '" placeholder="Ej: Taller de cálculo">' +
       '<label class="f">Materia</label><input id="fSub" list="subList" value="' + esc(d.subject) + '"><datalist id="subList">' + Object.keys(subs).map(function (s) { return '<option value="' + esc(s) + '">'; }).join("") + "</datalist>" +
       '<div class="grid g2"><div><label class="f">Fecha de entrega</label><input id="fDue" type="date" value="' + esc(d.due || "") + '"></div><div><label class="f">Hora</label><input id="fTime" type="time" value="' + esc(d.time || "") + '"></div></div>' +
@@ -509,7 +524,7 @@
   }
   function classForm(c) {
     var d = c ? c.data : { name: "", day: new Date().getDay() || 1, start: "08:00", end: "10:00", room: "", teacher: "", color: COLORS[classes().length % COLORS.length] };
-    openModal('<h2>' + (c ? "Editar clase" : "Nueva clase") + "</h2>" +
+    openModal('<h2>' + (c ? "editar clase" : "nueva clase") + "</h2>" +
       '<label class="f">Materia</label><input id="cName" value="' + esc(d.name) + '" placeholder="Ej: Álgebra lineal">' +
       '<label class="f">Día</label><select id="cDay">' + [1, 2, 3, 4, 5, 6, 0].map(function (i) { return '<option value="' + i + '"' + (d.day === i ? " selected" : "") + ">" + DAYS_LONG[i] + "</option>"; }).join("") + "</select>" +
       '<div class="grid g2"><div><label class="f">Inicio</label><input id="cStart" type="time" value="' + d.start + '"></div><div><label class="f">Fin</label><input id="cEnd" type="time" value="' + d.end + '"></div></div>' +
@@ -520,7 +535,7 @@
   }
   function habitForm(h) {
     var d = h ? h.data : { name: "", icon: "📖" };
-    openModal('<h2>' + (h ? "Editar hábito" : "Nuevo hábito") + "</h2>" +
+    openModal('<h2>' + (h ? "editar hábito" : "nuevo hábito") + "</h2>" +
       '<label class="f">Hábito</label><input id="hName" value="' + esc(d.name) + '" placeholder="Ej: Repasar apuntes 20 min">' +
       '<label class="f">Ícono</label><div class="swatches" id="hIcon" data-icon="' + esc(d.icon) + '">' + ["📖", "🧠", "💧", "🏃", "😴", "🧘", "✍️", "🇵🇭", "🎸", "🍎"].map(function (i) {
         return '<button type="button" class="' + (i === d.icon ? "on" : "") + '" style="background:var(--panel2);font-size:16px" data-action="icon" data-i="' + i + '">' + i + "</button>";
@@ -533,6 +548,7 @@
   var wakeLock = null, aodOn = false, aodMove = 0;
   function aodEnter() {
     aodOn = true; $("#aod").classList.remove("hidden"); $("#aodBot").innerHTML = botSVG(currentBotState());
+    if (!$("#aodFuji").innerHTML) $("#aodFuji").innerHTML = Scene.fujiOutline();
     var el = document.documentElement;
     try { if (el.requestFullscreen) el.requestFullscreen().catch(function () { }); } catch (e) { }
     requestWake(); aodTick(); aodShift();
@@ -541,6 +557,15 @@
     aodOn = false; $("#aod").classList.add("hidden");
     try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); } catch (e) { }
     if (wakeLock) { wakeLock.release().catch(function () { }); wakeLock = null; }
+  }
+  function toggleFullscreen() {
+    var d = document, el = d.documentElement;
+    try {
+      if (d.fullscreenElement || d.webkitFullscreenElement) { (d.exitFullscreen || d.webkitExitFullscreen).call(d); }
+      else if (el.requestFullscreen) el.requestFullscreen({ navigationUI: "hide" }).catch(function () { toast("Instálala como app para verla a pantalla completa"); });
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      else toast("En iPhone: instálala con Compartir → Agregar a inicio");
+    } catch (e) { toast("Pantalla completa no disponible aquí"); }
   }
   function requestWake() {
     if ("wakeLock" in navigator) navigator.wakeLock.request("screen").then(function (w) { wakeLock = w; }).catch(function () { });
@@ -553,6 +578,7 @@
   function aodTick() {
     var now = new Date();
     $("#aodTime").textContent = hm(now); $("#aodDate").textContent = longDate(now);
+    var hh = now.getHours(); $("#aodKicker").textContent = (hh >= 5 && hh < 12 ? "朝" : hh < 18 ? "昼" : "夜") + " · 富士";
     var st = Timer.st;
     $("#aodTimer").textContent = st.running || st.left ? (st.mode === "focus" ? "◷ Foco " : "☕ Descanso ") + mmss(Timer.remaining()) + (st.running ? "" : " (pausa)") : "";
     var nc = nextClass(), t = tasksOpen()[0], parts = [];
@@ -593,6 +619,7 @@
     if (el.tagName === "A" && !el.getAttribute("href")) e.preventDefault();
     switch (a) {
       case "aod": aodEnter(); break;
+      case "fullscreen": toggleFullscreen(); break;
       case "start": Timer.start(); break;
       case "pause": Timer.pause(); break;
       case "reset": Timer.reset(); break;
@@ -665,6 +692,7 @@
     var v = el.type === "checkbox" ? el.checked : el.type === "number" ? Math.max(1, Math.min(180, parseInt(el.value, 10) || DEFAULTS[k])) : el.value.trim();
     var ch = {}; ch[k] = v; setS(ch);
     if (!Timer.st.running && ["focus", "short", "long"].indexOf(k) >= 0) { Timer.st.left = 0; Timer.save(); }
+    if (k === "scene" || k === "petals") applyScene();
     toast("Guardado", 1200);
   });
   $("#modal").addEventListener("click", function (e) { if (e.target.id === "modal") closeModal(); });
@@ -685,7 +713,7 @@
   setInterval(function () {
     Timer.tick(); clock();
     var m = new Date().getMinutes();
-    if (m !== lastMin) { lastMin = m; checkReminders(); refreshBots(); if (aodOn) aodShift(); }
+    if (m !== lastMin) { lastMin = m; checkReminders(); refreshBots(); applyScene(); if (aodOn) aodShift(); }
   }, 500);
   setInterval(function () { Sync.run(); }, 60000);
 
@@ -693,6 +721,8 @@
     navigator.serviceWorker.register("sw.js").catch(function (e) { console.warn("sw", e); });
   }
 
+  function applyScene() { var s = S(); Scene.apply(s.scene, s.petals); }
+  applyScene();
   render();
   Sync.setDot(Sync.session ? "" : "");
   Sync.run();
