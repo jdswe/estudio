@@ -3,7 +3,8 @@
   "use strict";
   var D = {
     en: {
-      locale: "en-US", n_due: "{n} due",
+      locale: "en-US",
+      tools: "Tools", brand_head: "Study with focus. Never miss a deadline.", brand_tag: "Pomodoro, tasks, calendar and habits in one calm place, synced between your phone and computer.", feat_1: "Focus timer with ambient lofi", feat_2: "A calendar that shows your free time", feat_3: "Tasks organized by week", auth_in_t: "Welcome back", auth_in_s: "Sign in to continue to your study space.", auth_up_t: "Create your account", auth_up_s: "It's free, and your data is private to you.", your_name: "Your name", email_ph: "you@email.com", show: "Show", hide: "Hide", forgot: "Forgot password?", reset_sent: "Check your email for a link to reset your password.", need_email: "Type your email first.", or: "or", offline: "Continue without an account", offline_note: "Without an account, your data stays only on this device.", back_login: "Back to sign in", new_pw_t: "Set a new password", pw_changed: "Password updated", confirmed: "Email confirmed. Welcome!", kpi_focus: "Focus today", kpi_min: "Minutes focused", kpi_streak: "Study streak", kpi_week: "Due this week", of_goal: "Daily goal: {n}", week_total: "This week: {t}", days_n: "{n} days", day_1: "1 day", guest_short: "Guest", streak_d: "Consecutive days with a pomodoro", overdue_x: "{n} overdue", all_clear: "Nothing overdue", schedule_today: "Today's schedule", sched_empty: "No classes or blocks today. Plan your time in the calendar.", free_time: "Free time", due_label: "Deadline", open_focus: "Open focus", assistant: "Bit · your assistant", habits_today: "Habits today", activity: "Activity today", act_empty: "Nothing yet. Finish a pomodoro to log your first session.", act_pomo: "Pomodoro · {s}", act_done: "Completed · {t}", act_habit: "Habit · {t}", general: "General", sub_tasks: "{n} open · {l} overdue", sub_cal: "Plan your week and see when you're free.", sub_habits: "Small daily wins add up.", sub_settings: "Account, appearance and preferences.", sub_focus: "One task at a time.", appearance: "Appearance", theme: "Theme", theme_system: "System", theme_light: "Light", theme_dark: "Dark", lang_d: "Language used across the app.", theme_d: "Follow your device or choose one.", guest_t: "You're using Estudio without an account", guest_d: "Sign in to sync your data across devices.", sign_in_btn: "Sign in or create account", focus_set: "Focus timer", profile: "Profile", name_d: "Used to greet you.", clock_set: "Clock mode", clock_d: "Full-screen clock that stays on while you study.", notif: "Notifications", data_d: "Download a backup or import tasks.", fs_d: "Hide the browser bars.", music: "Music", sync_now: "Sync now", edit: "Edit", n_due: "{n} due",
       nav_home: "Home", nav_focus: "Focus", nav_tasks: "Tasks", nav_cal: "Calendar", nav_habits: "Habits", nav_settings: "Settings",
       clock_btn: "Clock", today: "Today", tomorrow: "Tomorrow", yesterday: "Yesterday", morning: "Morning", afternoon: "Afternoon", night: "Night",
       phase_amanecer: "dawn", phase_dia: "day", phase_atardecer: "sunset", phase_noche: "night",
@@ -11,11 +12,11 @@
       pomodoros: "pomodoros", min_focus: "min focus", streak: "streak", habits_n: "Habits: {a}/{b}",
       tile_pomo: "Pomodoro", tile_pomo_run: "{t} running", tile_pomo_start: "Start focus", tile_clock: "Clock mode", tile_clock_sub: "Always on",
       tile_task: "New task", tile_task_sub: "With a due date", tile_habits: "Habits", tile_habits_sub: "{a} of {b} today",
-      upcoming: "upcoming deadlines", see_all: "See all", nothing_pending: "Nothing pending. Enjoy the view.", git_empty: "nothing logged yet · make your first commit with a pomodoro",
+      upcoming: "Upcoming deadlines", see_all: "See all", nothing_pending: "Nothing pending. Enjoy the view.", git_empty: "nothing logged yet · make your first commit with a pomodoro",
       // bit
       bit_focus: "Focus mode on. I'll watch the clock, you just focus.", bit_late_night: "It's late{name}… sleep is studying too. Zzz",
       bit_overdue: "Heads up{name}: {n} overdue task(s). Shall we start with one?", bit_class_soon: "{c} starts in {n} min.",
-      bit_due_today: "{n} deadline(s) today. One pomodoro at a time 💪", bit_goal: "Daily goal done! {n} pomodoros. You're a machine.",
+      bit_due_today: "{n} deadline(s) today. One pomodoro at a time", bit_goal: "Daily goal done! {n} pomodoros. You're a machine.",
       bit_gm: "Good morning", bit_ga: "Good afternoon", bit_ge: "Good evening", bit_count: "{n} pomodoro(s) today.", bit_go: "Shall we start a pomodoro?",
       // focus
       focus: "Focus", short_break: "Break", long_break: "Long break", m_focus: "Focus {n}", m_short: "Short {n}", m_long: "Long {n}",
@@ -31,7 +32,7 @@
       new_block: "Block time", new_class: "Class", export_cal: "Export", no_free: "No free slots in this range.", due_marker: "Due", focus_done: "Focus",
       cal_hint: "Tap an empty slot to block time.",
       // habits
-      habits: "Habits", new_habit: "Habit", habit_streak: "Streak: {n} days 🔥", habits_empty: "Create habits like \"Review 20 min\", \"Read\", \"Sleep 7 h\"…",
+      habits: "Habits", new_habit: "Habit", habit_streak: "Streak: {n} days", habits_empty: "Create habits like \"Review 20 min\", \"Read\", \"Sleep 7 h\"…",
       pomos_week: "pomodoros --week", summary: "summary", of_focus: "of focus", tasks_done: "tasks done",
       // settings
       settings: "Settings", account: "account · sync", synced_note: "Your data syncs across all your devices.", logout: "Sign out",
@@ -69,7 +70,8 @@
         "Consistency beats intensity.", "Done is better than perfect.", "You are building something. Keep going.", "Calm mind, clear code.", "A quiet hour of focus can change your week."]
     },
     es: {
-      locale: "es-CO", n_due: "{n} entregas",
+      locale: "es-CO",
+      tools: "Herramientas", brand_head: "Estudia con foco. Nunca más olvides una entrega.", brand_tag: "Pomodoro, tareas, calendario y hábitos en un solo lugar, sincronizado entre tu celular y tu computador.", feat_1: "Temporizador de foco con música lofi", feat_2: "Calendario que muestra tu tiempo libre", feat_3: "Tareas organizadas por semana", auth_in_t: "Bienvenido de nuevo", auth_in_s: "Inicia sesión para entrar a tu espacio de estudio.", auth_up_t: "Crea tu cuenta", auth_up_s: "Es gratis y tus datos son solo tuyos.", your_name: "Tu nombre", email_ph: "tu@correo.com", show: "Mostrar", hide: "Ocultar", forgot: "¿Olvidaste tu contraseña?", reset_sent: "Revisa tu correo: te enviamos un enlace para cambiar la contraseña.", need_email: "Escribe primero tu correo.", or: "o", offline: "Continuar sin cuenta", offline_note: "Sin cuenta, tus datos se quedan solo en este dispositivo.", back_login: "Volver a iniciar sesión", new_pw_t: "Crea una contraseña nueva", pw_changed: "Contraseña actualizada", confirmed: "Correo confirmado. ¡Bienvenido!", kpi_focus: "Foco hoy", kpi_min: "Minutos de foco", kpi_streak: "Racha de estudio", kpi_week: "Entregas esta semana", of_goal: "Meta diaria: {n}", week_total: "Esta semana: {t}", days_n: "{n} días", day_1: "1 día", guest_short: "Invitado", streak_d: "Días seguidos con al menos un pomodoro", overdue_x: "{n} vencidas", all_clear: "Nada vencido", schedule_today: "Agenda de hoy", sched_empty: "Hoy no tienes clases ni bloques. Planea tu tiempo en el calendario.", free_time: "Tiempo libre", due_label: "Entrega", open_focus: "Abrir foco", assistant: "Bit · tu asistente", habits_today: "Hábitos de hoy", activity: "Actividad de hoy", act_empty: "Aún nada. Termina un pomodoro para registrar tu primera sesión.", act_pomo: "Pomodoro · {s}", act_done: "Completada · {t}", act_habit: "Hábito · {t}", general: "General", sub_tasks: "{n} pendientes · {l} vencidas", sub_cal: "Planea tu semana y mira cuándo estás libre.", sub_habits: "Las pequeñas victorias diarias suman.", sub_settings: "Cuenta, apariencia y preferencias.", sub_focus: "Una tarea a la vez.", appearance: "Apariencia", theme: "Tema", theme_system: "Sistema", theme_light: "Claro", theme_dark: "Oscuro", lang_d: "Idioma de toda la app.", theme_d: "Igual a tu dispositivo o elige uno.", guest_t: "Estás usando Estudio sin cuenta", guest_d: "Inicia sesión para sincronizar tus datos entre dispositivos.", sign_in_btn: "Iniciar sesión o crear cuenta", focus_set: "Temporizador de foco", profile: "Perfil", name_d: "Se usa para saludarte.", clock_set: "Modo reloj", clock_d: "Reloj a pantalla completa que se queda encendido mientras estudias.", notif: "Notificaciones", data_d: "Descarga una copia o importa tareas.", fs_d: "Oculta las barras del navegador.", music: "Música", sync_now: "Sincronizar", edit: "Editar", n_due: "{n} entregas",
       nav_home: "Inicio", nav_focus: "Foco", nav_tasks: "Tareas", nav_cal: "Calendario", nav_habits: "Hábitos", nav_settings: "Ajustes",
       clock_btn: "Reloj", today: "Hoy", tomorrow: "Mañana", yesterday: "Ayer", morning: "Mañana", afternoon: "Tarde", night: "Noche",
       phase_amanecer: "amanecer", phase_dia: "día", phase_atardecer: "atardecer", phase_noche: "noche",
@@ -77,10 +79,10 @@
       pomodoros: "pomodoros", min_focus: "min foco", streak: "racha", habits_n: "Hábitos: {a}/{b}",
       tile_pomo: "Pomodoro", tile_pomo_run: "{t} corriendo", tile_pomo_start: "Empezar foco", tile_clock: "Modo reloj", tile_clock_sub: "Siempre encendido",
       tile_task: "Nueva tarea", tile_task_sub: "Con fecha de entrega", tile_habits: "Hábitos", tile_habits_sub: "{a} de {b} hoy",
-      upcoming: "próximas entregas", see_all: "Ver todas", nothing_pending: "Nada pendiente. Disfruta el paisaje.", git_empty: "nada en el registro todavía · haz tu primer commit con un pomodoro",
+      upcoming: "Próximas entregas", see_all: "Ver todas", nothing_pending: "Nada pendiente. Disfruta el paisaje.", git_empty: "nada en el registro todavía · haz tu primer commit con un pomodoro",
       bit_focus: "Modo foco activado. Yo vigilo el tiempo, tú concéntrate.", bit_late_night: "Ya es tarde{name}… dormir también es estudiar. Zzz",
       bit_overdue: "Ojo{name}: tienes {n} tarea(s) atrasada(s). ¿Empezamos por una?", bit_class_soon: "{c} empieza en {n} min.",
-      bit_due_today: "Hoy tienes {n} entrega(s). Un pomodoro a la vez 💪", bit_goal: "¡Meta del día cumplida! {n} pomodoros. Eres una máquina.",
+      bit_due_today: "Hoy tienes {n} entrega(s). Un pomodoro a la vez", bit_goal: "¡Meta del día cumplida! {n} pomodoros. Eres una máquina.",
       bit_gm: "¡Buenos días", bit_ga: "¡Buenas tardes", bit_ge: "¡Buenas noches", bit_count: "Llevas {n} pomodoro(s) hoy.", bit_go: "¿Arrancamos un pomodoro?",
       focus: "Foco", short_break: "Descanso", long_break: "Descanso largo", m_focus: "Foco {n}", m_short: "Corto {n}", m_long: "Largo {n}",
       start: "Empezar", resume: "Seguir", pause: "Pausa", working_on: "Trabajando en", no_task: "— Sin tarea —", today_stats: "Hoy: {p} pomodoros · {m} min", clock_screen: "Pantalla reloj",
@@ -92,7 +94,7 @@
       calendar: "Calendario", day: "Día", three_days: "3 días", week: "Semana", free_today: "Libre hoy", free_slots: "Tiempo libre", busy: "Ocupado", study_block: "Estudio", personal: "Personal",
       new_block: "Bloquear tiempo", new_class: "Clase", export_cal: "Exportar", no_free: "Sin huecos libres en este rango.", due_marker: "Entrega", focus_done: "Foco",
       cal_hint: "Toca un hueco vacío para bloquear tiempo.",
-      habits: "Hábitos", new_habit: "Hábito", habit_streak: "Racha: {n} días 🔥", habits_empty: "Crea hábitos como \"Repasar 20 min\", \"Leer\", \"Dormir 7 h\"…",
+      habits: "Hábitos", new_habit: "Hábito", habit_streak: "Racha: {n} días", habits_empty: "Crea hábitos como \"Repasar 20 min\", \"Leer\", \"Dormir 7 h\"…",
       pomos_week: "pomodoros --semana", summary: "resumen", of_focus: "de foco", tasks_done: "tareas hechas",
       settings: "Ajustes", account: "cuenta · sync", synced_note: "Tus datos se sincronizan entre todos tus dispositivos.", logout: "Salir",
       login_note: "Inicia sesión con la misma cuenta en todos tus dispositivos para tener todo sincronizado. Cualquiera puede crear su cuenta; cada persona solo ve sus propios datos.",
@@ -126,7 +128,8 @@
         "La constancia le gana a la intensidad.", "Hecho es mejor que perfecto.", "Estás construyendo algo. Sigue.", "Mente en calma, código claro.", "Una hora tranquila de foco puede cambiar tu semana."]
     },
     pt: {
-      locale: "pt-BR", n_due: "{n} entregas",
+      locale: "pt-BR",
+      tools: "Ferramentas", brand_head: "Estude com foco. Nunca mais perca um prazo.", brand_tag: "Pomodoro, tarefas, agenda e hábitos em um só lugar, sincronizado entre celular e computador.", feat_1: "Timer de foco com música lofi", feat_2: "Agenda que mostra seu tempo livre", feat_3: "Tarefas organizadas por semana", auth_in_t: "Bem-vindo de volta", auth_in_s: "Entre para acessar seu espaço de estudo.", auth_up_t: "Crie sua conta", auth_up_s: "É grátis e seus dados são só seus.", your_name: "Seu nome", email_ph: "voce@email.com", show: "Mostrar", hide: "Ocultar", forgot: "Esqueceu a senha?", reset_sent: "Verifique seu e-mail: enviamos um link para redefinir a senha.", need_email: "Digite seu e-mail primeiro.", or: "ou", offline: "Continuar sem conta", offline_note: "Sem conta, seus dados ficam só neste dispositivo.", back_login: "Voltar ao login", new_pw_t: "Defina uma nova senha", pw_changed: "Senha atualizada", confirmed: "E-mail confirmado. Bem-vindo!", kpi_focus: "Foco hoje", kpi_min: "Minutos de foco", kpi_streak: "Sequência de estudo", kpi_week: "Prazos esta semana", of_goal: "Meta diária: {n}", week_total: "Esta semana: {t}", days_n: "{n} dias", day_1: "1 dia", guest_short: "Convidado", streak_d: "Dias seguidos com um pomodoro", overdue_x: "{n} atrasadas", all_clear: "Nada atrasado", schedule_today: "Agenda de hoje", sched_empty: "Nenhuma aula ou bloco hoje. Planeje seu tempo na agenda.", free_time: "Tempo livre", due_label: "Prazo", open_focus: "Abrir foco", assistant: "Bit · seu assistente", habits_today: "Hábitos de hoje", activity: "Atividade de hoje", act_empty: "Nada ainda. Termine um pomodoro para registrar a primeira sessão.", act_pomo: "Pomodoro · {s}", act_done: "Concluída · {t}", act_habit: "Hábito · {t}", general: "Geral", sub_tasks: "{n} abertas · {l} atrasadas", sub_cal: "Planeje sua semana e veja quando está livre.", sub_habits: "Pequenas vitórias diárias somam.", sub_settings: "Conta, aparência e preferências.", sub_focus: "Uma tarefa por vez.", appearance: "Aparência", theme: "Tema", theme_system: "Sistema", theme_light: "Claro", theme_dark: "Escuro", lang_d: "Idioma de todo o app.", theme_d: "Igual ao dispositivo ou escolha um.", guest_t: "Você está usando o Estudio sem conta", guest_d: "Entre para sincronizar seus dados entre dispositivos.", sign_in_btn: "Entrar ou criar conta", focus_set: "Timer de foco", profile: "Perfil", name_d: "Usado para te cumprimentar.", clock_set: "Modo relógio", clock_d: "Relógio em tela cheia que fica ligado enquanto você estuda.", notif: "Notificações", data_d: "Baixe um backup ou importe tarefas.", fs_d: "Oculta as barras do navegador.", music: "Música", sync_now: "Sincronizar", edit: "Editar", n_due: "{n} entregas",
       nav_home: "Início", nav_focus: "Foco", nav_tasks: "Tarefas", nav_cal: "Agenda", nav_habits: "Hábitos", nav_settings: "Ajustes",
       clock_btn: "Relógio", today: "Hoje", tomorrow: "Amanhã", yesterday: "Ontem", morning: "Manhã", afternoon: "Tarde", night: "Noite",
       phase_amanecer: "amanhecer", phase_dia: "dia", phase_atardecer: "pôr do sol", phase_noche: "noite",
@@ -134,10 +137,10 @@
       pomodoros: "pomodoros", min_focus: "min foco", streak: "sequência", habits_n: "Hábitos: {a}/{b}",
       tile_pomo: "Pomodoro", tile_pomo_run: "{t} rodando", tile_pomo_start: "Começar foco", tile_clock: "Modo relógio", tile_clock_sub: "Sempre ligado",
       tile_task: "Nova tarefa", tile_task_sub: "Com prazo", tile_habits: "Hábitos", tile_habits_sub: "{a} de {b} hoje",
-      upcoming: "próximos prazos", see_all: "Ver todas", nothing_pending: "Nada pendente. Aproveite a paisagem.", git_empty: "nada no registro ainda · faça seu primeiro commit com um pomodoro",
+      upcoming: "Próximos prazos", see_all: "Ver todas", nothing_pending: "Nada pendente. Aproveite a paisagem.", git_empty: "nada no registro ainda · faça seu primeiro commit com um pomodoro",
       bit_focus: "Modo foco ativado. Eu cuido do tempo, você se concentra.", bit_late_night: "Já é tarde{name}… dormir também é estudar. Zzz",
       bit_overdue: "Atenção{name}: {n} tarefa(s) atrasada(s). Vamos começar por uma?", bit_class_soon: "{c} começa em {n} min.",
-      bit_due_today: "Hoje você tem {n} prazo(s). Um pomodoro de cada vez 💪", bit_goal: "Meta do dia cumprida! {n} pomodoros. Você é uma máquina.",
+      bit_due_today: "Hoje você tem {n} prazo(s). Um pomodoro de cada vez", bit_goal: "Meta do dia cumprida! {n} pomodoros. Você é uma máquina.",
       bit_gm: "Bom dia", bit_ga: "Boa tarde", bit_ge: "Boa noite", bit_count: "{n} pomodoro(s) hoje.", bit_go: "Vamos começar um pomodoro?",
       focus: "Foco", short_break: "Pausa", long_break: "Pausa longa", m_focus: "Foco {n}", m_short: "Curta {n}", m_long: "Longa {n}",
       start: "Começar", resume: "Continuar", pause: "Pausar", working_on: "Trabalhando em", no_task: "— Sem tarefa —", today_stats: "Hoje: {p} pomodoros · {m} min", clock_screen: "Tela relógio",
@@ -149,7 +152,7 @@
       calendar: "Agenda", day: "Dia", three_days: "3 dias", week: "Semana", free_today: "Livre hoje", free_slots: "Tempo livre", busy: "Ocupado", study_block: "Estudo", personal: "Pessoal",
       new_block: "Reservar tempo", new_class: "Aula", export_cal: "Exportar", no_free: "Sem horários livres neste intervalo.", due_marker: "Prazo", focus_done: "Foco",
       cal_hint: "Toque num horário vazio para reservar tempo.",
-      habits: "Hábitos", new_habit: "Hábito", habit_streak: "Sequência: {n} dias 🔥", habits_empty: "Crie hábitos como \"Revisar 20 min\", \"Ler\", \"Dormir 7 h\"…",
+      habits: "Hábitos", new_habit: "Hábito", habit_streak: "Sequência: {n} dias", habits_empty: "Crie hábitos como \"Revisar 20 min\", \"Ler\", \"Dormir 7 h\"…",
       pomos_week: "pomodoros --semana", summary: "resumo", of_focus: "de foco", tasks_done: "tarefas feitas",
       settings: "Ajustes", account: "conta · sync", synced_note: "Seus dados sincronizam entre todos os seus dispositivos.", logout: "Sair",
       login_note: "Entre com a mesma conta em todos os seus dispositivos para manter tudo sincronizado. Qualquer pessoa pode criar a sua conta; cada uma só vê os próprios dados.",

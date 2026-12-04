@@ -1,4 +1,4 @@
-/* Estudio v4 — app de estudio. Sin dependencias; compatible con Safari de iOS 15.
+/* Estudio v5 — app de estudio. Sin dependencias; compatible con Safari de iOS 15.
    Textos en i18n.js (inglés por defecto, español, portugués). */
 (function () {
   "use strict";
@@ -8,7 +8,7 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var LS = window.localStorage;
   var CFG = window.ESTUDIO_CONFIG || {};
-  var COLORS = ["#f6b4c8", "#b9a8ff", "#86e3c8", "#f5c97a", "#ff9f9f", "#9fd0ff", "#ffcfa8", "#d7c4ff"];
+  var COLORS = ["#7c6cff", "#f472b6", "#22c55e", "#f59e0b", "#38bdf8", "#ef4444", "#a78bfa", "#14b8a6"];
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function uid() {
@@ -41,25 +41,44 @@
     clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.add("hidden"); }, ms || 2600);
   }
 
-  // íconos de línea propios (24x24)
+  // íconos (geometría estilo Lucide, licencia ISC)
   var ICON = {
-    logo: '<path d="M2 20 L9.5 8.5 L12 11 L14.5 7 L22 20 Z" fill="none"/><path d="M12.2 7.6 L14.5 7 L16.6 10.3 L15 9.6 L13.7 10.8 L12.6 9.8 Z" fill="currentColor" stroke="none"/><circle cx="18.5" cy="4.5" r="1.6"/>',
-    home: '<path d="M3.5 11 L12 4 L20.5 11"/><path d="M5.5 9.5 V20 H18.5 V9.5"/><path d="M10 20 V14.5 H14 V20"/>',
-    focus: '<circle cx="12" cy="13" r="7.5"/><path d="M12 13 V9"/><path d="M12 13 L14.6 14.6"/><path d="M9.5 2.8 H14.5"/><path d="M18.6 6.2 L20 4.8"/>',
-    tasks: '<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M8 12.3 L10.8 15 L16.2 9.4"/>',
-    calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M3.5 10 H20.5"/><path d="M8 3 V7"/><path d="M16 3 V7"/><circle cx="8.5" cy="14.5" r=".9" fill="currentColor"/><circle cx="12" cy="14.5" r=".9" fill="currentColor"/><circle cx="15.5" cy="14.5" r=".9" fill="currentColor"/>',
-    spark: '<path d="M12 3 C12.8 8 16 11.2 21 12 C16 12.8 12.8 16 12 21 C11.2 16 8 12.8 3 12 C8 11.2 11.2 8 12 3 Z"/>',
-    settings: '<path d="M4 7 H14"/><path d="M18 7 H20"/><circle cx="16" cy="7" r="2"/><path d="M4 17 H7"/><path d="M11 17 H20"/><circle cx="9" cy="17" r="2"/><path d="M4 12 H10"/><path d="M14 12 H20"/><circle cx="12" cy="12" r="2"/>',
-    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5 V12 L15 13.8"/>',
-    plus: '<path d="M12 5 V19"/><path d="M5 12 H19"/>',
-    link: '<path d="M9 6 H6.5 A2.5 2.5 0 0 0 4 8.5 V17.5 A2.5 2.5 0 0 0 6.5 20 H15.5 A2.5 2.5 0 0 0 18 17.5 V15"/><path d="M13 4 H20 V11"/><path d="M20 4 L11 13"/>',
-    left: '<path d="M14.5 5 L8 12 L14.5 19"/>', right: '<path d="M9.5 5 L16 12 L9.5 19"/>',
-    pin: '<path d="M9 3.5 H15 L14 9 L17.5 12.5 H6.5 L10 9 Z"/><path d="M12 12.5 V20.5"/>',
-    flag: '<path d="M5.5 21 V4"/><path d="M5.5 4.5 H17 L14.5 8.5 L17 12.5 H5.5"/>',
-    music: '<path d="M9 18 V5.5 L19 3.5 V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
-    globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12 H20.5"/><path d="M12 3.5 C15 6.5 15 17.5 12 20.5 C9 17.5 9 6.5 12 3.5 Z"/>'
+    logo: '<path d="M21.42 10.92a1 1 0 0 0-.02-1.84L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.83l8.57 3.91a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>',
+    home: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .71-1.53l7-6a2 2 0 0 1 2.58 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+    focus: '<line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/>',
+    tasks: '<rect width="18" height="18" x="3" y="3" rx="3"/><path d="m9 12 2 2 4-4"/>',
+    calendar: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+    habits: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+    settings: '<path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/>',
+    clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+    plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+    link: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+    left: '<path d="m15 18-6-6 6-6"/>', right: '<path d="m9 18 6-6-6-6"/>',
+    pin: '<path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>',
+    flag: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/>',
+    music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+    logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>',
+    play: '<polygon points="6 3 20 12 6 21 6 3"/>',
+    pause: '<rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/>',
+    reset: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+    skip: '<polygon points="5 4 15 12 5 20 5 4"/><line x1="19" x2="19" y1="5" y2="19"/>',
+    rain: '<path d="M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.24"/><path d="M16 14v6"/><path d="M8 14v6"/><path d="M12 16v6"/>',
+    radio: '<path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/>',
+    x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    mail: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+    lock: '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    sync: '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+    download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
+    upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>',
+    expand: '<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>',
+    bell: '<path d="M10.27 21a2 2 0 0 0 3.46 0"/><path d="M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33"/>',
+    target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+    arrow: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+    inbox: '<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>'
   };
-  function icon(n, cls) { return '<svg class="icon ' + (cls || "") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[n] + "</svg>"; }
+  function icon(n, cls) { return '<svg class="icon ' + (cls || "") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICON[n] || "") + "</svg>"; }
   $$("[data-icon]").forEach(function (el) { el.innerHTML = icon(el.getAttribute("data-icon")); });
 
   // ===================== almacenamiento local =====================
@@ -75,7 +94,8 @@
       this.dirty[id] = 1; this.save(); Sync.soon(); return this.items[id];
     },
     patch: function (id, ch) { var x = this.items[id]; if (!x) return; return this.put(x.kind, Object.assign({}, x.data, ch), id); },
-    remove: function (id) { var x = this.items[id]; if (!x) return; x.deleted = true; x.updated_at = new Date().toISOString(); this.dirty[id] = 1; this.save(); Sync.soon(); }
+    remove: function (id) { var x = this.items[id]; if (!x) return; x.deleted = true; x.updated_at = new Date().toISOString(); this.dirty[id] = 1; this.save(); Sync.soon(); },
+    clear: function () { this.items = {}; this.dirty = {}; this.save(); LS.removeItem("es.lastPull"); LS.removeItem("es.timer"); LS.removeItem("es.notified"); }
   };
 
   var SETTINGS_ID = "00000000-0000-4000-8000-000000000001";
@@ -84,30 +104,55 @@
   function S() { var x = Store.get(SETTINGS_ID); return Object.assign({}, DEFAULTS, x ? x.data : {}); }
   function setS(ch) { Store.put("setting", Object.assign(S(), ch), SETTINGS_ID); }
 
-  // ===================== sincronización con Supabase =====================
+  // ===================== tema =====================
+  function theme() { return LS.getItem("es.theme") || "system"; }
+  function applyTheme() {
+    var t = theme(); if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", t);
+    var m = $('meta[name="theme-color"]'); if (m) m.setAttribute("content", t === "light" ? "#f7f7f8" : "#09090b");
+  }
+  if (window.matchMedia) { try { matchMedia("(prefers-color-scheme: light)").addEventListener("change", applyTheme); } catch (e) { } }
+
+  // ===================== cuenta y sincronización (Supabase) =====================
+  var HOME_URL = location.origin + location.pathname;
   var Sync = {
     session: JSON.parse(LS.getItem("es.session") || "null"),
     lastPull: LS.getItem("es.lastPull") || "1970-01-01T00:00:00Z",
     busy: false, timer: null,
     setDot: function (st) { var d = $("#syncDot"); if (d) d.className = "sync-dot " + (st || ""); },
     headers: function (auth) { var h = { apikey: CFG.supabaseKey, "Content-Type": "application/json" }; if (auth && this.session) h.Authorization = "Bearer " + this.session.access_token; return h; },
-    auth: function (path, body) {
-      return fetch(CFG.supabaseUrl + "/auth/v1/" + path, { method: "POST", headers: this.headers(false), body: JSON.stringify(body) })
-        .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.msg || j.error_description || j.message || "Error " + r.status); return j; }); });
+    auth: function (path, body, method) {
+      return fetch(CFG.supabaseUrl + "/auth/v1/" + path, { method: method || "POST", headers: this.headers(method === "PUT"), body: JSON.stringify(body) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.msg || j.error_description || j.message || "Error " + r.status); return j; }); });
     },
     keep: function (j) {
-      this.session = { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + (j.expires_in || 3600) * 1000, user: { id: j.user.id, email: j.user.email } };
+      this.session = { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + (j.expires_in || 3600) * 1000, user: { id: j.user.id, email: j.user.email, name: (j.user.user_metadata || {}).name || "" } };
       LS.setItem("es.session", JSON.stringify(this.session));
     },
-    signUp: function (email, pw) { var self = this; return this.auth("signup", { email: email, password: pw }).then(function (j) { if (j.access_token) { self.keep(j); return "in"; } return "confirm"; }); },
+    signUp: function (email, pw, name) {
+      var self = this;
+      return this.auth("signup?redirect_to=" + encodeURIComponent(HOME_URL), { email: email, password: pw, data: { name: name || "" } })
+        .then(function (j) { if (j.access_token) { self.keep(j); return "in"; } return "confirm"; });
+    },
     signIn: function (email, pw) { var self = this; return this.auth("token?grant_type=password", { email: email, password: pw }).then(function (j) { self.keep(j); self.lastPull = "1970-01-01T00:00:00Z"; return self.run(); }); },
-    signOut: function () { this.session = null; LS.removeItem("es.session"); this.setDot(""); },
+    recover: function (email) { return this.auth("recover?redirect_to=" + encodeURIComponent(HOME_URL), { email: email }); },
+    setPassword: function (pw) { return this.auth("user", { password: pw }, "PUT"); },
+    fromRedirect: function (p) { // tokens que llegan en el enlace del correo
+      var self = this;
+      return fetch(CFG.supabaseUrl + "/auth/v1/user", { headers: { apikey: CFG.supabaseKey, Authorization: "Bearer " + p.access_token } })
+        .then(function (r) { if (!r.ok) throw new Error("bad link"); return r.json(); })
+        .then(function (u) { self.keep({ access_token: p.access_token, refresh_token: p.refresh_token, expires_in: +p.expires_in || 3600, user: u }); self.lastPull = "1970-01-01T00:00:00Z"; });
+    },
+    signOut: function () {
+      if (this.session) fetch(CFG.supabaseUrl + "/auth/v1/logout", { method: "POST", headers: this.headers(true) }).catch(function () { });
+      this.session = null; LS.removeItem("es.session"); this.lastPull = "1970-01-01T00:00:00Z"; this.setDot("");
+    },
     refresh: function () {
       var self = this;
       if (!this.session) return Promise.reject(new Error("no session"));
       if (this.session.expires_at - Date.now() > 60000) return Promise.resolve();
       return this.auth("token?grant_type=refresh_token", { refresh_token: this.session.refresh_token }).then(function (j) { self.keep(j); })
-        .catch(function (e) { if (/invalid|not found|revoked/i.test(e.message)) self.signOut(); throw e; });
+        .catch(function (e) { if (/invalid|not found|revoked/i.test(e.message)) { self.signOut(); showAuth(); } throw e; });
     },
     soon: function () { var self = this; clearTimeout(this.timer); this.timer = setTimeout(function () { self.run(); }, 1500); },
     run: function () {
@@ -134,7 +179,7 @@
         });
         self.lastPull = max; LS.setItem("es.lastPull", max); Store.save();
         self.busy = false; self.setDot("ok");
-        if (changed) { syncLang(); render(); }
+        if (changed && appOn) { syncLang(); chrome(); render(); }
       }).catch(function (e) { self.busy = false; self.setDot(self.session ? "err" : ""); console.warn("sync", e); });
     }
   };
@@ -170,18 +215,18 @@
   // ===================== mascota "Bit" =====================
   function botSVG(state) {
     return '<svg class="bot ' + (state || "") + '" viewBox="0 0 120 120" aria-hidden="true">' +
-      '<defs><linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd0dd"/><stop offset=".55" stop-color="#f6a8c0"/><stop offset="1" stop-color="#a99bff"/></linearGradient></defs>' +
-      '<ellipse cx="60" cy="112" rx="28" ry="4" fill="#000" opacity=".35"/><g class="body">' +
-      '<line x1="60" y1="22" x2="60" y2="11" stroke="#8c7bff" stroke-width="3" stroke-linecap="round"/>' +
-      '<g class="antenna-tip" transform="translate(60 8)">' + [0, 72, 144, 216, 288].map(function (a) { return '<ellipse cx="0" cy="-4.2" rx="3.2" ry="4.4" fill="#ffd9e4" transform="rotate(' + a + ')"/>'; }).join("") + '<circle r="2" fill="#e0607e"/></g>' +
-      '<rect x="16" y="22" width="88" height="72" rx="26" fill="url(#bg1)"/><rect x="26" y="33" width="68" height="48" rx="16" fill="#120f24"/>' +
-      '<g class="eyes-normal"><rect class="eye" x="40" y="47" width="10" height="14" rx="5" fill="#ffe6ee"/><rect class="eye" x="70" y="47" width="10" height="14" rx="5" fill="#ffe6ee"/></g>' +
-      '<g class="eyes-happy" fill="none" stroke="#86e3c8" stroke-width="4" stroke-linecap="round"><path d="M39 57 l6 -7 l6 7"/><path d="M69 57 l6 -7 l6 7"/></g>' +
-      '<g class="eyes-focus" stroke="#ffe6ee" stroke-width="4" stroke-linecap="round"><line x1="38" y1="54" x2="52" y2="52"/><line x1="68" y1="52" x2="82" y2="54"/></g>' +
+      '<defs><linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c4b5fd"/><stop offset=".55" stop-color="#7c6cff"/><stop offset="1" stop-color="#f0abfc"/></linearGradient></defs>' +
+      '<ellipse cx="60" cy="112" rx="28" ry="4" fill="#000" opacity=".25"/><g class="body">' +
+      '<line x1="60" y1="22" x2="60" y2="11" stroke="#7c6cff" stroke-width="3" stroke-linecap="round"/>' +
+      '<circle class="antenna-tip" cx="60" cy="8" r="5" fill="#f0abfc"/>' +
+      '<rect x="16" y="22" width="88" height="72" rx="26" fill="url(#bg1)"/><rect x="26" y="33" width="68" height="48" rx="16" fill="#12101f"/>' +
+      '<g class="eyes-normal"><rect class="eye" x="40" y="47" width="10" height="14" rx="5" fill="#ede9fe"/><rect class="eye" x="70" y="47" width="10" height="14" rx="5" fill="#ede9fe"/></g>' +
+      '<g class="eyes-happy" fill="none" stroke="#86efac" stroke-width="4" stroke-linecap="round"><path d="M39 57 l6 -7 l6 7"/><path d="M69 57 l6 -7 l6 7"/></g>' +
+      '<g class="eyes-focus" stroke="#ede9fe" stroke-width="4" stroke-linecap="round"><line x1="38" y1="54" x2="52" y2="52"/><line x1="68" y1="52" x2="82" y2="54"/></g>' +
       '<g class="eyes-sleep" fill="none" stroke="#8a96ab" stroke-width="3.5" stroke-linecap="round"><path d="M39 52 q6 6 12 0"/><path d="M69 52 q6 6 12 0"/></g>' +
-      '<path class="mouth-normal" d="M52 68 q8 5 16 0" fill="none" stroke="#f6a8c0" stroke-width="3" stroke-linecap="round"/><path class="mouth-happy" d="M50 66 q10 10 20 0 z" fill="#f6a8c0"/>' +
-      '<g class="headset"><path d="M14 58 q0 -46 46 -46 q46 0 46 46" fill="none" stroke="#e8edf6" stroke-width="4"/><rect x="8" y="50" width="12" height="22" rx="5" fill="#e8edf6"/><rect x="100" y="50" width="12" height="22" rx="5" fill="#e8edf6"/></g>' +
-      '<rect x="8" y="52" width="8" height="16" rx="4" fill="#6f5fe0"/><rect x="104" y="52" width="8" height="16" rx="4" fill="#6f5fe0"/></g>' +
+      '<path class="mouth-normal" d="M52 68 q8 5 16 0" fill="none" stroke="#c4b5fd" stroke-width="3" stroke-linecap="round"/><path class="mouth-happy" d="M50 66 q10 10 20 0 z" fill="#f0abfc"/>' +
+      '<g class="headset"><path d="M14 58 q0 -46 46 -46 q46 0 46 46" fill="none" stroke="#e4e4e7" stroke-width="4"/><rect x="8" y="50" width="12" height="22" rx="5" fill="#e4e4e7"/><rect x="100" y="50" width="12" height="22" rx="5" fill="#e4e4e7"/></g>' +
+      '<rect x="8" y="52" width="8" height="16" rx="4" fill="#5b4fd6"/><rect x="104" y="52" width="8" height="16" rx="4" fill="#5b4fd6"/></g>' +
       '<g class="zzz" fill="#8a96ab" font-size="14" font-weight="700"><text x="96" y="20">z</text><text x="106" y="10">z</text></g></svg>';
   }
   var botMood = null;
@@ -192,8 +237,10 @@
   }
   function celebrate() { botMood = "happy"; refreshBots(); clearTimeout(celebrate._t); celebrate._t = setTimeout(function () { botMood = null; refreshBots(); }, 2600); }
   function refreshBots() { var st = currentBotState(); $$(".bot").forEach(function (b) { b.setAttribute("class", "bot " + st); }); }
+  function greeting() { var h = new Date().getHours(); return T(h < 12 ? "bit_gm" : h < 19 ? "bit_ga" : "bit_ge"); }
+  function userName() { return S().name || (Sync.session && Sync.session.user.name) || ""; }
   function botLine() {
-    var h = new Date().getHours(), name = S().name ? ", " + S().name : "";
+    var h = new Date().getHours(), name = userName() ? ", " + userName() : "";
     var late = tasksLate().length, today = tasksToday().length, nx = nextItem();
     if (Timer.st.running && Timer.st.mode === "focus") return T("bit_focus");
     if (h >= 23 || h < 6) return T("bit_late_night", { name: esc(name) });
@@ -202,7 +249,7 @@
     if (today) return T("bit_due_today", { n: today });
     var p = pomosToday();
     if (p >= S().goal) return T("bit_goal", { n: p });
-    return T(h < 12 ? "bit_gm" : h < 19 ? "bit_ga" : "bit_ge") + esc(name) + "! " + (p ? T("bit_count", { n: p }) : T("bit_go"));
+    return greeting() + esc(name) + "! " + (p ? T("bit_count", { n: p }) : T("bit_go"));
   }
   function quote(offset) {
     var q = I18N.quotes(), i = Math.floor(Date.now() / 600000) + (offset || 0); // cambia cada 10 min
@@ -215,10 +262,11 @@
   function tasksOpen() { return tasks().filter(function (t) { return !t.data.done; }).sort(function (a, b) { return taskDueMs(a) - taskDueMs(b) || (b.data.prio || 1) - (a.data.prio || 1); }); }
   function tasksLate() { var n = Date.now(); return tasksOpen().filter(function (t) { return taskDueMs(t) < n; }); }
   function tasksToday() { var k = dkey(), n = Date.now(); return tasksOpen().filter(function (t) { return t.data.due === k && taskDueMs(t) >= n; }); }
+  function weekStart(k) { var d = parseDay(k); return addDays(d, -((d.getDay() + 6) % 7)); }
+  function tasksThisWeek() { var a = dkey(weekStart(dkey())), b = dkey(addDays(weekStart(dkey()), 6)); return tasksOpen().filter(function (t) { return t.data.due && t.data.due >= a && t.data.due <= b; }); }
   function classes() { return Store.list("class").sort(function (a, b) { return a.data.day - b.data.day || toMin(a.data.start) - toMin(b.data.start); }); }
   function events() { return Store.list("event"); }
-  // bloques ocupados de un día (clases semanales + bloques fijados)
-  function dayBlocks(k) {
+  function dayBlocks(k) { // clases semanales + bloques fijados
     var wd = parseDay(k).getDay(), out = [];
     classes().forEach(function (c) { if (c.data.day === wd) out.push({ id: c.id, kind: "class", title: c.data.name, sub: c.data.room || "", s: toMin(c.data.start), e: toMin(c.data.end), color: c.data.color || COLORS[0] }); });
     events().forEach(function (ev) { if (ev.data.date === k) out.push({ id: ev.id, kind: "event", type: ev.data.type || "study", title: ev.data.title, sub: ev.data.notes || "", s: toMin(ev.data.start), e: toMin(ev.data.end), color: ev.data.color || COLORS[1] }); });
@@ -239,6 +287,7 @@
   }
   function freeSlots(k) {
     var s = S(), from = s.dayFrom * 60, to = s.dayTo * 60, busy = dayBlocks(k), out = [], cur = from;
+    if (k < dkey()) return [];
     if (k === dkey()) { var n = new Date(); cur = Math.max(cur, Math.ceil((n.getHours() * 60 + n.getMinutes()) / 15) * 15); }
     busy.forEach(function (b) { if (b.s > cur) out.push([cur, Math.min(b.s, to)]); cur = Math.max(cur, b.e); });
     if (cur < to) out.push([cur, to]);
@@ -303,7 +352,7 @@
   // ===================== Google Calendar / .ics =====================
   function gcalLink(t) {
     var st = t.data.time || "08:00", ymd = t.data.due.replace(/-/g, ""), sMin = toMin(st), eMin = Math.min(sMin + 30, 1439);
-    return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent("📚 " + t.data.title) +
+    return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(t.data.title) +
       "&dates=" + ymd + "T" + st.replace(":", "") + "00/" + ymd + "T" + fromMin(eMin).replace(":", "") + "00&details=" + encodeURIComponent((t.data.subject ? t.data.subject + "\n" : "") + (t.data.url || t.data.notes || ""));
   }
   function exportICS() {
@@ -321,7 +370,7 @@
     tasksOpen().forEach(function (t) {
       if (!t.data.due) return; var ymd = t.data.due.replace(/-/g, ""), st = t.data.time || "08:00";
       L.push("BEGIN:VEVENT", "UID:" + t.id + "@estudio", "DTSTAMP:" + ymd + "T000000", "DTSTART:" + ymd + "T" + st.replace(":", "") + "00", "DTEND:" + ymd + "T" + fromMin(Math.min(toMin(st) + 15, 1439)).replace(":", "") + "00",
-        "SUMMARY:" + clean("📚 " + t.data.title), "BEGIN:VALARM", "TRIGGER:-PT" + S().remindTask + "M", "ACTION:DISPLAY", "DESCRIPTION:Due", "END:VALARM", "END:VEVENT");
+        "SUMMARY:" + clean(t.data.title), "BEGIN:VALARM", "TRIGGER:-PT" + S().remindTask + "M", "ACTION:DISPLAY", "DESCRIPTION:Due", "END:VALARM", "END:VEVENT");
     });
     L.push("END:VCALENDAR");
     download("estudio.ics", L.filter(Boolean).join("\r\n"), "text/calendar");
@@ -331,66 +380,133 @@
     document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
 
+  // ===================== pantalla de inicio de sesión =====================
+  var authMode = "in", appOn = false;
+  function showAuth(mode) {
+    appOn = false; $("#app").classList.add("hidden"); $("#auth").classList.remove("hidden"); renderAuth(mode || authMode);
+  }
+  function showApp() {
+    $("#auth").classList.add("hidden"); $("#auth").innerHTML = ""; $("#app").classList.remove("hidden"); appOn = true;
+    syncLang(); chrome(); render(); Sync.run();
+  }
+  function renderAuth(mode, notice) {
+    authMode = mode; var up = mode === "up";
+    var feats = [["focus", "feat_1"], ["calendar", "feat_2"], ["tasks", "feat_3"]].map(function (f) { return "<div>" + icon(f[0]) + T(f[1]) + "</div>"; }).join("");
+    var langs = '<div class="seg">' + I18N.langs.map(function (l) { return '<button type="button" class="' + (I18N.lang === l[0] ? "on" : "") + '" data-action="lang" data-l="' + l[0] + '">' + l[1] + "</button>"; }).join("") + "</div>";
+    var body = notice ? '<div class="logo" style="width:44px;height:44px;border-radius:12px;margin-bottom:18px">' + icon("mail") + "</div><h1>" + notice.t + '</h1><p class="lead">' + notice.b + '</p><button type="button" class="btn primary lg block" data-action="auth-mode" data-m="in">' + T("back_login") + "</button>"
+      : "<h1>" + T(up ? "auth_up_t" : "auth_in_t") + '</h1><p class="lead">' + T(up ? "auth_up_s" : "auth_in_s") + "</p>" +
+      '<div class="seg"><button type="button" class="' + (up ? "" : "on") + '" data-action="auth-mode" data-m="in">' + T("login") + '</button><button type="button" class="' + (up ? "on" : "") + '" data-action="auth-mode" data-m="up">' + T("signup") + "</button></div>" +
+      (up ? '<label class="f" for="authName">' + T("your_name") + '</label><div class="input-ic">' + icon("user") + '<input id="authName" autocomplete="name" maxlength="40"></div>' : "") +
+      '<label class="f" for="authEmail">' + T("email") + '</label><div class="input-ic">' + icon("mail") + '<input id="authEmail" type="email" autocomplete="email" inputmode="email" placeholder="' + T("email_ph") + '"></div>' +
+      '<label class="f" for="authPw">' + T("password") + '</label><div class="pw-wrap input-ic">' + icon("lock") + '<input id="authPw" type="password" autocomplete="' + (up ? "new-password" : "current-password") + '"><button type="button" data-action="pw-toggle">' + T("show") + "</button></div>" +
+      (up ? "" : '<div class="auth-links"><span></span><button type="button" class="linkbtn" data-action="forgot">' + T("forgot") + "</button></div>") +
+      '<button type="submit" class="btn primary lg block" id="authSubmit" style="margin-top:20px">' + T(up ? "signup" : "login") + icon("arrow") + "</button>" +
+      '<div class="divider">' + T("or") + '</div><button type="button" class="btn block" data-action="guest">' + T("offline") + '</button><p class="auth-foot">' + T("offline_note") + "</p>";
+    $("#auth").innerHTML =
+      '<section class="auth-art"><div class="brand"><span class="logo">' + icon("logo") + "</span>Estudio</div>" +
+      "<div><h2>" + T("brand_head") + "</h2><p>" + T("brand_tag") + '</p><div class="feats">' + feats + "</div></div>" +
+      '<div class="auth-preview">' + botSVG("happy") + '<div><div class="t">25:00</div><div class="small" style="opacity:.7">' + T("focus") + " · lofi</div></div></div></section>" +
+      '<section class="auth-side"><div class="auth-top">' + langs + '</div><form class="auth-form" id="authForm" novalidate><div class="auth-mbrand"><span class="logo">' + icon("logo") + "</span>Estudio</div>" + body + "</form></section>";
+  }
+  function doAuth() {
+    var em = ($("#authEmail").value || "").trim(), pw = $("#authPw").value, nm = $("#authName") ? $("#authName").value.trim() : "", btn = $("#authSubmit");
+    if (!/^\S+@\S+\.\S+$/.test(em) || pw.length < 6) { toast(T("t_cred")); return; }
+    btn.disabled = true;
+    var p = authMode === "up"
+      ? Sync.signUp(em, pw, nm).then(function (res) {
+        if (nm) setS({ name: nm });
+        if (res === "in") { toast(T("t_created")); enterApp(); }
+        else renderAuth("in", { t: T("check_email"), b: T("check_email_b", { e: esc(em) }) });
+      })
+      : Sync.signIn(em, pw).then(function () { toast(T("t_signed_in")); enterApp(); });
+    p.catch(function (err) { btn.disabled = false; toast(/invalid login/i.test(err.message) ? T("t_bad_login") : /not confirmed/i.test(err.message) ? T("t_confirm_first") : err.message, 4500); });
+  }
+  function enterApp() { LS.removeItem("es.guest"); showApp(); }
+  function readAuthRedirect() { // el enlace del correo vuelve con #access_token=...
+    var h = location.hash.slice(1); if (!/access_token=|error_description=/.test(h)) return Promise.resolve(null);
+    var p = {}; h.split("&").forEach(function (kv) { var i = kv.indexOf("="); p[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent((kv.slice(i + 1) || "").replace(/\+/g, " ")); });
+    history.replaceState(null, "", location.pathname + "#inicio");
+    if (p.error_description) { setTimeout(function () { toast(p.error_description, 5000); }, 300); return Promise.resolve(null); }
+    return Sync.fromRedirect(p).then(function () { return p.type || "login"; }).catch(function () { return null; });
+  }
+  function newPasswordForm() {
+    openModal("<h2>" + T("new_pw_t") + '</h2><label class="f">' + T("password") + '</label><input id="npw" type="password" autocomplete="new-password">' +
+      '<div class="modal-foot"><span class="spacer"></span><button class="btn primary" data-action="save-pw">' + T("save") + "</button></div>");
+  }
+
   // ===================== vistas =====================
   var route = "inicio", taskFilter = "semanas";
   var calView = LS.getItem("es.calView") || (window.innerWidth < 700 ? "3" : "7"), calAnchor = dkey(), calScrolled = false;
   var views = {};
-  function title(path, txt, extra) { return '<div class="row page-head"><h1><span class="path">~/estudio/' + path + "</span>" + txt + "</h1><span class=\"spacer\"></span>" + (extra || "") + "</div>"; }
+  function pageHead(title, sub, actions) {
+    return '<div class="page-head"><div><h1>' + title + "</h1>" + (sub ? "<p>" + sub + "</p>" : "") + "</div>" + (actions ? '<div class="actions">' + actions + "</div>" : "") + "</div>";
+  }
+  function cardHead(title, extra) { return '<div class="card-head"><h3>' + title + '</h3><span class="spacer"></span>' + (extra || "") + "</div>"; }
+  function emptyBox(ic, txt) { return '<div class="empty">' + icon(ic) + txt + "</div>"; }
 
   views.inicio = function () {
-    var now = new Date(), nx = nextItem(), open = tasksOpen().slice(0, 5), p = pomosToday(), s = S();
-    var hb = habits(), hdone = hb.filter(function (h) { return (h.data.log || {})[dkey()]; }).length;
-    var free = freeSlots(dkey()).reduce(function (a, x) { return a + x[1] - x[0]; }, 0);
-    var nextTxt = nx ? (nx.now ? T("now_label") + ': <b>' + esc(nx.title) + "</b> " + T("until") + " " + nx.end
-      : T("next_class") + ': <b>' + esc(nx.title) + "</b> · " + (nx.inMin < 1440 ? T("in_time", { t: dur(nx.inMin) }) : cap(dayName(parseDay(nx.day))) + " " + nx.start)) : T("no_classes");
-    return '<div class="grid g3">' +
-      '<div class="card hero-clock"><div class="kicker">' + T("today") + " · " + T("phase_" + Scene.phaseFor(now.getHours())) + '</div><div class="big-time" id="homeTime">' + hm(now) + '</div><div class="big-date">' + esc(longDate(now)) + "</div>" +
-      (s.quotes ? '<div class="hero-quote">“' + esc(quote()) + '”</div>' : "") +
-      '<div class="hero-next">' + nextTxt + ' · <a href="#calendario">' + T("free_today") + " " + dur(free) + "</a></div></div>" +
-      '<div class="card glow"><div class="hero"><div class="bot-wrap">' + botSVG(currentBotState()) + '</div><div class="bubble"><div class="prompt"><b>bit</b>@estudio:~$</div>' + botLine() + '<span class="caret"></span></div></div></div>' +
-      '<div class="card"><h2>' + T("today").toLowerCase() + '</h2><div class="stats-row">' +
-      '<div class="stat"><b>' + p + "<small class='muted'>/" + s.goal + "</small></b><span>" + T("pomodoros") + "</span></div>" +
-      '<div class="stat"><b>' + minutesOn(dkey()) + "</b><span>" + T("min_focus") + "</span></div>" +
-      '<div class="stat"><b>' + studyStreak() + "🔥</b><span>" + T("streak") + "</span></div></div>" +
-      '<div class="small muted" style="margin-top:10px">' + T("habits_n", { a: hdone, b: hb.length }) + "</div></div></div>" +
-      '<div class="tiles" style="margin:16px 0">' +
-      '<a class="card tile" href="#foco"><span class="ti">' + icon("focus") + '</span><div><div class="tt">' + T("tile_pomo") + '</div><div class="small muted">' + (Timer.st.running ? T("tile_pomo_run", { t: mmss(Timer.remaining()) }) : T("tile_pomo_start")) + "</div></div></a>" +
-      '<a class="card tile" data-action="aod"><span class="ti">' + icon("clock") + '</span><div><div class="tt">' + T("tile_clock") + '</div><div class="small muted">' + T("tile_clock_sub") + "</div></div></a>" +
-      '<a class="card tile" data-action="new-task"><span class="ti">' + icon("plus") + '</span><div><div class="tt">' + T("tile_task") + '</div><div class="small muted">' + T("tile_task_sub") + "</div></div></a>" +
-      '<a class="card tile" href="#calendario"><span class="ti">' + icon("calendar") + '</span><div><div class="tt">' + T("calendar") + '</div><div class="small muted">' + T("free_today") + " " + dur(free) + "</div></div></a></div>" +
-      '<div class="card"><div class="row"><h2 style="margin:0">' + T("upcoming") + '</h2><span class="spacer"></span><a class="btn ghost small" href="#tareas">' + T("see_all") + '</a></div><div class="list" style="margin-top:10px">' +
-      (open.length ? open.map(taskRow).join("") : '<div class="empty">' + T("nothing_pending") + "</div>") + "</div></div>" + gitLog();
+    var now = new Date(), s = S(), p = pomosToday(), hb = habits(), wk = tasksThisWeek(), late = tasksLate().length;
+    var weekMin = 0; for (var i = 0; i < 7; i++) weekMin += minutesOn(dkey(addDays(weekStart(dkey()), i)));
+    var name = userName();
+    var head = pageHead(esc(greeting() + (name ? ", " + name : "")),
+      esc(cap(longDate(now))) + (s.quotes ? '<span class="quote"> · “' + esc(quote()) + "”</span>" : ""),
+      '<button class="btn" data-action="aod">' + icon("clock") + T("tile_clock") + '</button><button class="btn primary" data-action="new-task">' + icon("plus") + T("tile_task") + "</button>");
+    var kpis = '<div class="kpis">' +
+      '<a class="kpi" href="#foco"><div class="kpi-top">' + T("kpi_focus") + icon("target") + "</div><b>" + p + "<small> / " + s.goal + '</small></b><div class="bar"><i style="width:' + Math.min(100, Math.round(p / s.goal * 100)) + '%"></i></div></a>' +
+      '<div class="kpi"><div class="kpi-top">' + T("kpi_min") + icon("clock") + "</div><b>" + minutesOn(dkey()) + '</b><div class="kpi-foot">' + T("week_total", { t: dur(weekMin) }) + "</div></div>" +
+      '<div class="kpi"><div class="kpi-top">' + T("kpi_streak") + icon("habits") + "</div><b>" + (studyStreak() === 1 ? T("day_1") : T("days_n", { n: studyStreak() })) + '</b><div class="kpi-foot">' + T("streak_d") + "</div></div>" +
+      '<a class="kpi" href="#tareas"><div class="kpi-top">' + T("kpi_week") + icon("flag") + "</div><b>" + wk.length + '</b><div class="kpi-foot" style="' + (late ? "color:var(--bad)" : "") + '">' + (late ? T("overdue_x", { n: late }) : T("all_clear")) + "</div></a></div>";
+    var k = dkey(), nowMin = now.getHours() * 60 + now.getMinutes(), rows = [];
+    dayBlocks(k).forEach(function (b) { rows.push({ s: b.s, html: '<div class="sched-row' + (b.e <= nowMin ? " past" : b.s <= nowMin ? " now" : "") + '" data-action="' + (b.kind === "class" ? "edit-class" : "edit-event") + '" data-id="' + b.id + '" style="--c:' + b.color + '"><span class="tm">' + fromMin(b.s) + " – " + fromMin(b.e) + '</span><span class="ln"></span><div class="bd"><b>' + esc(b.title) + "</b>" + (b.sub ? "<span>" + esc(b.sub) + "</span>" : "") + "</div></div>" }); });
+    freeSlots(k).forEach(function (f) { rows.push({ s: f[0], html: '<div class="sched-row free" data-action="new-event" data-k="' + k + '" data-s="' + fromMin(f[0]) + '" data-e="' + fromMin(Math.min(f[0] + 60, f[1])) + '"><span class="tm">' + fromMin(f[0]) + " – " + fromMin(f[1]) + '</span><span class="ln"></span><div class="bd"><b>' + T("free_time") + " · " + dur(f[1] - f[0]) + "</b></div></div>" }); });
+    tasksOpen().forEach(function (t) { if (t.data.due === k) rows.push({ s: toMin(t.data.time || "23:59"), html: '<div class="sched-row" data-action="edit-task" data-id="' + t.id + '" style="--c:var(--bad)"><span class="tm">' + (t.data.time || "23:59") + '</span><span class="ln"></span><div class="bd"><b>' + esc(t.data.title) + "</b><span>" + T("due_label") + (t.data.subject ? " · " + esc(t.data.subject) : "") + "</span></div></div>" }); });
+    rows.sort(function (a, b) { return a.s - b.s; });
+    var sched = '<div class="card">' + cardHead(T("schedule_today"), '<a class="btn ghost small" href="#calendario">' + T("calendar") + icon("right") + "</a>") +
+      (rows.length ? '<div class="sched">' + rows.map(function (r) { return r.html; }).join("") + "</div>" : emptyBox("calendar", T("sched_empty"))) + "</div>";
+    var open = tasksOpen().slice(0, 6);
+    var upcoming = '<div class="card">' + cardHead(T("upcoming"), '<a class="btn ghost small" href="#tareas">' + T("see_all") + icon("right") + "</a>") +
+      (open.length ? '<div class="list">' + open.map(taskRow).join("") + "</div>" : emptyBox("inbox", T("nothing_pending"))) + "</div>";
+    var st = Timer.st;
+    var focus = '<div class="card">' + cardHead(T("tile_pomo"), '<a class="btn ghost small" href="#foco">' + T("open_focus") + icon("right") + "</a>") +
+      '<div class="focus-mini"><div style="flex:1"><div class="t" id="homeTimer">' + mmss(Timer.remaining()) + '</div><div class="m">' + T(st.mode === "focus" ? "focus" : st.mode === "short" ? "short_break" : "long_break") + "</div></div>" +
+      (st.running ? '<button class="btn" data-action="pause">' + icon("pause") + T("pause") + "</button>" : '<button class="btn primary" data-action="start">' + icon("play") + T("start") + "</button>") + "</div></div>";
+    var bit = '<div class="card">' + cardHead(T("assistant")) + '<div class="assistant">' + botSVG(currentBotState()) + '<div class="msg">' + botLine() + "</div></div></div>";
+    var hdone = hb.filter(function (h) { return (h.data.log || {})[k]; }).length;
+    var hab = '<div class="card">' + cardHead(T("habits_today"), '<span class="chip">' + hdone + "/" + hb.length + "</span>") +
+      (hb.length ? hb.map(function (h) {
+        var on = (h.data.log || {})[k];
+        return '<div class="hab-row"><button class="check ' + (on ? "on" : "") + '" data-action="habit-day" data-id="' + h.id + '" data-k="' + k + '">' + icon("check") + '</button><span class="nm">' + esc(h.data.icon || "") + " " + esc(h.data.name) + '</span><span class="small muted">' + streak(h) + "d</span></div>";
+      }).join("") : emptyBox("habits", '<a href="#habitos">' + T("habits_empty") + "</a>")) + "</div>";
+    return head + kpis + '<div class="dash"><div class="stack">' + sched + upcoming + '</div><div class="stack">' + focus + bit + hab + activity() + "</div></div>";
   };
-  function gitLog() {
+  function activity() {
     var k = dkey(), ev = [];
-    sessions().forEach(function (x) { if (x.data.day === k && x.data.mode === "focus") ev.push({ at: x.data.at, id: x.id, msg: "focus(" + (x.data.subject || "general").toLowerCase() + "): pomodoro " + x.data.minutes + " min" }); });
-    tasks().forEach(function (t) { if (t.data.done && (t.data.doneAt || "").slice(0, 10) === k) ev.push({ at: t.data.doneAt, id: t.id, msg: "feat(tasks): " + t.data.title }); });
-    habits().forEach(function (h) { if ((h.data.log || {})[k]) ev.push({ at: h.updated_at, id: h.id, msg: "chore(habit): " + h.data.name }); });
+    sessions().forEach(function (x) { if (x.data.day === k && x.data.mode === "focus") ev.push({ at: x.data.at, ic: "focus", msg: T("act_pomo", { s: x.data.subject || T("general") }) + " · " + x.data.minutes + " min" }); });
+    tasks().forEach(function (t) { if (t.data.done && (t.data.doneAt || "").slice(0, 10) === k) ev.push({ at: t.data.doneAt, ic: "check", msg: T("act_done", { t: t.data.title }) }); });
+    habits().forEach(function (h) { if ((h.data.log || {})[k]) ev.push({ at: h.updated_at, ic: "habits", msg: T("act_habit", { t: h.data.name }) }); });
     ev.sort(function (a, b) { return (b.at || "").localeCompare(a.at || ""); });
-    return '<div class="card" style="margin-top:16px"><h2>git log --today</h2><div class="log">' + (ev.length ? ev.slice(0, 8).map(function (e) {
-      var d = new Date(e.at); return '<div><span class="h">' + e.id.slice(0, 7) + '</span> <span class="m">' + (isNaN(d) ? "" : hm(d)) + '</span> <span class="a">' + esc(e.msg) + "</span></div>";
-    }).join("") : '<div class="m">' + T("git_empty") + "</div>") + "</div></div>";
+    return '<div class="card">' + cardHead(T("activity")) + (ev.length ? ev.slice(0, 8).map(function (e) {
+      var d = new Date(e.at); return '<div class="act"><span class="tm">' + (isNaN(d) ? "" : hm(d)) + "</span>" + icon(e.ic) + "<span>" + esc(e.msg) + "</span></div>";
+    }).join("") : '<div class="small muted">' + T("act_empty") + "</div>") + "</div>";
   }
 
   function subjColor(s) {
-    if (!s) return "transparent";
+    if (!s) return "var(--text-3)";
     var c = classes().filter(function (x) { return x.data.name === s; })[0]; if (c) return c.data.color;
     var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
     return COLORS[h % COLORS.length];
   }
   function taskRow(t) {
-    var d = t.data, cls = d.done ? "done" : "", due = taskDueMs(t);
+    var d = t.data, cls = d.done ? "done" : "", due = taskDueMs(t), pr = d.prio || 2;
     if (!d.done && due < Date.now()) cls += " late"; else if (!d.done && d.due === dkey()) cls += " today";
-    var when = d.due ? relDay(d.due) + (d.time ? " " + d.time : "") : T("no_date");
-    return '<div class="item ' + cls + '" style="border-left-color:' + (/late|today/.test(cls) ? "" : subjColor(d.subject)) + '">' +
-      '<button class="check ' + (d.done ? "on" : "") + '" data-action="toggle-task" data-id="' + t.id + '" aria-label="✓">✓</button>' +
+    var when = d.due ? relDay(d.due) + (d.time ? " · " + d.time : "") : T("no_date");
+    return '<div class="item ' + cls + '"><button class="check ' + (d.done ? "on" : "") + '" data-action="toggle-task" data-id="' + t.id + '" aria-label="done">' + icon("check") + "</button>" +
       '<div class="grow" data-action="edit-task" data-id="' + t.id + '"><div class="t">' + esc(d.title) + "</div>" +
-      '<div class="s"><span class="prio-' + (d.prio || 1) + '">' + "●".repeat(d.prio || 1) + "</span> " + esc(when) +
-      (d.subject ? ' · <span style="color:' + subjColor(d.subject) + '">' + esc(d.subject) + "</span>" : "") + (d.points ? " · " + d.points + " " + T("pts") : "") + "</div></div>" +
-      (d.url ? '<a class="btn ghost small" href="' + esc(d.url) + '" target="_blank" rel="noopener" title="' + T("open_canvas") + '">' + icon("link") + "</a>" : "") +
-      (d.done ? "" : '<button class="btn ghost small" data-action="focus-task" data-id="' + t.id + '" title="' + T("pomo_with") + '">' + icon("focus") + "</button>") + "</div>";
+      '<div class="s"><span class="badge prio-' + pr + '">' + T(pr === 3 ? "high" : pr === 1 ? "low" : "medium") + '</span><span class="due">' + esc(when) + "</span>" +
+      (d.subject ? '<span class="sub"><i class="dot" style="background:' + subjColor(d.subject) + '"></i>' + esc(d.subject) + "</span>" : "") + (d.points ? "<span>" + d.points + " " + T("pts") + "</span>" : "") + "</div></div>" +
+      '<div class="acts">' + (d.url ? '<a class="btn ghost small icon-only" href="' + esc(d.url) + '" target="_blank" rel="noopener" title="' + T("open_canvas") + '">' + icon("link") + "</a>" : "") +
+      (d.done ? "" : '<button class="btn ghost small icon-only" data-action="focus-task" data-id="' + t.id + '" title="' + T("pomo_with") + '">' + icon("focus") + "</button>") + "</div></div>";
   }
-  function weekStart(k) { var d = parseDay(k); return addDays(d, -((d.getDay() + 6) % 7)); }
   function rangeLabel(a, b) { return fmt(a, { day: "numeric", month: "short" }) + " – " + fmt(b, { day: "numeric", month: "short" }); }
   function weekGroups(list) {
     var groups = {}, order = [], thisWeek = dkey(weekStart(dkey()));
@@ -401,13 +517,13 @@
       if (key === "zz") ttl = T("no_date");
       else {
         var a = parseDay(key), diff = Math.round((a - parseDay(thisWeek)) / 6048e5);
-        ttl = (diff === 0 ? T("this_week") : diff === 1 ? T("next_week") : diff < 0 ? T("overdue") : T("in_weeks", { n: diff })) + ' <span class="wk-range">' + rangeLabel(a, addDays(a, 6)) + "</span>";
+        ttl = (diff === 0 ? T("this_week") : diff === 1 ? T("next_week") : diff < 0 ? T("overdue") : T("in_weeks", { n: diff })) + '<span class="wk-range">' + rangeLabel(a, addDays(a, 6)) + "</span>";
       }
       var byDay = {}, days = [], subj = {};
       items.forEach(function (t) { var dk = t.data.due || ""; if (!byDay[dk]) { byDay[dk] = []; days.push(dk); } byDay[dk].push(t); if (t.data.subject) subj[t.data.subject] = (subj[t.data.subject] || 0) + 1; });
       days.sort();
       return '<section class="week-group"><div class="wk-head"><h3>' + ttl + '</h3><span class="wk-meta">' + T("n_tasks", { n: items.length }) + (pts ? " · " + pts + " " + T("pts") : "") + "</span></div>" +
-        '<div class="row wrap" style="margin:0 0 10px">' + Object.keys(subj).map(function (s) { return '<span class="chip" style="color:' + subjColor(s) + '">● ' + esc(s) + " " + subj[s] + "</span>"; }).join("") + "</div>" +
+        '<div class="row wrap" style="gap:6px">' + Object.keys(subj).map(function (s) { return '<span class="chip"><i class="dot" style="background:' + subjColor(s) + '"></i>' + esc(s) + " · " + subj[s] + "</span>"; }).join("") + "</div>" +
         days.map(function (dk) {
           return '<div class="day-label">' + (dk ? esc(relDay(dk)) + " · " + fmt(parseDay(dk), { weekday: "long", day: "numeric" }) : "") + '</div><div class="list">' +
             byDay[dk].sort(function (x, y) { return (x.data.subject || "").localeCompare(y.data.subject || "") || (y.data.prio || 1) - (x.data.prio || 1); }).map(taskRow).join("") + "</div>";
@@ -415,54 +531,57 @@
     }).join("");
   }
 
-  views.foco = function () {
-    var st = Timer.st, total = Timer.dur(st.mode), left = Timer.remaining(), frac = Math.max(0, Math.min(1, left / total));
-    var C = 2 * Math.PI * 140, s = S(), t = st.taskId ? Store.get(st.taskId) : null;
-    var dots = ""; for (var i = 0; i < s.longEvery; i++) dots += "<i class='" + (i < (st.count % s.longEvery) ? "on" : "") + "'></i>";
-    var label = st.mode === "focus" ? T("focus") : st.mode === "short" ? T("short_break") : T("long_break");
-    var opts = tasksOpen().map(function (x) { return '<option value="' + x.id + '"' + (x.id === st.taskId ? " selected" : "") + ">" + esc(x.data.title) + (x.data.subject ? " · " + esc(x.data.subject) : "") + "</option>"; }).join("");
-    return '<div class="pomo">' +
-      '<div class="seg" style="width:100%;max-width:440px">' + ["focus", "short", "long"].map(function (m) {
-        return '<button class="' + (st.mode === m ? "on" : "") + '" data-action="mode" data-m="' + m + '">' + T(m === "focus" ? "m_focus" : m === "short" ? "m_short" : "m_long", { n: m === "focus" ? s.focus : m === "short" ? s.short : s.long }) + "</button>";
-      }).join("") + "</div>" +
-      '<div class="ring ' + (st.mode !== "focus" ? "brk" : "") + '"><svg viewBox="0 0 300 300"><defs>' +
-      '<linearGradient id="g1"><stop offset="0" stop-color="#ffd0dd"/><stop offset=".5" stop-color="#f6a8c0"/><stop offset="1" stop-color="#b9a8ff"/></linearGradient>' +
-      '<linearGradient id="g2"><stop offset="0" stop-color="#86e3c8"/><stop offset="1" stop-color="#9fd0ff"/></linearGradient></defs>' +
-      '<circle class="track" cx="150" cy="150" r="140" fill="none" stroke-width="10"/>' +
-      '<circle class="prog" id="ringProg" cx="150" cy="150" r="140" fill="none" stroke-width="10" stroke-dasharray="' + C + '" stroke-dashoffset="' + (C * (1 - frac)) + '"/></svg>' +
-      '<div class="ring-center"><div style="width:58px;margin-bottom:2px">' + botSVG(currentBotState()) + '</div><div class="ring-time" id="ringTime">' + mmss(left) + '</div><div class="ring-label">' + label + '</div><div class="dots">' + dots + "</div></div></div>" +
-      '<div class="ctrls">' + (st.running ? '<button class="btn violet" data-action="pause">❚❚ ' + T("pause") + "</button>" : '<button class="btn primary" data-action="start">▶ ' + (left < total ? T("resume") : T("start")) + "</button>") +
-      '<button class="btn ghost" data-action="reset">↺</button><button class="btn ghost" data-action="skip">⏭</button></div>' +
-      '<div class="card" style="width:100%;max-width:440px"><label class="f" style="margin-top:0">' + T("working_on") + '</label><select data-action="pick-task"><option value="">' + T("no_task") + "</option>" + opts + "</select>" +
-      '<div class="row" style="margin-top:12px"><span class="small muted">' + T("today_stats", { p: pomosToday(), m: minutesOn(dkey()) }) + '</span><span class="spacer"></span><button class="btn ghost small" data-action="aod">◐ ' + T("clock_screen") + "</button></div></div>" +
-      '<div class="card music" style="width:100%;max-width:440px"><div class="row"><h2 style="margin:0">lofi.play()</h2><span class="spacer"></span><span class="eq' + (Lofi.playing ? " on" : "") + '" id="eq"><i></i><i></i><i></i><i></i></span></div>' +
-      '<div class="row wrap" style="margin-top:12px"><button id="btnLofi" class="btn ' + (Lofi.playing ? "violet" : "primary") + '" data-action="lofi">' + (Lofi.playing ? "❚❚ " + T("lofi_pause") : "▶ " + T("lofi_play")) + "</button>" +
-      '<button id="btnRain" class="btn ghost' + (Lofi.rain ? " on" : "") + '" data-action="rain">🌧 ' + T("rain") + '</button><button class="btn ghost" data-action="radio">📻 ' + T("radio") + "</button></div>" +
-      '<div class="row" style="margin-top:12px"><span class="small muted">' + T("vol") + '</span><input type="range" min="0" max="1" step="0.05" value="' + Lofi.volume + '" data-action="vol" style="flex:1"></div>' +
-      '<p class="small muted" style="margin:8px 0 0">' + T("lofi_note") + "</p></div></div>";
-  };
-
   views.tareas = function () {
     var k = dkey(), body, open = tasksOpen();
-    if (taskFilter === "semanas") body = open.length ? weekGroups(open) : '<div class="empty">' + T("nothing_pending") + "</div>";
-    else if (taskFilter === "hoy") { var l = open.filter(function (t) { return t.data.due && t.data.due <= k; }); body = l.length ? '<div class="list">' + l.map(taskRow).join("") + "</div>" : '<div class="empty">' + T("nothing_today") + "</div>"; }
+    if (taskFilter === "semanas") body = open.length ? weekGroups(open) : '<div class="card">' + emptyBox("inbox", T("nothing_pending")) + "</div>";
+    else if (taskFilter === "hoy") { var l = open.filter(function (t) { return t.data.due && t.data.due <= k; }); body = '<div class="card">' + (l.length ? '<div class="list">' + l.map(taskRow).join("") + "</div>" : emptyBox("check", T("nothing_today"))) + "</div>"; }
     else if (taskFilter === "materias") {
       var by = {}; open.forEach(function (t) { var s = t.data.subject || T("no_subject"); (by[s] = by[s] || []).push(t); });
       body = Object.keys(by).sort().map(function (s) {
         var pts = by[s].reduce(function (a, t) { return a + (t.data.points || 0); }, 0);
-        return '<section class="week-group"><div class="wk-head"><h3 style="color:' + subjColor(s) + '">' + esc(s) + '</h3><span class="wk-meta">' + T("n_pending", { n: by[s].length }) + (pts ? " · " + pts + " " + T("pts") : "") + '</span></div><div class="list">' + by[s].map(taskRow).join("") + "</div></section>";
-      }).join("") || '<div class="empty">' + T("nothing_pending") + "</div>";
+        return '<section class="week-group"><div class="wk-head"><h3><i class="dot" style="background:' + subjColor(s) + ';margin-right:8px"></i>' + esc(s) + '</h3><span class="wk-meta">' + T("n_pending", { n: by[s].length }) + (pts ? " · " + pts + " " + T("pts") : "") + '</span></div><div class="list">' + by[s].map(taskRow).join("") + "</div></section>";
+      }).join("") || '<div class="card">' + emptyBox("inbox", T("nothing_pending")) + "</div>";
     } else {
       var h = tasks().filter(function (t) { return t.data.done; }).sort(function (a, b) { return (b.data.doneAt || "").localeCompare(a.data.doneAt || ""); }).slice(0, 60);
-      body = h.length ? '<div class="list">' + h.map(taskRow).join("") + "</div>" : '<div class="empty">' + T("no_done") + "</div>";
+      body = '<div class="card">' + (h.length ? '<div class="list">' + h.map(taskRow).join("") + "</div>" : emptyBox("check", T("no_done"))) + "</div>";
     }
-    return title("tasks", T("tasks"), '<span class="chip ' + (tasksLate().length ? "on" : "") + '">' + T("overdue_n", { n: tasksLate().length }) + "</span>") +
-      '<div class="seg" style="margin-bottom:18px">' + [["semanas", "by_week"], ["hoy", "today"], ["materias", "by_subject"], ["hechas", "done_f"]].map(function (f) {
-        return '<button class="' + (taskFilter === f[0] ? "on" : "") + '" data-action="filter" data-f="' + f[0] + '">' + T(f[1]) + "</button>";
-      }).join("") + "</div>" + body + '<button class="fab" data-action="new-task" aria-label="+">' + icon("plus") + "</button>";
+    var seg = '<div class="seg">' + [["semanas", "by_week"], ["hoy", "today"], ["materias", "by_subject"], ["hechas", "done_f"]].map(function (f) {
+      return '<button class="' + (taskFilter === f[0] ? "on" : "") + '" data-action="filter" data-f="' + f[0] + '">' + T(f[1]) + "</button>";
+    }).join("") + "</div>";
+    return pageHead(T("tasks"), T("sub_tasks", { n: open.length, l: tasksLate().length }), seg + '<button class="btn primary" data-action="new-task">' + icon("plus") + T("tile_task") + "</button>") +
+      body + '<button class="fab" data-action="new-task" aria-label="+">' + icon("plus") + "</button>";
   };
 
-  // ---------- calendario (estilo agenda por horas) ----------
+  views.foco = function () {
+    var st = Timer.st, total = Timer.dur(st.mode), left = Timer.remaining(), frac = Math.max(0, Math.min(1, left / total));
+    var C = 2 * Math.PI * 140, s = S();
+    var dots = ""; for (var i = 0; i < s.longEvery; i++) dots += "<i class='" + (i < (st.count % s.longEvery) ? "on" : "") + "'></i>";
+    var label = st.mode === "focus" ? T("focus") : st.mode === "short" ? T("short_break") : T("long_break");
+    var opts = tasksOpen().map(function (x) { return '<option value="' + x.id + '"' + (x.id === st.taskId ? " selected" : "") + ">" + esc(x.data.title) + (x.data.subject ? " · " + esc(x.data.subject) : "") + "</option>"; }).join("");
+    var timer = '<div class="card pomo"><div class="seg">' + ["focus", "short", "long"].map(function (m) {
+      return '<button class="' + (st.mode === m ? "on" : "") + '" data-action="mode" data-m="' + m + '">' + T(m === "focus" ? "m_focus" : m === "short" ? "m_short" : "m_long", { n: m === "focus" ? s.focus : m === "short" ? s.short : s.long }) + "</button>";
+    }).join("") + "</div>" +
+      '<div class="ring ' + (st.mode !== "focus" ? "brk" : "") + '"><svg viewBox="0 0 300 300"><defs>' +
+      '<linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c6cff"/><stop offset=".6" stop-color="#a78bfa"/><stop offset="1" stop-color="#f0abfc"/></linearGradient>' +
+      '<linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22c55e"/><stop offset="1" stop-color="#38bdf8"/></linearGradient></defs>' +
+      '<circle class="track" cx="150" cy="150" r="140" fill="none" stroke-width="8"/>' +
+      '<circle class="prog" id="ringProg" cx="150" cy="150" r="140" fill="none" stroke-width="8" stroke-dasharray="' + C + '" stroke-dashoffset="' + (C * (1 - frac)) + '"/></svg>' +
+      '<div class="ring-center"><div class="ring-time" id="ringTime">' + mmss(left) + '</div><div class="ring-label">' + label + '</div><div class="dots">' + dots + "</div></div></div>" +
+      '<div class="ctrls"><button class="btn icon-only lg" data-action="reset" title="Reset">' + icon("reset") + "</button>" +
+      (st.running ? '<button class="btn lg" data-action="pause">' + icon("pause") + T("pause") + "</button>" : '<button class="btn primary lg" data-action="start">' + icon("play") + (left < total ? T("resume") : T("start")) + "</button>") +
+      '<button class="btn icon-only lg" data-action="skip" title="Skip">' + icon("skip") + "</button></div></div>";
+    var side = '<div class="stack"><div class="card">' + cardHead(T("working_on")) + '<select data-action="pick-task"><option value="">' + T("no_task") + "</option>" + opts + "</select>" +
+      '<div class="row" style="margin-top:14px"><span class="small muted">' + T("today_stats", { p: pomosToday(), m: minutesOn(dkey()) }) + "</span></div></div>" +
+      '<div class="card">' + cardHead(T("music"), '<span class="eq' + (Lofi.playing ? " on" : "") + '" id="eq"><i></i><i></i><i></i><i></i></span>') +
+      '<div class="row wrap"><button id="btnLofi" class="btn ' + (Lofi.playing ? "" : "primary") + '" data-action="lofi">' + (Lofi.playing ? icon("pause") + T("lofi_pause") : icon("play") + T("lofi_play")) + "</button>" +
+      '<button id="btnRain" class="btn ghost' + (Lofi.rain ? " on" : "") + '" data-action="rain">' + icon("rain") + T("rain") + '</button><button class="btn ghost" data-action="radio">' + icon("radio") + T("radio") + "</button></div>" +
+      '<div class="row" style="margin-top:14px"><span class="small muted">' + T("vol") + '</span><input type="range" min="0" max="1" step="0.05" value="' + Lofi.volume + '" data-action="vol" style="flex:1"></div>' +
+      '<p class="small muted" style="margin:10px 0 0">' + T("lofi_note") + "</p></div>" +
+      '<div class="card">' + cardHead(T("clock_set")) + '<p class="small muted" style="margin:0 0 12px">' + T("clock_d") + '</p><button class="btn block" data-action="aod">' + icon("clock") + T("clock_screen") + "</button></div></div>";
+    return pageHead(T("focus"), T("sub_focus")) + '<div class="focus-grid">' + timer + side + "</div>";
+  };
+
+  // ---------- calendario ----------
   var HOUR = 56;
   function calDays() {
     var n = calView === "1" ? 1 : calView === "3" ? 3 : 7, start = calView === "7" ? weekStart(calAnchor) : parseDay(calAnchor), out = [];
@@ -490,45 +609,44 @@
     }).join("");
     var cols = days.map(function (d) {
       var k = dkey(d), blocks = lanes(dayBlocks(k)), html = "";
-      // franjas libres (fondo)
       freeSlots(k).forEach(function (f) { var a = Math.max(f[0], H0 * 60), b = Math.min(f[1], H1 * 60); if (b > a) html += '<div class="cal-free" style="top:' + ((a - H0 * 60) / 60 * HOUR) + "px;height:" + ((b - a) / 60 * HOUR) + 'px"></div>'; });
       blocks.forEach(function (b) {
         var a = Math.max(b.s, H0 * 60), e = Math.min(b.e, H1 * 60); if (e <= a) return;
         var w = 100 / b.lanes, top = (a - H0 * 60) / 60 * HOUR, hgt = Math.max(20, (e - a) / 60 * HOUR - 2);
         html += '<div class="cal-ev ' + b.kind + (b.type ? " t-" + b.type : "") + '" data-action="' + (b.kind === "class" ? "edit-class" : "edit-event") + '" data-id="' + b.id + '" style="top:' + top + "px;height:" + hgt + "px;left:calc(" + (b.lane * w) + "% + 2px);width:calc(" + w + "% - 4px);--c:" + b.color + '">' +
-          '<b>' + (b.kind === "event" ? icon("pin", "mini") : "") + esc(b.title) + "</b><span>" + fromMin(b.s) + "–" + fromMin(b.e) + (b.sub ? " · " + esc(b.sub) : "") + "</span></div>";
+          "<b>" + (b.kind === "event" ? icon("pin", "mini") : "") + esc(b.title) + "</b><span>" + fromMin(b.s) + "–" + fromMin(b.e) + (b.sub ? " · " + esc(b.sub) : "") + "</span></div>";
       });
-      sessions().forEach(function (x) { // pomodoros hechos: barra fina a la izquierda
+      sessions().forEach(function (x) {
         if (x.data.day !== k || x.data.mode !== "focus") return; var end = new Date(x.data.at), e = end.getHours() * 60 + end.getMinutes(), a = e - x.data.minutes;
         if (e > H0 * 60 && a < H1 * 60) html += '<div class="cal-focus" title="' + T("focus_done") + '" style="top:' + ((Math.max(a, H0 * 60) - H0 * 60) / 60 * HOUR) + "px;height:" + ((Math.min(e, H1 * 60) - Math.max(a, H0 * 60)) / 60 * HOUR) + 'px"></div>';
       });
-      var dueAt = {}, dueOrder = []; // entregas agrupadas por hora
+      var dueAt = {}, dueOrder = [];
       tasksOpen().forEach(function (t) { if (t.data.due !== k) return; var tm = t.data.time || "23:59"; if (!dueAt[tm]) { dueAt[tm] = []; dueOrder.push(tm); } dueAt[tm].push(t); });
-      dueOrder.sort().forEach(function (tm, gi) {
+      dueOrder.sort().forEach(function (tm) {
         var list = dueAt[tm], t = list[0], m = toMin(tm); if (m < H0 * 60 || m > H1 * 60) m = Math.min(Math.max(m, H0 * 60), H1 * 60 - 20);
         var top = (m - H0 * 60) / 60 * HOUR - 11;
         html += list.length === 1
-          ? '<div class="cal-due" data-action="edit-task" data-id="' + t.id + '" style="top:' + top + 'px;--c:' + subjColor(t.data.subject) + '">' + icon("flag", "mini") + esc(t.data.title) + "</div>"
-          : '<a class="cal-due many" href="#tareas" title="' + esc(list.map(function (x) { return x.data.title; }).join("\n")) + '" style="top:' + top + 'px;--c:#ff9f9f">' + icon("flag", "mini") + T("n_due", { n: list.length }) + " · " + tm + "</a>";
+          ? '<div class="cal-due" data-action="edit-task" data-id="' + t.id + '" style="top:' + top + "px;--c:" + subjColor(t.data.subject) + '">' + icon("flag", "mini") + esc(t.data.title) + "</div>"
+          : '<a class="cal-due many" href="#tareas" title="' + esc(list.map(function (x) { return x.data.title; }).join("\n")) + '" style="top:' + top + 'px">' + icon("flag", "mini") + T("n_due", { n: list.length }) + " · " + tm + "</a>";
       });
       if (k === today && nowMin >= H0 * 60 && nowMin <= H1 * 60) html += '<div class="cal-now" id="calNow" style="top:' + ((nowMin - H0 * 60) / 60 * HOUR) + 'px"></div>';
       return '<div class="cal-col' + (k === today ? " today" : "") + '" data-action="cal-slot" data-k="' + k + '" style="height:' + ((H1 - H0) * HOUR) + 'px">' + html + "</div>";
     }).join("");
     var free = days.map(function (d) {
       var k = dkey(d), fs = freeSlots(k); if (!fs.length) return "";
-      return '<div class="free-day"><span class="day-label" style="margin:0">' + esc(relDay(k)) + "</span>" + fs.map(function (f) {
+      return '<div class="free-day"><span class="day-label">' + esc(relDay(k)) + "</span>" + fs.map(function (f) {
         return '<button class="chip free" data-action="new-event" data-k="' + k + '" data-s="' + fromMin(f[0]) + '" data-e="' + fromMin(Math.min(f[0] + 60, f[1])) + '">' + fromMin(f[0]) + "–" + fromMin(f[1]) + " · " + dur(f[1] - f[0]) + "</button>";
       }).join("") + "</div>";
     }).join("");
     var freeToday = freeSlots(today).reduce(function (a, x) { return a + x[1] - x[0]; }, 0);
-    return title("calendar", T("calendar"), '<span class="chip on-ok">' + T("free_today") + " · " + dur(freeToday) + "</span>") +
-      '<div class="cal-bar"><div class="row"><button class="btn ghost small" data-action="cal-prev" aria-label="‹">' + icon("left") + '</button><button class="btn ghost small" data-action="cal-today">' + T("today") + '</button><button class="btn ghost small" data-action="cal-next" aria-label="›">' + icon("right") + "</button>" +
+    return pageHead(T("calendar"), T("sub_cal") + ' <span class="chip on-ok" style="margin-left:6px">' + T("free_today") + " · " + dur(freeToday) + "</span>",
+      '<button class="btn ghost" data-action="ics">' + icon("download") + T("export_cal") + '</button><button class="btn" data-action="new-class">' + icon("plus") + T("new_class") + '</button><button class="btn primary" data-action="new-event">' + icon("pin") + T("new_block") + "</button>") +
+      '<div class="cal-bar"><div class="row"><button class="btn small icon-only" data-action="cal-prev" aria-label="prev">' + icon("left") + '</button><button class="btn small" data-action="cal-today">' + T("today") + '</button><button class="btn small icon-only" data-action="cal-next" aria-label="next">' + icon("right") + "</button>" +
       '<span class="cal-range">' + rangeLabel(days[0], days[days.length - 1]) + "</span></div>" +
-      '<div class="row"><div class="seg">' + [["1", "day"], ["3", "three_days"], ["7", "week"]].map(function (v) { return '<button class="' + (calView === v[0] ? "on" : "") + '" data-action="cal-view" data-v="' + v[0] + '">' + T(v[1]) + "</button>"; }).join("") + "</div>" +
-      '<button class="btn primary small" data-action="new-event">' + icon("pin", "mini") + " " + T("new_block") + '</button><button class="btn ghost small" data-action="new-class">+ ' + T("new_class") + '</button><button class="btn ghost small" data-action="ics">⇩ ' + T("export_cal") + "</button></div></div>" +
-      '<div class="cal card" style="--n:' + days.length + '"><div class="cal-head"><div class="cal-gut"></div>' + head + '</div><div class="cal-scroll" id="calScroll"><div class="cal-body"><div class="cal-gut">' + hours + "</div>" + cols + "</div></div></div>" +
-      '<p class="small muted" style="margin:8px 4px 16px">' + T("cal_hint") + "</p>" +
-      '<div class="card"><h2>' + T("free_slots").toLowerCase() + "</h2>" + (free || '<div class="empty">' + T("no_free") + "</div>") + "</div>";
+      '<div class="seg">' + [["1", "day"], ["3", "three_days"], ["7", "week"]].map(function (v) { return '<button class="' + (calView === v[0] ? "on" : "") + '" data-action="cal-view" data-v="' + v[0] + '">' + T(v[1]) + "</button>"; }).join("") + "</div></div>" +
+      '<div class="card pad0" style="--n:' + days.length + '"><div class="cal-head"><div class="cal-gut"></div>' + head + '</div><div class="cal-scroll" id="calScroll"><div class="cal-body"><div class="cal-gut">' + hours + "</div>" + cols + "</div></div></div>" +
+      '<p class="small muted" style="margin:10px 4px 16px">' + T("cal_hint") + "</p>" +
+      '<div class="card">' + cardHead(T("free_slots")) + (free || '<div class="small muted">' + T("no_free") + "</div>") + "</div>";
   };
 
   views.habitos = function () {
@@ -536,61 +654,64 @@
     var maxP = 1, week = days.map(function (d) { var k = dkey(d), p = pomosOn(k); if (p > maxP) maxP = p; return { d: d, p: p, m: minutesOn(k) }; });
     var totalM = week.reduce(function (a, x) { return a + x.m; }, 0), done7 = tasks().filter(function (t) { return t.data.done && t.data.doneAt && t.data.doneAt.slice(0, 10) >= dkey(days[0]); }).length;
     var bySub = {}; sessions().forEach(function (s) { if (s.data.day >= dkey(days[0]) && s.data.mode === "focus") { var k = s.data.subject || T("no_subject"); bySub[k] = (bySub[k] || 0) + s.data.minutes; } });
-    return title("habits", T("habits"), '<button class="btn ghost small" data-action="new-habit">+ ' + T("new_habit") + "</button>") +
-      '<div class="card" style="margin-bottom:14px"><div class="list">' + (hb.length ? hb.map(function (h) {
+    return pageHead(T("habits"), T("sub_habits"), '<button class="btn primary" data-action="new-habit">' + icon("plus") + T("new_habit") + "</button>") +
+      '<div class="card" style="margin-bottom:16px"><div class="list">' + (hb.length ? hb.map(function (h) {
         var log = h.data.log || {};
-        return '<div class="item habit"><div class="grow" data-action="edit-habit" data-id="' + h.id + '"><div class="t">' + esc(h.data.icon || "★") + " " + esc(h.data.name) + '</div><div class="s">' + T("habit_streak", { n: streak(h) }) + '</div></div><div class="habit-days">' +
+        return '<div class="item habit"><div class="grow" data-action="edit-habit" data-id="' + h.id + '"><div class="t">' + esc(h.data.icon || "") + " " + esc(h.data.name) + '</div><div class="s">' + T("habit_streak", { n: streak(h) }) + '</div></div><div class="habit-days">' +
           days.map(function (d) { var k = dkey(d); return '<button class="' + (log[k] ? "on" : "") + '" data-action="habit-day" data-id="' + h.id + '" data-k="' + k + '">' + dayName(d, "narrow") + "</button>"; }).join("") + "</div></div>";
-      }).join("") : '<div class="empty">' + T("habits_empty") + "</div>") + "</div></div>" +
-      '<div class="grid g2"><div class="card"><h2>' + T("pomos_week") + '</h2><div class="bars">' + week.map(function (x) {
+      }).join("") : emptyBox("habits", T("habits_empty"))) + "</div></div>" +
+      '<div class="grid g2"><div class="card">' + cardHead(T("pomos_week")) + '<div class="bars">' + week.map(function (x) {
         return '<div class="b"><em>' + (x.p || "") + '</em><i style="height:' + Math.round(x.p / maxP * 100) + '%"></i><span>' + dayName(x.d, "short") + "</span></div>";
-      }).join("") + '</div></div><div class="card"><h2>' + T("summary") + '</h2><div class="stats-row" style="margin-bottom:12px">' +
-      '<div class="stat"><b>' + Math.floor(totalM / 60) + "h " + (totalM % 60) + "</b><span>" + T("of_focus") + '</span></div><div class="stat"><b>' + done7 + "</b><span>" + T("tasks_done") + '</span></div><div class="stat"><b>' + studyStreak() + "🔥</b><span>" + T("streak") + "</span></div></div>" +
+      }).join("") + '</div></div><div class="card">' + cardHead(T("summary")) + '<div class="stats-row" style="margin-bottom:14px">' +
+      '<div class="stat"><b>' + Math.floor(totalM / 60) + "h " + (totalM % 60) + "</b><span>" + T("of_focus") + '</span></div><div class="stat"><b>' + done7 + "</b><span>" + T("tasks_done") + '</span></div><div class="stat"><b>' + studyStreak() + "</b><span>" + T("streak") + "</span></div></div>" +
       '<div class="list">' + Object.keys(bySub).sort(function (a, b) { return bySub[b] - bySub[a]; }).map(function (k) {
-        return '<div class="row small"><span style="flex:1">' + esc(k) + '</span><span class="muted">' + bySub[k] + " min</span></div>";
+        return '<div class="row small" style="padding:6px 0"><i class="dot" style="background:' + subjColor(k) + '"></i><span style="flex:1">' + esc(k) + '</span><span class="muted">' + bySub[k] + " min</span></div>";
       }).join("") + "</div></div></div>";
   };
 
   views.ajustes = function () {
     var s = S(), ses = Sync.session;
     function opt(v, cur, txt) { return '<option value="' + v + '"' + (String(cur) === String(v) ? " selected" : "") + ">" + txt + "</option>"; }
-    var hoursOpt = function (cur) { var o = ""; for (var h = 0; h <= 24; h++) o += opt(h, cur, pad(h) + ":00"); return o; };
-    return title("settings", T("settings")) +
-      '<div class="card" style="margin-bottom:14px"><h2>' + T("language").toLowerCase() + '</h2><div class="seg">' + I18N.langs.map(function (l) {
-        return '<button class="' + (I18N.lang === l[0] ? "on" : "") + '" data-action="lang" data-l="' + l[0] + '">' + l[1] + "</button>";
-      }).join("") + "</div></div>" +
-      '<div class="card" style="margin-bottom:14px"><h2>' + T("account") + "</h2>" +
-      (ses ? '<div class="row"><div style="flex:1"><div>' + esc(ses.user.email) + '</div><div class="small muted">' + T("synced_note") + '</div></div><button class="btn ghost small" data-action="sync-now">↻</button><button class="btn ghost small danger" data-action="logout">' + T("logout") + "</button></div>"
-        : '<p class="small muted" style="margin-top:0">' + T("login_note") + "</p>" +
-        '<label class="f">' + T("email") + '</label><input id="authEmail" type="email" autocomplete="email" inputmode="email">' +
-        '<label class="f">' + T("password") + '</label><input id="authPw" type="password" autocomplete="current-password">' +
-        '<div class="row" style="margin-top:12px"><button class="btn primary" style="flex:1" data-action="login">' + T("login") + '</button><button class="btn ghost" style="flex:1" data-action="signup">' + T("signup") + "</button></div>") + "</div>" +
-      '<div class="card" style="margin-bottom:14px"><h2>' + T("landscape") + '</h2><div class="grid g2"><div><label class="f">' + T("scene") + '</label><select data-set="scene">' +
-      ["auto", "amanecer", "dia", "atardecer", "noche"].map(function (v) { return opt(v, s.scene, T("scene_" + v)); }).join("") + "</select></div>" +
-      '<div><label class="f">' + T("clock_mode") + '</label><select data-set="aodStyle">' + opt("paisaje", s.aodStyle, T("clock_color")) + opt("negro", s.aodStyle, T("clock_black")) + "</select></div></div>" +
-      '<div class="row wrap" style="margin-top:12px;gap:18px"><label class="row small"><input type="checkbox" data-set="petals"' + (s.petals ? " checked" : "") + "> " + T("petals") + "</label>" +
-      '<label class="row small"><input type="checkbox" data-set="quotes"' + (s.quotes ? " checked" : "") + "> " + T("quotes_on") + "</label></div>" +
-      '<div class="row wrap" style="margin-top:12px"><button class="btn ghost small" data-action="fullscreen">⛶ ' + T("fullscreen") + '</button><span class="small muted">' + T("lock_note") + "</span></div></div>" +
-      '<div class="card" style="margin-bottom:14px"><h2>pomodoro</h2><div class="grid g2">' +
-      num("focus", T("s_focus"), s.focus) + num("short", T("s_short"), s.short) + num("long", T("s_long"), s.long) + num("longEvery", T("s_every"), s.longEvery) + num("goal", T("s_goal"), s.goal) +
-      '<div><label class="f">' + T("s_name") + '</label><input data-set="name" value="' + esc(s.name) + '"></div></div>' +
-      '<div class="row wrap" style="margin-top:12px;gap:18px"><label class="row small"><input type="checkbox" data-set="autoBreak"' + (s.autoBreak ? " checked" : "") + "> " + T("s_auto") + "</label>" +
-      '<label class="row small"><input type="checkbox" data-set="sound"' + (s.sound ? " checked" : "") + "> " + T("s_sound") + "</label></div></div>" +
-      '<div class="card" style="margin-bottom:14px"><h2>' + T("calendar").toLowerCase() + '</h2><div class="grid g2"><div><label class="f">' + T("day_range") + " · " + T("day_from") + '</label><select data-set="dayFrom" data-num="1">' + hoursOpt(s.dayFrom) + "</select></div>" +
-      '<div><label class="f">' + T("day_to") + '</label><select data-set="dayTo" data-num="1">' + hoursOpt(s.dayTo) + "</select></div></div></div>" +
-      '<div class="card" style="margin-bottom:14px"><h2>' + T("reminders") + '</h2><div class="grid g2">' + num("remindClass", T("s_rc"), s.remindClass) + num("remindTask", T("s_rt"), s.remindTask) + "</div>" +
-      '<p class="small muted">' + T("rem_note") + '</p><button class="btn ghost small" data-action="notif">' + T("allow_notif") + "</button></div>" +
-      '<div class="card"><h2>' + T("data") + '</h2><div class="row wrap"><button class="btn ghost small" data-action="export">' + T("export") + '</button><label class="btn ghost small">' + T("import") + '<input type="file" accept=".json" data-action="import" class="hidden"></label></div>' +
-      '<p class="small muted">Estudio v4</p></div>';
+    function hoursOpt(cur) { var o = ""; for (var h = 0; h <= 24; h++) o += opt(h, cur, pad(h) + ":00"); return o; }
+    function row(label, desc, ctl, auto) { return '<div class="set-row"><div class="lbl"><b>' + label + "</b>" + (desc ? "<span>" + desc + "</span>" : "") + '</div><div class="ctl' + (auto ? " auto" : "") + '">' + ctl + "</div></div>"; }
+    function sw(k, on) { return '<input type="checkbox" class="sw" data-set="' + k + '"' + (on ? " checked" : "") + ">"; }
+    function num(k, v) { return '<input type="number" min="1" max="180" inputmode="numeric" data-set="' + k + '" value="' + v + '">'; }
+    function segs(items, cur, action, attr) { return '<div class="seg">' + items.map(function (x) { return '<button class="' + (cur === x[0] ? "on" : "") + '" data-action="' + action + '" data-' + attr + '="' + x[0] + '">' + x[1] + "</button>"; }).join("") + "</div>"; }
+    var acct = ses
+      ? '<div class="acct"><span class="avatar">' + esc(initial()) + '</span><div style="flex:1;min-width:0"><b style="display:block">' + esc(userName() || ses.user.email) + '</b><span class="small muted">' + esc(ses.user.email) + " · " + T("synced_note") + "</span></div></div>" +
+        '<div class="row wrap" style="margin-top:14px"><button class="btn" data-action="sync-now">' + icon("sync") + T("sync_now") + '</button><button class="btn danger" data-action="logout">' + icon("logout") + T("logout") + "</button></div>"
+      : '<div class="acct"><span class="avatar">' + icon("user") + '</span><div><b style="display:block">' + T("guest_t") + '</b><span class="small muted">' + T("guest_d") + "</span></div></div>" +
+        '<button class="btn primary" style="margin-top:14px" data-action="show-auth">' + T("sign_in_btn") + "</button>";
+    return '<div class="settings">' + pageHead(T("settings"), T("sub_settings")) +
+      '<div class="card set-card">' + cardHead(T("account")) + acct + "</div>" +
+      '<div class="card set-card">' + cardHead(T("appearance")) +
+      row(T("language"), T("lang_d"), segs(I18N.langs, I18N.lang, "lang", "l"), true) +
+      row(T("theme"), T("theme_d"), segs([["system", T("theme_system")], ["light", T("theme_light")], ["dark", T("theme_dark")]], theme(), "theme", "t"), true) + "</div>" +
+      '<div class="card set-card">' + cardHead(T("profile")) + row(T("s_name"), T("name_d"), '<input data-set="name" maxlength="40" value="' + esc(s.name) + '">') + "</div>" +
+      '<div class="card set-card">' + cardHead(T("focus_set")) +
+      row(T("s_focus"), "", num("focus", s.focus)) + row(T("s_short"), "", num("short", s.short)) + row(T("s_long"), "", num("long", s.long)) +
+      row(T("s_every"), "", num("longEvery", s.longEvery)) + row(T("s_goal"), "", num("goal", s.goal)) +
+      row(T("s_auto"), "", sw("autoBreak", s.autoBreak), true) + row(T("s_sound"), "", sw("sound", s.sound), true) + "</div>" +
+      '<div class="card set-card">' + cardHead(T("calendar")) +
+      row(T("day_from"), T("day_range"), '<select data-set="dayFrom" data-num="1">' + hoursOpt(s.dayFrom) + "</select>") +
+      row(T("day_to"), "", '<select data-set="dayTo" data-num="1">' + hoursOpt(s.dayTo) + "</select>") + "</div>" +
+      '<div class="card set-card">' + cardHead(T("clock_set")) +
+      row(T("clock_mode"), T("clock_d"), '<select data-set="aodStyle">' + opt("paisaje", s.aodStyle, T("clock_color")) + opt("negro", s.aodStyle, T("clock_black")) + "</select>") +
+      row(T("scene"), "", '<select data-set="scene">' + ["auto", "amanecer", "dia", "atardecer", "noche"].map(function (v) { return opt(v, s.scene, T("scene_" + v)); }).join("") + "</select>") +
+      row(T("petals"), "", sw("petals", s.petals), true) + row(T("quotes_on"), "", sw("quotes", s.quotes), true) +
+      row(T("fullscreen"), T("fs_d"), '<button class="btn" data-action="fullscreen">' + icon("expand") + T("fullscreen") + "</button>", true) + "</div>" +
+      '<div class="card set-card">' + cardHead(T("notif")) + row(T("s_rc"), "", num("remindClass", s.remindClass)) + row(T("s_rt"), "", num("remindTask", s.remindTask)) +
+      row(T("allow_notif"), T("rem_note"), '<button class="btn" data-action="notif">' + icon("bell") + T("allow_notif") + "</button>", true) + "</div>" +
+      '<div class="card set-card">' + cardHead(T("data")) + row(T("data"), T("data_d"), '<div class="row"><button class="btn" data-action="export">' + icon("download") + T("export") + '</button><label class="btn">' + icon("upload") + T("import") + '<input type="file" accept=".json" data-action="import" class="hidden"></label></div>', true) + "</div>" +
+      '<p class="small muted" style="text-align:center">Estudio v5</p></div>';
   };
-  function num(k, l, v) { return '<div><label class="f">' + l + '</label><input type="number" min="1" max="180" inputmode="numeric" data-set="' + k + '" value="' + v + '"></div>'; }
 
   // ===================== formularios =====================
-  function openModal(html) { $("#modalCard").innerHTML = html; $("#modal").classList.remove("hidden"); var f = $("#modalCard input"); if (f && window.innerWidth > 700) f.focus(); }
+  function openModal(html) { $("#modalCard").innerHTML = html; $("#modal").classList.remove("hidden"); var f = $("#modalCard input"); if (f && window.innerWidth > 900) f.focus(); }
   function closeModal() { $("#modal").classList.add("hidden"); $("#modalCard").innerHTML = ""; }
-  function footer(delAction, id) {
-    return '<div class="row wrap" style="margin-top:18px">' + (id ? '<button class="btn ghost danger" data-action="' + delAction + '" data-id="' + id + '">' + T("delete") + "</button>" : "") +
-      '<span class="spacer"></span><button class="btn ghost" data-action="close">' + T("cancel") + "</button>";
+  function foot(delAction, id, extra, saveAction) {
+    return '<div class="modal-foot">' + (id ? '<button class="btn ghost danger" data-action="' + delAction + '" data-id="' + id + '">' + T("delete") + "</button>" : "") +
+      '<span class="spacer"></span>' + (extra || "") + '<button class="btn ghost" data-action="close">' + T("cancel") + '</button><button class="btn primary" data-action="' + saveAction + '" data-id="' + (id || "") + '">' + T("save") + "</button></div>";
   }
   function taskForm(t) {
     var d = t ? t.data : { title: "", subject: "", due: dkey(), time: "", prio: 2, notes: "" };
@@ -598,12 +719,11 @@
     openModal("<h2>" + T(t ? "edit_task" : "new_task") + "</h2>" +
       '<label class="f">' + T("what") + '</label><input id="fTitle" value="' + esc(d.title) + '" placeholder="' + T("what_ph") + '">' +
       '<label class="f">' + T("subject") + '</label><input id="fSub" list="subList" value="' + esc(d.subject) + '"><datalist id="subList">' + Object.keys(subs).map(function (s) { return '<option value="' + esc(s) + '">'; }).join("") + "</datalist>" +
-      '<div class="grid g2"><div><label class="f">' + T("due_date") + '</label><input id="fDue" type="date" value="' + esc(d.due || "") + '"></div><div><label class="f">' + T("time") + '</label><input id="fTime" type="time" value="' + esc(d.time || "") + '"></div></div>' +
+      '<div class="grid g2" style="gap:12px"><div><label class="f">' + T("due_date") + '</label><input id="fDue" type="date" value="' + esc(d.due || "") + '"></div><div><label class="f">' + T("time") + '</label><input id="fTime" type="time" value="' + esc(d.time || "") + '"></div></div>' +
       '<label class="f">' + T("priority") + '</label><div class="seg" id="fPrio">' + [[1, "low"], [2, "medium"], [3, "high"]].map(function (p) { return '<button type="button" class="' + ((d.prio || 2) === p[0] ? "on" : "") + '" data-action="prio" data-p="' + p[0] + '">' + T(p[1]) + "</button>"; }).join("") + "</div>" +
       '<label class="f">' + T("notes") + '</label><textarea id="fNotes" rows="3">' + esc(d.notes || "") + "</textarea>" +
-      footer("del-task", t && t.id) + (t && d.url ? '<a class="btn ghost" target="_blank" rel="noopener" href="' + esc(d.url) + '">Canvas ↗</a>' : "") +
-      (t && d.due ? '<a class="btn ghost" target="_blank" rel="noopener" href="' + gcalLink(t) + '">+ Google Calendar</a>' : "") +
-      '<button class="btn primary" data-action="save-task" data-id="' + (t ? t.id : "") + '">' + T("save") + "</button></div>");
+      foot("del-task", t && t.id, (t && d.url ? '<a class="btn ghost" target="_blank" rel="noopener" href="' + esc(d.url) + '">' + icon("link") + "Canvas</a>" : "") +
+        (t && d.due ? '<a class="btn ghost" target="_blank" rel="noopener" href="' + gcalLink(t) + '">' + icon("calendar") + "Google</a>" : ""), "save-task"));
   }
   function swatches(id, cur) { return '<div class="swatches" id="' + id + '" data-color="' + cur + '">' + COLORS.map(function (col) { return '<button type="button" class="' + (col === cur ? "on" : "") + '" style="background:' + col + '" data-action="color" data-c="' + col + '"></button>'; }).join("") + "</div>"; }
   function classForm(c) {
@@ -612,22 +732,20 @@
     openModal("<h2>" + T(c ? "edit_class" : "new_class_t") + "</h2>" +
       '<label class="f">' + T("subject") + '</label><input id="cName" value="' + esc(d.name) + '" placeholder="' + T("class_ph") + '">' +
       '<label class="f">' + T("weekday") + '</label><select id="cDay">' + wk + "</select>" +
-      '<div class="grid g2"><div><label class="f">' + T("start_t") + '</label><input id="cStart" type="time" value="' + d.start + '"></div><div><label class="f">' + T("end_t") + '</label><input id="cEnd" type="time" value="' + d.end + '"></div></div>' +
-      '<div class="grid g2"><div><label class="f">' + T("room") + '</label><input id="cRoom" value="' + esc(d.room || "") + '"></div><div><label class="f">' + T("teacher") + '</label><input id="cTeacher" value="' + esc(d.teacher || "") + '"></div></div>' +
-      '<label class="f">' + T("color") + "</label>" + swatches("cColor", d.color) +
-      footer("del-class", c && c.id) + '<button class="btn primary" data-action="save-class" data-id="' + (c ? c.id : "") + '">' + T("save") + "</button></div>");
+      '<div class="grid g2" style="gap:12px"><div><label class="f">' + T("start_t") + '</label><input id="cStart" type="time" value="' + d.start + '"></div><div><label class="f">' + T("end_t") + '</label><input id="cEnd" type="time" value="' + d.end + '"></div></div>' +
+      '<div class="grid g2" style="gap:12px"><div><label class="f">' + T("room") + '</label><input id="cRoom" value="' + esc(d.room || "") + '"></div><div><label class="f">' + T("teacher") + '</label><input id="cTeacher" value="' + esc(d.teacher || "") + '"></div></div>' +
+      '<label class="f">' + T("color") + "</label>" + swatches("cColor", d.color) + foot("del-class", c && c.id, "", "save-class"));
   }
   function eventForm(ev, pre) {
-    var d = ev ? ev.data : Object.assign({ title: "", type: "study", date: dkey(), start: "14:00", end: "15:00", color: COLORS[1], notes: "" }, pre || {});
+    var d = ev ? ev.data : Object.assign({ title: "", type: "study", date: dkey(), start: "14:00", end: "15:00", color: COLORS[0], notes: "" }, pre || {});
     openModal("<h2>" + T(ev ? "edit_block" : "new_block_t") + "</h2>" +
       '<label class="f">' + T("block_title") + '</label><input id="eTitle" value="' + esc(d.title) + '" placeholder="' + T("block_ph") + '">' +
       '<label class="f">' + T("type") + '</label><div class="seg" id="eType">' + [["study", "study_block"], ["busy", "busy"], ["personal", "personal"]].map(function (x) {
         return '<button type="button" class="' + (d.type === x[0] ? "on" : "") + '" data-action="prio" data-p="' + x[0] + '">' + T(x[1]) + "</button>";
       }).join("") + "</div>" +
-      '<div class="grid g3c"><div><label class="f">' + T("date") + '</label><input id="eDate" type="date" value="' + d.date + '"></div><div><label class="f">' + T("start_t") + '</label><input id="eStart" type="time" value="' + d.start + '"></div><div><label class="f">' + T("end_t") + '</label><input id="eEnd" type="time" value="' + d.end + '"></div></div>' +
+      '<div class="g3c"><div><label class="f">' + T("date") + '</label><input id="eDate" type="date" value="' + d.date + '"></div><div><label class="f">' + T("start_t") + '</label><input id="eStart" type="time" value="' + d.start + '"></div><div><label class="f">' + T("end_t") + '</label><input id="eEnd" type="time" value="' + d.end + '"></div></div>' +
       '<label class="f">' + T("color") + "</label>" + swatches("eColor", d.color) +
-      '<label class="f">' + T("notes") + '</label><textarea id="eNotes" rows="2">' + esc(d.notes || "") + "</textarea>" +
-      footer("del-event", ev && ev.id) + '<button class="btn primary" data-action="save-event" data-id="' + (ev ? ev.id : "") + '">' + T("save") + "</button></div>");
+      '<label class="f">' + T("notes") + '</label><textarea id="eNotes" rows="2">' + esc(d.notes || "") + "</textarea>" + foot("del-event", ev && ev.id, "", "save-event"));
   }
   function habitForm(h) {
     var d = h ? h.data : { name: "", icon: "📖" };
@@ -635,7 +753,7 @@
       '<label class="f">' + T("habit") + '</label><input id="hName" value="' + esc(d.name) + '" placeholder="' + T("habit_ph") + '">' +
       '<label class="f">' + T("icon") + '</label><div class="swatches" id="hIcon" data-icon="' + esc(d.icon) + '">' + ["📖", "🧠", "💧", "🏃", "😴", "🧘", "✍️", "💻", "🎸", "🍎"].map(function (i) {
         return '<button type="button" class="emoji' + (i === d.icon ? " on" : "") + '" data-action="icon" data-i="' + i + '">' + i + "</button>";
-      }).join("") + "</div>" + footer("del-habit", h && h.id) + '<button class="btn primary" data-action="save-habit" data-id="' + (h ? h.id : "") + '">' + T("save") + "</button></div>");
+      }).join("") + "</div>" + foot("del-habit", h && h.id, "", "save-habit"));
   }
 
   // ===================== modo reloj =====================
@@ -646,7 +764,7 @@
     var scenic = S().aodStyle !== "negro";
     $("#aod").classList.toggle("scenic", scenic);
     if (scenic) {
-      var pet = ""; for (var i = 0; i < 7; i++) pet += '<i class="petal" style="left:' + (Math.random() * 100).toFixed(0) + '%;width:10px;height:7px;animation-duration:' + (14 + Math.random() * 10).toFixed(1) + "s," + (3 + Math.random() * 3).toFixed(1) + "s;animation-delay:-" + (Math.random() * 20).toFixed(1) + 's,0s"></i>';
+      var pet = ""; if (S().petals) for (var i = 0; i < 7; i++) pet += '<i class="petal" style="left:' + (Math.random() * 100).toFixed(0) + '%;width:10px;height:7px;animation-duration:' + (14 + Math.random() * 10).toFixed(1) + "s," + (3 + Math.random() * 3).toFixed(1) + "s;animation-delay:-" + (Math.random() * 20).toFixed(1) + 's,0s"></i>';
       $("#aodScene").innerHTML = '<div class="aod-art">' + Scene.art(S().scene) + '</div><div class="aod-branch">' + Scene.branch() + "</div>" + pet + '<div class="aod-shade"></div>';
     } else $("#aodScene").innerHTML = "";
     lastQuote = ""; $("#aodHint").textContent = T("tap_exit");
@@ -667,7 +785,7 @@
     var now = new Date(), hh = now.getHours(), st = Timer.st;
     $("#aodTime").textContent = hm(now); $("#aodDate").textContent = longDate(now);
     $("#aodKicker").textContent = T(hh >= 5 && hh < 12 ? "morning" : hh < 18 ? "afternoon" : "night") + " · Estudio" + (window.Lofi && Lofi.playing ? "  ·  ♪ lofi" : "");
-    $("#aodTimer").textContent = st.running || st.left ? (st.mode === "focus" ? "◷ " + T("aod_focus") + " " : "☕ " + T("aod_break") + " ") + mmss(Timer.remaining()) + (st.running ? "" : " " + T("aod_paused")) : "";
+    $("#aodTimer").textContent = st.running || st.left ? (st.mode === "focus" ? T("aod_focus") + " " : T("aod_break") + " ") + mmss(Timer.remaining()) + (st.running ? "" : " " + T("aod_paused")) : "";
     var nx = nextItem(), t = tasksOpen()[0], parts = [];
     if (nx && nx.inMin < 1440) parts.push(nx.now ? T("now_label") + ": " + nx.title : nx.title + " · " + T("in_time", { t: dur(nx.inMin) }));
     if (t) parts.push(T("aod_due", { t: t.data.title + (t.data.due ? " · " + relDay(t.data.due) : "") }));
@@ -678,8 +796,8 @@
 
   // ===================== música =====================
   function musicUI() {
-    var b = $("#tbMusic"); if (b) { b.classList.toggle("on", Lofi.playing); b.innerHTML = icon("music") + (Lofi.playing ? "<span>lofi</span>" : ""); }
-    var p = $("#btnLofi"); if (p) { p.className = "btn " + (Lofi.playing ? "violet" : "primary"); p.textContent = Lofi.playing ? "❚❚ " + T("lofi_pause") : "▶ " + T("lofi_play"); }
+    var b = $("#tbMusic"); if (b) { b.classList.toggle("on", Lofi.playing); b.innerHTML = Lofi.playing ? '<span class="eq on"><i></i><i></i><i></i><i></i></span>' : icon("music"); }
+    var p = $("#btnLofi"); if (p) { p.className = "btn " + (Lofi.playing ? "" : "primary"); p.innerHTML = Lofi.playing ? icon("pause") + T("lofi_pause") : icon("play") + T("lofi_play"); }
     var r = $("#btnRain"); if (r) r.classList.toggle("on", Lofi.rain);
     var e = $("#eq"); if (e) e.classList.toggle("on", Lofi.playing);
   }
@@ -703,29 +821,38 @@
 
   // ===================== render =====================
   var NAV = { inicio: "nav_home", foco: "nav_focus", tareas: "nav_tasks", calendario: "nav_cal", habitos: "nav_habits", ajustes: "nav_settings" };
+  function initial() { var n = userName() || (Sync.session ? Sync.session.user.email : ""); return n ? n.trim().charAt(0).toUpperCase() : "?"; }
   function chrome() {
-    $$(".rail a").forEach(function (a) { var r = a.getAttribute("data-route"), lb = $(".lb", a); if (lb) lb.textContent = T(NAV[r]); a.setAttribute("aria-label", T(NAV[r])); });
-    var cb = $("#tbClockBtn"); if (cb) cb.innerHTML = icon("clock") + "<span>" + T("clock_btn") + "</span>";
+    $$("[data-route]").forEach(function (a) { var r = a.getAttribute("data-route"), lb = $(".lb", a); if (lb) lb.textContent = T(NAV[r]); a.setAttribute("aria-label", T(NAV[r])); });
+    $("#navTools").textContent = T("tools"); $("#navClock").textContent = T("tile_clock");
+    $("#tbClockBtn").innerHTML = icon("clock"); $("#radioClose").innerHTML = icon("x");
+    var ses = Sync.session;
+    $("#hAvatar").innerHTML = ses ? esc(initial()) : icon("user");
+    $("#userCard").innerHTML = '<span class="avatar">' + (ses ? esc(initial()) : icon("user")) + '</span><span class="u"><b>' + esc(ses ? userName() || ses.user.email.split("@")[0] : T("guest_short")) + "</b><span>" + esc(ses ? ses.user.email : T("sign_in_btn")) + "</span></span>";
     musicUI();
   }
   function render() {
+    if (!appOn) return;
     var r = (location.hash || "#inicio").slice(1); if (r === "horario") r = "calendario"; if (!views[r]) r = "inicio";
     var changed = r !== route; route = r;
     var v = $("#view"), y = window.scrollY;
     v.innerHTML = views[r]();
     if (changed) { v.style.animation = "none"; v.offsetHeight; v.style.animation = ""; window.scrollTo(0, 0); calScrolled = false; } else window.scrollTo(0, y);
-    $$(".rail a").forEach(function (a) { a.classList.toggle("active", a.getAttribute("data-route") === r); });
+    $$("[data-route]").forEach(function (a) { a.classList.toggle("active", a.getAttribute("data-route") === r); });
+    var n = tasksLate().length + tasksToday().length, nc = $("#navCount"); nc.textContent = n; nc.classList.toggle("hidden", !n);
     if (r === "calendario") {
       var sc = $("#calScroll");
-      if (sc) { if (!calScrolled) { var n = new Date(); sc.scrollTop = Math.max(0, (n.getHours() - S().dayFrom - 1) * HOUR); calScrolled = true; } else sc.scrollTop = calRender.top || 0; sc.addEventListener("scroll", function () { calRender.top = sc.scrollTop; }); }
+      if (sc) { if (!calScrolled) { var now = new Date(); sc.scrollTop = Math.max(0, (now.getHours() - S().dayFrom - 1) * HOUR); calScrolled = true; } else sc.scrollTop = calRender.top || 0; sc.addEventListener("scroll", function () { calRender.top = sc.scrollTop; }); }
     }
     clock();
   }
   var calRender = { top: 0 };
   function clock() {
-    var now = new Date(); $("#tbClock").textContent = hm(now);
-    var st = Timer.st; $("#tbMini").textContent = st.running ? (st.mode === "focus" ? "◷ " : "☕ ") + mmss(Timer.remaining()) : "";
-    var ht = $("#homeTime"); if (ht) ht.textContent = hm(now);
+    var now = new Date();
+    $("#hDate").innerHTML = esc(cap(longDate(now))) + " · <b>" + hm(now) + "</b>";
+    var st = Timer.st, mini = $("#tbMini");
+    mini.classList.toggle("hidden", !st.running); if (st.running) mini.textContent = (st.mode === "focus" ? T("focus") : T("aod_break")) + " " + mmss(Timer.remaining());
+    var ht = $("#homeTimer"); if (ht) ht.textContent = mmss(Timer.remaining());
     if (route === "foco") {
       var rt = $("#ringTime"), rp = $("#ringProg");
       if (rt) rt.textContent = mmss(Timer.remaining());
@@ -734,10 +861,11 @@
     if (route === "calendario") { var cn = $("#calNow"); if (cn) cn.style.top = ((now.getHours() * 60 + now.getMinutes() - S().dayFrom * 60) / 60 * HOUR) + "px"; }
     if (aodOn) aodTick();
   }
-  function syncLang() { var l = S().lang; if (l && l !== I18N.lang) { I18N.set(l); chrome(); } }
+  function syncLang() { var l = S().lang; if (l && l !== I18N.lang) { I18N.set(l); if (appOn) chrome(); } }
 
   // ===================== eventos =====================
   function pickSeg(el) { $$("button", el.parentNode).forEach(function (b) { b.classList.toggle("on", b === el); }); }
+  document.addEventListener("submit", function (e) { if (e.target.id === "authForm") { e.preventDefault(); doAuth(); } });
   document.addEventListener("click", function (e) {
     unlockAudio();
     var el = e.target.closest("[data-action]"); if (!el) return;
@@ -746,12 +874,28 @@
     if (el.tagName === "SELECT" || (el.tagName === "INPUT" && el.type === "file") || a === "vol") return;
     if (el.tagName === "A" && !el.getAttribute("href")) e.preventDefault();
     switch (a) {
+      // cuenta
+      case "auth-mode": renderAuth(el.getAttribute("data-m")); break;
+      case "pw-toggle": var pi = $("#authPw"); pi.type = pi.type === "password" ? "text" : "password"; el.textContent = T(pi.type === "password" ? "show" : "hide"); break;
+      case "forgot":
+        var fe = ($("#authEmail").value || "").trim(); if (!fe) { toast(T("need_email")); $("#authEmail").focus(); return; }
+        Sync.recover(fe).then(function () { renderAuth("in", { t: T("check_email"), b: T("reset_sent") }); }).catch(function (err) { toast(err.message, 4500); }); break;
+      case "guest": LS.setItem("es.guest", "1"); showApp(); break;
+      case "show-auth": LS.removeItem("es.guest"); showAuth("in"); break;
+      case "save-pw":
+        var np = $("#npw").value; if (np.length < 6) { toast(T("t_cred")); return; }
+        Sync.setPassword(np).then(function () { closeModal(); toast(T("pw_changed")); }).catch(function (err) { toast(err.message, 4500); }); break;
+      case "logout":
+        if (!confirm(T("t_logout"))) return;
+        Sync.run().then(function () { Sync.signOut(); Store.clear(); Timer.st = { mode: "focus", running: false, endAt: 0, left: 0, count: 0, taskId: "" }; showAuth("in"); }); break;
+      // generales
       case "aod": aodEnter(); break;
       case "fullscreen": toggleFullscreen(); break;
       case "lofi": Lofi.toggle(); musicUI(); break;
       case "rain": Lofi.setRain(!Lofi.rain); musicUI(); break;
       case "radio": toggleRadio(); break;
-      case "lang": I18N.set(el.getAttribute("data-l")); setS({ lang: I18N.lang }); chrome(); render(); break;
+      case "lang": I18N.set(el.getAttribute("data-l")); if (appOn) { setS({ lang: I18N.lang }); chrome(); render(); } else renderAuth(authMode); break;
+      case "theme": LS.setItem("es.theme", el.getAttribute("data-t")); applyTheme(); render(); break;
       case "start": Timer.start(); break;
       case "pause": Timer.pause(); break;
       case "reset": Timer.reset(); break;
@@ -813,17 +957,6 @@
         var h = Store.get(id), log = Object.assign({}, h.data.log), k = el.getAttribute("data-k");
         if (log[k]) delete log[k]; else { log[k] = true; celebrate(); }
         Store.patch(id, { log: log }); render(); break;
-      case "login": case "signup":
-        var em = $("#authEmail").value.trim(), pw = $("#authPw").value;
-        if (!em || pw.length < 6) { toast(T("t_cred")); return; }
-        el.disabled = true;
-        (a === "login" ? Sync.signIn(em, pw).then(function () { toast(T("t_signed_in")); syncLang(); render(); })
-          : Sync.signUp(em, pw).then(function (res) {
-            if (res === "in") { toast(T("t_created")); Sync.run(); render(); }
-            else openModal("<h2>" + T("check_email") + "</h2><p>" + T("check_email_b", { e: esc(em) }) + "</p><button class='btn primary block' data-action='close'>" + T("got_it") + "</button>");
-          })).catch(function (err) { toast(/invalid login/i.test(err.message) ? T("t_bad_login") : /not confirmed/i.test(err.message) ? T("t_confirm_first") : err.message, 4500); el.disabled = false; });
-        break;
-      case "logout": if (confirm(T("t_logout"))) { Sync.signOut(); render(); } break;
       case "sync-now": Sync.run().then(function () { toast(T("t_synced")); }); break;
       case "notif": if ("Notification" in window) Notification.requestPermission().then(function (p) { toast(p === "granted" ? T("t_notif_on") : T("t_notif_off")); }); else toast(T("t_notif_na")); break;
       case "export": download("estudio-backup-" + dkey() + ".json", JSON.stringify(Store.items), "application/json"); break;
@@ -847,37 +980,39 @@
     var v = el.type === "checkbox" ? el.checked : el.getAttribute("data-num") ? +el.value : el.type === "number" ? Math.max(1, Math.min(180, parseInt(el.value, 10) || DEFAULTS[k])) : el.value.trim();
     var ch = {}; ch[k] = v; setS(ch);
     if (!Timer.st.running && ["focus", "short", "long"].indexOf(k) >= 0) { Timer.st.left = 0; Timer.save(); }
-    if (k === "scene" || k === "petals") applyScene();
+    if (k === "name") chrome();
     toast(T("t_saved"), 1200);
   });
   document.addEventListener("input", function (e) { if (e.target.getAttribute("data-action") === "vol") Lofi.setVolume(+e.target.value); });
   $("#modal").addEventListener("click", function (e) { if (e.target.id === "modal") closeModal(); });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") { if (aodOn) aodExit(); else closeModal(); }
-    if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (!appOn || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
     if (e.key === " " && route === "foco") { e.preventDefault(); Timer.st.running ? Timer.pause() : Timer.start(); }
     if (e.key === "r" || e.key === "R") aodOn ? aodExit() : aodEnter();
     if (e.key === "m" || e.key === "M") { Lofi.toggle(); musicUI(); }
   });
   window.addEventListener("hashchange", render);
-  document.addEventListener("visibilitychange", function () { if (!document.hidden) { Timer.tick(); Sync.run(); if (aodOn) requestWake(); render(); } });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && appOn) { Timer.tick(); Sync.run(); if (aodOn) requestWake(); render(); } });
   window.addEventListener("online", function () { Sync.run(); });
 
   var lastMin = -1;
   setInterval(function () {
+    if (!appOn) return;
     Timer.tick(); clock();
     var m = new Date().getMinutes();
-    if (m !== lastMin) { lastMin = m; checkReminders(); refreshBots(); applyScene(); if (aodOn) aodShift(); }
+    if (m !== lastMin) { lastMin = m; checkReminders(); refreshBots(); if (aodOn) aodShift(); }
   }, 500);
   setInterval(function () { Sync.run(); }, 60000);
   if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(function (e) { console.warn("sw", e); });
 
-  function applyScene() { var s = S(); Scene.apply(s.scene, s.petals); }
-  syncLang(); applyScene(); chrome(); render(); Sync.run();
-  if (!Sync.session && !LS.getItem("es.welcomed")) {
-    LS.setItem("es.welcomed", "1");
-    openModal('<div class="hero" style="margin-bottom:10px">' + botSVG("happy") + '<div class="bubble">' + T("welcome") + "</div></div><p>" + T("welcome_b") + '</p><p class="small muted">' + T("welcome_c") + "</p>" +
-      '<div class="seg" style="margin-bottom:14px">' + I18N.langs.map(function (l) { return '<button class="' + (I18N.lang === l[0] ? "on" : "") + '" data-action="lang" data-l="' + l[0] + '">' + l[1] + "</button>"; }).join("") + "</div>" +
-      '<button class="btn primary block" data-action="close">' + T("lets_go") + "</button>");
-  }
+  // ===================== arranque =====================
+  applyTheme();
+  readAuthRedirect().then(function (type) {
+    if (Sync.session || LS.getItem("es.guest")) {
+      showApp();
+      if (type === "recovery") newPasswordForm();
+      else if (type === "signup" || type === "magiclink") toast(T("confirmed"), 3500);
+    } else showAuth("in");
+  });
 })();
