@@ -5,15 +5,31 @@
   var ctx = null, master, musicBus, pianoFilter, noiseBuf, crackleSrc, rainSrc, rainGain, crackleGain, timer = null;
   var playing = false, step = 0, nextTime = 0, chordIdx = 0, prog = 0, vol = 0.7, rain = false;
   var BPM = 74, STEP = 60 / BPM / 4; // semicorcheas
+  var trackIdx = 0, dl = null;
 
   function hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
-  // progresiones (notas MIDI). Voicings de 7ª/9ª al estilo lofi.
-  var PROGS = [
-    [[50, 53, 57, 60, 64], [43, 53, 57, 59, 64], [48, 52, 55, 59, 62], [45, 52, 55, 60, 64]], // Dm9 G13 Cmaj9 Am9
-    [[53, 57, 60, 64, 67], [52, 55, 59, 62, 67], [50, 53, 57, 60, 64], [48, 52, 55, 59, 62]], // Fmaj9 Em7 Dm9 Cmaj9
-    [[45, 52, 55, 60, 64], [50, 53, 57, 60, 65], [43, 50, 53, 57, 60], [48, 52, 55, 59, 64]]  // Am9 Dm7 G9 Cmaj7
+  // Pistas: cada una con su tempo, acordes (MIDI, voicings de 7ª/9ª), batería y brillo.
+  var TRACKS = [
+    { name: "Late night", bpm: 74, drums: "full", cut: 1500, mel: 0.35, penta: [72, 74, 76, 79, 81, 84], progs: [
+      [[50, 53, 57, 60, 64], [43, 53, 57, 59, 64], [48, 52, 55, 59, 62], [45, 52, 55, 60, 64]],
+      [[53, 57, 60, 64, 67], [52, 55, 59, 62, 67], [50, 53, 57, 60, 64], [48, 52, 55, 59, 62]],
+      [[45, 52, 55, 60, 64], [50, 53, 57, 60, 65], [43, 50, 53, 57, 60], [48, 52, 55, 59, 64]]] },
+    { name: "Rainy café", bpm: 66, drums: "soft", cut: 1300, mel: 0.5, penta: [69, 72, 74, 76, 79, 81], progs: [
+      [[46, 53, 57, 60, 62], [45, 52, 55, 60, 64], [50, 53, 57, 60, 65], [43, 50, 53, 58, 62]],
+      [[48, 55, 58, 62, 65], [53, 57, 60, 64, 67], [46, 53, 57, 60, 64], [45, 52, 55, 59, 62]]] },
+    { name: "Sunday morning", bpm: 84, drums: "full", cut: 2200, mel: 0.45, penta: [74, 76, 79, 81, 83, 86], progs: [
+      [[43, 50, 54, 57, 62], [40, 50, 55, 59, 62], [48, 52, 55, 59, 64], [50, 54, 57, 60, 64]],
+      [[48, 52, 55, 59, 62], [43, 50, 54, 59, 62], [45, 52, 55, 60, 64], [50, 54, 57, 60, 64]]] },
+    { name: "Study hall", bpm: 70, drums: "minimal", cut: 1200, mel: 0.25, penta: [72, 74, 77, 79, 81, 84], progs: [
+      [[41, 52, 55, 60, 64], [43, 53, 57, 60, 62], [45, 52, 55, 59, 64], [41, 52, 57, 60, 64]]] },
+    { name: "Midnight drive", bpm: 88, drums: "groove", cut: 1800, mel: 0.3, penta: [69, 72, 74, 76, 79, 81], progs: [
+      [[45, 52, 55, 60, 64], [41, 52, 57, 60, 64], [43, 50, 55, 59, 62], [40, 50, 55, 59, 62]],
+      [[38, 53, 57, 60, 64], [45, 52, 55, 60, 64], [41, 52, 57, 60, 64], [43, 50, 53, 59, 62]]] },
+    { name: "Piano only", bpm: 60, drums: "none", cut: 2000, mel: 0.6, penta: [72, 74, 76, 79, 81, 84, 86], progs: [
+      [[48, 55, 59, 64, 67], [45, 52, 57, 60, 64], [41, 53, 57, 60, 64], [43, 50, 55, 59, 62]],
+      [[41, 52, 57, 60, 65], [40, 52, 55, 59, 64], [38, 53, 57, 60, 64], [43, 53, 55, 59, 62]]] }
   ];
-  var PENTA = [72, 74, 76, 79, 81, 84];
+  var PROGS = TRACKS[0].progs, PENTA = TRACKS[0].penta;
 
   function makeNoise() {
     var len = ctx.sampleRate * 2, b = ctx.createBuffer(1, len, ctx.sampleRate), d = b.getChannelData(0), last = 0;
@@ -38,7 +54,7 @@
     musicBus = ctx.createGain(); musicBus.gain.value = 0.9; musicBus.connect(master);
     pianoFilter = ctx.createBiquadFilter(); pianoFilter.type = "lowpass"; pianoFilter.frequency.value = 1500; pianoFilter.connect(musicBus);
     // eco suave para dar espacio
-    var dl = ctx.createDelay(); dl.delayTime.value = STEP * 3; var fb = ctx.createGain(); fb.gain.value = 0.28;
+    dl = ctx.createDelay(); dl.delayTime.value = STEP * 3; var fb = ctx.createGain(); fb.gain.value = 0.28;
     var wet = ctx.createGain(); wet.gain.value = 0.22; pianoFilter.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(musicBus);
     noiseBuf = makeNoise();
     crackleSrc = ctx.createBufferSource(); crackleSrc.buffer = makeCrackle(); crackleSrc.loop = true;
@@ -84,10 +100,20 @@
         bass(ch[0], t, STEP * 6);
       }
       if (s === 10) bass(ch[0] + (Math.random() < 0.5 ? 7 : 0), t, STEP * 5);
-      if (s === 0 || s === 7 || (s === 10 && Math.random() < 0.5)) kick(t);
-      if (s === 4 || s === 12) snare(t);
-      if (s % 2 === 0) hat(t, s % 4 === 0 ? 0.14 : 0.08); else if (Math.random() < 0.2) hat(t, 0.05);
-      if ((s === 6 || s === 14 || s === 3) && Math.random() < 0.35) epiano(PENTA[Math.floor(Math.random() * PENTA.length)], t, STEP * 6, 0.07);
+      var dr = TRACKS[trackIdx].drums;
+      if (dr === "full" || dr === "groove") {
+        if (s === 0 || s === 7 || (s === 10 && Math.random() < 0.5) || (dr === "groove" && s === 13)) kick(t);
+        if (s === 4 || s === 12) snare(t);
+        if (s % 2 === 0) hat(t, s % 4 === 0 ? 0.14 : 0.08); else if (Math.random() < (dr === "groove" ? 0.5 : 0.2)) hat(t, 0.05);
+      } else if (dr === "soft") {
+        if (s === 0 || s === 10) kick(t);
+        if (s === 4 || s === 12) noiseHit(t, "bandpass", 3000, 0.25, 0.18); // escobillas
+        if (s % 4 === 2) hat(t, 0.05);
+      } else if (dr === "minimal") {
+        if (s === 0) kick(t);
+        if (s % 4 === 0) hat(t, 0.06);
+      }
+      if ((s === 6 || s === 14 || s === 3 || s === 9) && Math.random() < TRACKS[trackIdx].mel) epiano(PENTA[Math.floor(Math.random() * PENTA.length)], t, STEP * 6, 0.07);
       nextTime += STEP; step++;
       if (step % 16 === 0) { chordIdx = (chordIdx + 1) % 4; if (chordIdx === 0 && step % 128 === 0) prog = (prog + 1) % PROGS.length; }
     }
@@ -97,6 +123,15 @@
     get playing() { return playing; },
     get rain() { return rain; },
     get volume() { return vol; },
+    get track() { return trackIdx; },
+    tracks: TRACKS.map(function (t) { return t.name; }),
+    setTrack: function (i) {
+      trackIdx = (i + TRACKS.length) % TRACKS.length;
+      var tr = TRACKS[trackIdx]; BPM = tr.bpm; STEP = 60 / BPM / 4; PROGS = tr.progs; PENTA = tr.penta; prog = 0; chordIdx = 0; step = 0;
+      if (ctx) { pianoFilter.frequency.setTargetAtTime(tr.cut, ctx.currentTime, 0.3); dl.delayTime.setTargetAtTime(STEP * 3, ctx.currentTime, 0.1); nextTime = Math.max(nextTime, ctx.currentTime + 0.05); }
+    },
+    next: function () { this.setTrack(trackIdx + 1); },
+    prev: function () { this.setTrack(trackIdx - 1); },
     play: function () {
       if (!ctx) init();
       if (ctx.state === "suspended") ctx.resume();
