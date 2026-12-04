@@ -28,13 +28,13 @@
 
 <div id="app">
   <nav class="rail" id="rail">
-    <div class="rail-logo" aria-hidden="true"><span>富士</span></div>
-    <a href="#inicio" data-route="inicio"><span class="ic">家</span><span>Inicio</span></a>
-    <a href="#foco" data-route="foco"><span class="ic">集</span><span>Foco</span></a>
-    <a href="#tareas" data-route="tareas"><span class="ic">課</span><span>Tareas</span></a>
-    <a href="#horario" data-route="horario"><span class="ic">時</span><span>Horario</span></a>
-    <a href="#habitos" data-route="habitos"><span class="ic">習</span><span>Hábitos</span></a>
-    <a href="#ajustes" data-route="ajustes" class="rail-end"><span class="ic">設</span><span>Ajustes</span></a>
+    <div class="rail-logo" aria-hidden="true" data-icon="logo"></div>
+    <a href="#inicio" data-route="inicio"><span class="ic" data-icon="home"></span><span class="lb">Inicio</span></a>
+    <a href="#foco" data-route="foco"><span class="ic" data-icon="focus"></span><span class="lb">Foco</span></a>
+    <a href="#tareas" data-route="tareas"><span class="ic" data-icon="tasks"></span><span class="lb">Tareas</span></a>
+    <a href="#horario" data-route="horario"><span class="ic" data-icon="calendar"></span><span class="lb">Horario</span></a>
+    <a href="#habitos" data-route="habitos"><span class="ic" data-icon="spark"></span><span class="lb">Hábitos</span></a>
+    <a href="#ajustes" data-route="ajustes" class="rail-end"><span class="ic" data-icon="settings"></span><span class="lb">Ajustes</span></a>
   </nav>
   <div class="main">
     <header class="topbar">
@@ -43,6 +43,7 @@
       <div class="tb-right">
         <span class="tb-clock" id="tbClock">--:--</span>
         <span class="sync-dot" id="syncDot" title="Sincronización"></span>
+        <button class="btn ghost small" data-action="lofi" id="tbMusic" title="Música lofi (M)">♪</button>
         <button class="btn ghost small" data-action="aod" title="Modo reloj (R)">◐ Reloj</button>
       </div>
     </header>
@@ -51,6 +52,7 @@
 </div>
 
 <div id="aod" class="aod hidden" data-action="aod-exit">
+  <div class="aod-scene" id="aodScene"></div>
   <div class="aod-fuji" id="aodFuji"></div>
   <div class="aod-inner" id="aodInner">
     <div class="aod-kicker" id="aodKicker"></div>
@@ -65,9 +67,11 @@
 
 <div id="modal" class="modal hidden"><div class="modal-card" id="modalCard"></div></div>
 <div id="toast" class="toast hidden"></div>
+<div id="radio" class="radio hidden"><div class="radio-bar"><span>📻 Lofi Girl · en vivo</span><button class="btn ghost small" data-action="radio">✕</button></div><div id="radioFrame"></div></div>
 
 <script src="config.js"></script>
 <script src="scene.js"></script>
+<script src="lofi.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

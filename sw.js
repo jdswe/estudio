@@ -1,6 +1,6 @@
 // Guarda la app para que funcione sin internet. Cambia VERSION al publicar cambios.
-var VERSION = "estudio-v2";
-var FILES = ["./", "index.html", "styles.css", "app.js", "config.js", "scene.js", "fonts/inter.woff2", "fonts/cormorant.woff2", "fonts/cormorant-italic.woff2", "fonts/jetbrains-mono.woff2", "fonts/shippori-jp.woff2", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
+var VERSION = "estudio-v3";
+var FILES = ["./", "index.html", "styles.css", "app.js", "config.js", "scene.js", "lofi.js", "fonts/inter.woff2", "fonts/cormorant.woff2", "fonts/cormorant-italic.woff2", "fonts/jetbrains-mono.woff2", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
 });

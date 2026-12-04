@@ -44,6 +44,22 @@
     clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.add("hidden"); }, ms || 2600);
   }
 
+  // íconos de línea propios (24x24, trazo 1.6)
+  var ICON = {
+    logo: '<path d="M2 20 L9.5 8.5 L12 11 L14.5 7 L22 20 Z" fill="none"/><path d="M12.2 7.6 L14.5 7 L16.6 10.3 L15 9.6 L13.7 10.8 L12.6 9.8 Z" fill="currentColor" stroke="none"/><circle cx="18.5" cy="4.5" r="1.6"/>',
+    home: '<path d="M3.5 11 L12 4 L20.5 11"/><path d="M5.5 9.5 V20 H18.5 V9.5"/><path d="M10 20 V14.5 H14 V20"/>',
+    focus: '<circle cx="12" cy="13" r="7.5"/><path d="M12 13 V9"/><path d="M12 13 L14.6 14.6"/><path d="M9.5 2.8 H14.5"/><path d="M18.6 6.2 L20 4.8"/>',
+    tasks: '<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M8 12.3 L10.8 15 L16.2 9.4"/>',
+    calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M3.5 10 H20.5"/><path d="M8 3 V7"/><path d="M16 3 V7"/><circle cx="8.5" cy="14.5" r=".9" fill="currentColor"/><circle cx="12" cy="14.5" r=".9" fill="currentColor"/><circle cx="15.5" cy="14.5" r=".9" fill="currentColor"/>',
+    spark: '<path d="M12 3 C12.8 8 16 11.2 21 12 C16 12.8 12.8 16 12 21 C11.2 16 8 12.8 3 12 C8 11.2 11.2 8 12 3 Z"/>',
+    settings: '<path d="M4 7 H14"/><path d="M18 7 H20"/><circle cx="16" cy="7" r="2"/><path d="M4 17 H7"/><path d="M11 17 H20"/><circle cx="9" cy="17" r="2"/><path d="M4 12 H10"/><path d="M14 12 H20"/><circle cx="12" cy="12" r="2"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5 V12 L15 13.8"/>',
+    plus: '<path d="M12 5 V19"/><path d="M5 12 H19"/>',
+    link: '<path d="M9 6 H6.5 A2.5 2.5 0 0 0 4 8.5 V17.5 A2.5 2.5 0 0 0 6.5 20 H15.5 A2.5 2.5 0 0 0 18 17.5 V15"/><path d="M13 4 H20 V11"/><path d="M20 4 L11 13"/>'
+  };
+  function icon(n, cls) { return '<svg class="icon ' + (cls || "") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[n] + "</svg>"; }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-icon]"), function (el) { el.innerHTML = icon(el.getAttribute("data-icon")); });
+
   // ===================== almacenamiento local =====================
   // Todo es un "item": {id, kind, data, deleted, updated_at}. Se guarda local y se sincroniza.
   var Store = {
@@ -73,7 +89,7 @@
 
   // Ajustes: un solo item con id fijo, igual en todos los dispositivos.
   var SETTINGS_ID = "00000000-0000-4000-8000-000000000001";
-  var DEFAULTS = { focus: 25, short: 5, long: 15, longEvery: 4, autoBreak: true, remindClass: 10, remindTask: 60, name: "", sound: true, goal: 8, scene: "auto", petals: true };
+  var DEFAULTS = { focus: 25, short: 5, long: 15, longEvery: 4, autoBreak: true, remindClass: 10, remindTask: 60, name: "", sound: true, goal: 8, scene: "auto", petals: true, aodStyle: "paisaje" };
   function S() { var x = Store.get(SETTINGS_ID); return Object.assign({}, DEFAULTS, x ? x.data : {}); }
   function setS(ch) { Store.put("setting", Object.assign(S(), ch), SETTINGS_ID); }
 
@@ -350,7 +366,7 @@
   }
 
   // ===================== vistas =====================
-  var route = "inicio", taskFilter = "pendientes";
+  var route = "inicio", taskFilter = "semanas";
   var views = {};
 
   views.inicio = function () {
@@ -358,7 +374,7 @@
     var hb = habits(), hdone = hb.filter(function (h) { return (h.data.log || {})[dkey()]; }).length;
     return '<div class="grid g3">' +
       '<div class="card glow"><div class="hero"><div class="bot-wrap">' + botSVG(currentBotState()) + '</div><div class="bubble"><div class="prompt"><b>bit</b>@estudio:~$</div>' + botLine() + '<span class="caret"></span></div></div></div>' +
-      '<div class="card hero-clock"><div class="kicker"><span class="jp" style="letter-spacing:.3em">今日</span> · ' + Scene.phaseFor(now.getHours()) + '</div><div class="big-time" id="homeTime">' + hm(now) + '</div><div class="big-date">' + esc(longDate(now)) + "</div>" +
+      '<div class="card hero-clock"><div class="kicker">Hoy · ' + Scene.phaseFor(now.getHours()) + '</div><div class="big-time" id="homeTime">' + hm(now) + '</div><div class="big-date">' + esc(longDate(now)) + "</div>" +
       '<div style="margin-top:12px" class="small muted">' + (nc ? (nc.now ? "Ahora: <b style='color:var(--text)'>" + esc(nc.c.data.name) + "</b> hasta " + nc.c.data.end : "Próxima clase: <b style='color:var(--text)'>" + esc(nc.c.data.name) + "</b> · " + (nc.inMin < 1440 ? "en " + (nc.inMin >= 60 ? Math.floor(nc.inMin / 60) + " h " : "") + (nc.inMin % 60) + " min" : DAYS_LONG[nc.c.data.day] + " " + nc.c.data.start)) : "Sin clases registradas") + "</div></div>" +
       '<div class="card"><h2>hoy</h2><div class="stats-row">' +
       '<div class="stat"><b>' + p + "<small class='muted' style='font-size:14px'>/" + s.goal + '</small></b><span>pomodoros</span></div>' +
@@ -367,10 +383,10 @@
       '<div class="small muted" style="margin-top:10px">Hábitos: ' + hdone + "/" + hb.length + "</div></div>" +
       "</div>" +
       '<div class="tiles" style="margin:14px 0">' +
-      '<a class="card tile" href="#foco"><span class="ti">集</span><div><div class="tt">Pomodoro</div><div class="small muted">' + (Timer.st.running ? mmss(Timer.remaining()) + " corriendo" : "Empezar foco") + "</div></div></a>" +
-      '<a class="card tile" data-action="aod"><span class="ti">時</span><div><div class="tt">Modo reloj</div><div class="small muted">Siempre encendido</div></div></a>' +
-      '<a class="card tile" data-action="new-task"><span class="ti">課</span><div><div class="tt">Nueva tarea</div><div class="small muted">Con fecha de entrega</div></div></a>' +
-      '<a class="card tile" href="#habitos"><span class="ti">習</span><div><div class="tt">Hábitos</div><div class="small muted">' + hdone + " de " + hb.length + " hoy</div></div></a></div>" +
+      '<a class="card tile" href="#foco"><span class="ti">' + icon("focus") + '</span><div><div class="tt">Pomodoro</div><div class="small muted">' + (Timer.st.running ? mmss(Timer.remaining()) + " corriendo" : "Empezar foco") + "</div></div></a>" +
+      '<a class="card tile" data-action="aod"><span class="ti">' + icon("clock") + '</span><div><div class="tt">Modo reloj</div><div class="small muted">Siempre encendido</div></div></a>' +
+      '<a class="card tile" data-action="new-task"><span class="ti">' + icon("plus") + '</span><div><div class="tt">Nueva tarea</div><div class="small muted">Con fecha de entrega</div></div></a>' +
+      '<a class="card tile" href="#habitos"><span class="ti">' + icon("spark") + '</span><div><div class="tt">Hábitos</div><div class="small muted">' + hdone + " de " + hb.length + " hoy</div></div></a></div>" +
       '<div class="card"><div class="row"><h2 style="margin:0">próximas entregas</h2><span class="spacer"></span><a class="btn ghost small" href="#tareas">Ver todas</a></div><div class="list" style="margin-top:10px">' +
       (open.length ? open.map(taskRow).join("") : '<div class="empty">Nada pendiente. Disfruta el paisaje.</div>') + "</div></div>" + gitLog();
   };
@@ -390,18 +406,57 @@
     var d = t.data, cls = d.done ? "done" : "", now = Date.now(), due = taskDueMs(t);
     if (!d.done && due < now) cls += " late"; else if (!d.done && d.due === dkey()) cls += " today";
     var when = d.due ? relDay(d.due) + (d.time ? " " + d.time : "") : "Sin fecha";
-    return '<div class="item ' + cls + '" style="border-left-color:' + (cls.indexOf("late") >= 0 || cls.indexOf("today") >= 0 ? "" : (d.color || "transparent")) + '">' +
+    return '<div class="item ' + cls + '" style="border-left-color:' + (cls.indexOf("late") >= 0 || cls.indexOf("today") >= 0 ? "" : subjColor(d.subject)) + '">' +
       '<button class="check ' + (d.done ? "on" : "") + '" data-action="toggle-task" data-id="' + t.id + '" aria-label="Completar">✓</button>' +
       '<div class="grow" data-action="edit-task" data-id="' + t.id + '"><div class="t">' + esc(d.title) + "</div>" +
-      '<div class="s"><span class="prio-' + (d.prio || 1) + '">' + "●".repeat(d.prio || 1) + "</span> " + esc(when) + (d.subject ? " · " + esc(d.subject) : "") + "</div></div>" +
-      (d.done ? "" : '<button class="btn ghost small" data-action="focus-task" data-id="' + t.id + '" title="Pomodoro con esta tarea">◷</button>') + "</div>";
+      '<div class="s"><span class="prio-' + (d.prio || 1) + '">' + "●".repeat(d.prio || 1) + "</span> " + esc(when) +
+      (d.subject ? ' · <span style="color:' + subjColor(d.subject) + '">' + esc(d.subject) + "</span>" : "") + (d.points ? " · " + d.points + " pts" : "") + "</div></div>" +
+      (d.url ? '<a class="btn ghost small" href="' + esc(d.url) + '" target="_blank" rel="noopener" title="Abrir en Canvas">' + icon("link") + '</a>' : "") +
+      (d.done ? "" : '<button class="btn ghost small" data-action="focus-task" data-id="' + t.id + '" title="Pomodoro con esta tarea">' + icon("focus") + '</button>') + "</div>";
+  }
+  function subjColor(s) {
+    if (!s) return "transparent";
+    var c = classes().filter(function (x) { return x.data.name === s; })[0]; if (c) return c.data.color;
+    var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    return COLORS[h % COLORS.length];
+  }
+  // lunes de la semana de una fecha "YYYY-MM-DD"
+  function weekStart(k) { var d = parseDay(k), wd = (d.getDay() + 6) % 7; return addDays(d, -wd); }
+  function weekGroups(list) {
+    var MES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+    var groups = {}, order = [], thisWeek = dkey(weekStart(dkey()));
+    list.forEach(function (t) {
+      var key = t.data.due ? dkey(weekStart(t.data.due)) : "zz";
+      if (!groups[key]) { groups[key] = []; order.push(key); } groups[key].push(t);
+    });
+    order.sort();
+    return order.map(function (key) {
+      var items = groups[key], pts = items.reduce(function (a, t) { return a + (t.data.points || 0); }, 0), title;
+      if (key === "zz") title = "Sin fecha";
+      else {
+        var a = parseDay(key), b = addDays(a, 6), diff = Math.round((a - parseDay(thisWeek)) / 6048e5);
+        title = (diff === 0 ? "Esta semana" : diff === 1 ? "Próxima semana" : diff < 0 ? "Atrasadas" : "En " + diff + " semanas") +
+          ' <span class="wk-range">' + a.getDate() + " " + MES[a.getMonth()] + " – " + b.getDate() + " " + MES[b.getMonth()] + "</span>";
+      }
+      // dentro de la semana: por día
+      var byDay = {}, days = [];
+      items.forEach(function (t) { var dk = t.data.due || ""; if (!byDay[dk]) { byDay[dk] = []; days.push(dk); } byDay[dk].push(t); });
+      days.sort();
+      var subj = {}; items.forEach(function (t) { if (t.data.subject) subj[t.data.subject] = (subj[t.data.subject] || 0) + 1; });
+      return '<section class="week-group"><div class="wk-head"><h3>' + title + '</h3><span class="wk-meta">' + items.length + " tarea" + (items.length > 1 ? "s" : "") + (pts ? " · " + pts + " pts" : "") + "</span></div>" +
+        '<div class="row wrap" style="margin:0 0 10px">' + Object.keys(subj).map(function (s) { return '<span class="chip" style="color:' + subjColor(s) + '">● ' + esc(s) + " " + subj[s] + "</span>"; }).join("") + "</div>" +
+        days.map(function (dk) {
+          return '<div class="day-label">' + (dk ? esc(relDay(dk)) + " · " + DAYS_LONG[parseDay(dk).getDay()].toLowerCase() + " " + parseDay(dk).getDate() : "") + '</div><div class="list">' +
+            byDay[dk].sort(function (x, y) { return (x.data.subject || "").localeCompare(y.data.subject || "") || (y.data.prio || 1) - (x.data.prio || 1); }).map(taskRow).join("") + "</div>";
+        }).join("") + "</section>";
+    }).join("");
   }
 
   views.foco = function () {
     var st = Timer.st, total = Timer.dur(st.mode), left = Timer.remaining(), frac = Math.max(0, Math.min(1, left / total));
     var C = 2 * Math.PI * 140, s = S(), t = st.taskId ? Store.get(st.taskId) : null;
     var dots = ""; for (var i = 0; i < s.longEvery; i++) dots += "<i class='" + (i < (st.count % s.longEvery) ? "on" : "") + "'></i>";
-    var label = st.mode === "focus" ? '<span class="jp">集中</span>Foco' : st.mode === "short" ? '<span class="jp">休</span>Descanso' : '<span class="jp">休</span>Descanso largo';
+    var label = st.mode === "focus" ? "Foco" : st.mode === "short" ? "Descanso" : "Descanso largo";
     var opts = tasksOpen().map(function (x) { return '<option value="' + x.id + '"' + (x.id === st.taskId ? " selected" : "") + ">" + esc(x.data.title) + "</option>"; }).join("");
     return '<div class="pomo">' +
       '<div class="seg" style="width:100%;max-width:420px">' +
@@ -417,29 +472,39 @@
       '<div class="card" style="width:100%;max-width:420px"><label class="f" style="margin-top:0">Trabajando en</label><select data-action="pick-task"><option value="">— Sin tarea —</option>' + opts + "</select>" +
       (t ? '<div class="small muted" style="margin-top:8px">' + esc(t.data.subject || "") + "</div>" : "") +
       '<div class="row" style="margin-top:12px"><span class="small muted">Hoy: <b style="color:var(--text)">' + pomosToday() + "</b> pomodoros · " + minutesOn(dkey()) + ' min</span><span class="spacer"></span><button class="btn ghost small" data-action="aod">◐ Pantalla reloj</button></div></div>' +
+      '<div class="card music" style="width:100%;max-width:420px"><div class="row"><h2 style="margin:0">lofi.play()</h2><span class="spacer"></span><span class="eq' + (Lofi.playing ? " on" : "") + '" id="eq"><i></i><i></i><i></i><i></i></span></div>' +
+      '<div class="row wrap" style="margin-top:12px"><button id="btnLofi" class="btn ' + (Lofi.playing ? "violet" : "primary") + '" data-action="lofi">' + (Lofi.playing ? "❚❚ Pausar lofi" : "▶ Lofi de Bit") + '</button>' +
+      '<button id="btnRain" class="btn ghost' + (Lofi.rain ? " on" : "") + '" data-action="rain">🌧 Lluvia</button><button class="btn ghost" data-action="radio">📻 Radio</button></div>' +
+      '<div class="row" style="margin-top:12px"><span class="small muted">Vol</span><input type="range" min="0" max="1" step="0.05" value="' + Lofi.volume + '" data-action="vol" style="flex:1"></div>' +
+      '<p class="small muted" style="margin:8px 0 0">Bit compone lofi en vivo, sin internet. "Radio" abre Lofi Girl (necesita internet).</p></div>' +
       "</div>";
   };
 
   views.tareas = function () {
-    var all = tasks(), list, n = Date.now(), k = dkey();
-    if (taskFilter === "pendientes") list = tasksOpen();
-    else if (taskFilter === "hoy") list = tasksOpen().filter(function (t) { return t.data.due && t.data.due <= k; });
-    else if (taskFilter === "semana") { var w = dkey(addDays(new Date(), 7)); list = tasksOpen().filter(function (t) { return t.data.due && t.data.due <= w; }); }
-    else list = all.filter(function (t) { return t.data.done; }).sort(function (a, b) { return (b.data.doneAt || "").localeCompare(a.data.doneAt || ""); }).slice(0, 60);
-    var subjects = {}; tasksOpen().forEach(function (t) { if (t.data.subject) subjects[t.data.subject] = (subjects[t.data.subject] || 0) + 1; });
-    return '<div class="row"><h1>Tareas<span class="jp">課題</span></h1><span class="spacer"></span><span class="chip ' + (tasksLate().length ? "on" : "") + '">' + tasksLate().length + " atrasadas</span></div>" +
-      '<div class="seg" style="margin-bottom:14px">' + [["pendientes", "Pendientes"], ["hoy", "Hoy"], ["semana", "7 días"], ["hechas", "Hechas"]].map(function (f) {
+    var all = tasks(), k = dkey(), body, open = tasksOpen();
+    if (taskFilter === "semanas") body = open.length ? weekGroups(open) : '<div class="empty">Nada pendiente. Disfruta el paisaje.</div>';
+    else if (taskFilter === "hoy") { var l = open.filter(function (t) { return t.data.due && t.data.due <= k; }); body = l.length ? '<div class="list">' + l.map(taskRow).join("") + "</div>" : '<div class="empty">Nada para hoy.</div>'; }
+    else if (taskFilter === "materias") {
+      var by = {}; open.forEach(function (t) { var s = t.data.subject || "Sin materia"; (by[s] = by[s] || []).push(t); });
+      body = Object.keys(by).sort().map(function (s) {
+        var pts = by[s].reduce(function (a, t) { return a + (t.data.points || 0); }, 0);
+        return '<section class="week-group"><div class="wk-head"><h3 style="color:' + subjColor(s) + '">' + esc(s) + '</h3><span class="wk-meta">' + by[s].length + " pendiente" + (by[s].length > 1 ? "s" : "") + (pts ? " · " + pts + " pts" : "") + '</span></div><div class="list">' + by[s].map(taskRow).join("") + "</div></section>";
+      }).join("") || '<div class="empty">Nada pendiente.</div>';
+    } else {
+      var h = all.filter(function (t) { return t.data.done; }).sort(function (a, b) { return (b.data.doneAt || "").localeCompare(a.data.doneAt || ""); }).slice(0, 60);
+      body = h.length ? '<div class="list">' + h.map(taskRow).join("") + "</div>" : '<div class="empty">Aún no completas tareas.</div>';
+    }
+    return '<div class="row"><h1><span class="path">~/estudio/tareas</span>Tareas</h1><span class="spacer"></span><span class="chip ' + (tasksLate().length ? "on" : "") + '">' + tasksLate().length + " atrasadas</span></div>" +
+      '<div class="seg" style="margin-bottom:18px">' + [["semanas", "Por semana"], ["hoy", "Hoy"], ["materias", "Por materia"], ["hechas", "Hechas"]].map(function (f) {
         return '<button class="' + (taskFilter === f[0] ? "on" : "") + '" data-action="filter" data-f="' + f[0] + '">' + f[1] + "</button>";
-      }).join("") + "</div>" +
-      (Object.keys(subjects).length ? '<div class="row wrap" style="margin-bottom:12px">' + Object.keys(subjects).map(function (s) { return '<span class="chip">' + esc(s) + " · " + subjects[s] + "</span>"; }).join("") + "</div>" : "") +
-      '<div class="list">' + (list.length ? list.map(taskRow).join("") : '<div class="empty">' + (taskFilter === "hechas" ? "Aún no completas tareas." : "No hay tareas aquí. Toca ＋ para añadir.") + "</div>") + "</div>" +
+      }).join("") + "</div>" + body +
       '<button class="fab" data-action="new-task" aria-label="Nueva tarea">＋</button>';
   };
 
   views.horario = function () {
     var cs = classes(), today = new Date().getDay(), order = [1, 2, 3, 4, 5, 6, 0];
     var todays = cs.filter(function (c) { return c.data.day === today; });
-    return '<div class="row"><h1>Horario<span class="jp">時間割</span></h1><span class="spacer"></span><button class="btn ghost small" data-action="ics">⇩ Calendario</button></div>' +
+    return '<div class="row"><h1><span class="path">~/estudio/horario</span>Horario</h1><span class="spacer"></span><button class="btn ghost small" data-action="ics">⇩ Calendario</button></div>' +
       '<div class="card" style="margin-bottom:14px"><h2>hoy · ' + DAYS_LONG[today].toLowerCase() + '</h2><div class="list">' +
       (todays.length ? todays.map(classRow).join("") : '<div class="empty">Hoy no tienes clases 🎉</div>') + "</div></div>" +
       '<div class="week" style="margin-bottom:14px">' + order.map(function (d) {
@@ -463,7 +528,7 @@
     var maxP = 1, week = days.map(function (d) { var k = dkey(d), p = pomosOn(k); if (p > maxP) maxP = p; return { d: d, p: p, m: minutesOn(k) }; });
     var totalM = week.reduce(function (a, x) { return a + x.m; }, 0), done7 = tasks().filter(function (t) { return t.data.done && t.data.doneAt && t.data.doneAt.slice(0, 10) >= dkey(days[0]); }).length;
     var bySub = {}; sessions().forEach(function (s) { if (s.data.day >= dkey(days[0]) && s.data.mode === "focus") { var k = s.data.subject || "Sin materia"; bySub[k] = (bySub[k] || 0) + s.data.minutes; } });
-    return '<div class="row"><h1>Hábitos<span class="jp">習慣</span></h1><span class="spacer"></span><button class="btn ghost small" data-action="new-habit">＋ Hábito</button></div>' +
+    return '<div class="row"><h1><span class="path">~/estudio/habitos</span>Hábitos</h1><span class="spacer"></span><button class="btn ghost small" data-action="new-habit">＋ Hábito</button></div>' +
       '<div class="card" style="margin-bottom:14px"><div class="list">' + (hb.length ? hb.map(function (h) {
         var log = h.data.log || {};
         return '<div class="item habit"><div class="grow" data-action="edit-habit" data-id="' + h.id + '"><div class="t">' + esc(h.data.icon || "★") + " " + esc(h.data.name) + '</div><div class="s">Racha: ' + streak(h) + ' días 🔥</div></div><div class="habit-days">' +
@@ -480,7 +545,7 @@
 
   views.ajustes = function () {
     var s = S(), ses = Sync.session;
-    return '<h1>Ajustes<span class="jp">設定</span></h1>' +
+    return '<h1><span class="path">~/estudio/ajustes</span>Ajustes</h1>' +
       '<div class="card" style="margin-bottom:14px"><h2>cuenta · sync</h2>' +
       (ses ? '<div class="row"><div class="grow" style="flex:1"><div>' + esc(ses.user.email) + '</div><div class="small muted">Tus datos se sincronizan entre Redmi, iPhone y PC.</div></div><button class="btn ghost small" data-action="sync-now">↻</button><button class="btn ghost small danger" data-action="logout">Salir</button></div>'
         : '<p class="small muted" style="margin-top:0">Inicia sesión con la misma cuenta en todos tus dispositivos para tener todo sincronizado.</p>' +
@@ -490,7 +555,8 @@
       "</div>" +
       '<div class="card" style="margin-bottom:14px"><h2>paisaje</h2><div class="grid g2"><div><label class="f">Escena</label><select data-set="scene">' +
       [["auto", "Automática (según la hora)"], ["amanecer", "Amanecer"], ["dia", "Día"], ["atardecer", "Atardecer"], ["noche", "Noche"]].map(function (o) { return '<option value="' + o[0] + '"' + (s.scene === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") +
-      '</select></div><div><label class="f">Efectos</label><label class="row small" style="padding:12px 0"><input type="checkbox" data-set="petals"' + (s.petals ? " checked" : "") + '> Pétalos de sakura cayendo</label></div></div>' +
+      '</select></div><div><label class="f">Efectos</label><label class="row small" style="padding:12px 0"><input type="checkbox" data-set="petals"' + (s.petals ? " checked" : "") + '> Pétalos de sakura cayendo</label></div>' +
+      '<div><label class="f">Modo reloj</label><select data-set="aodStyle"><option value="paisaje"' + (s.aodStyle !== "negro" ? " selected" : "") + '>Con paisaje (a color)</option><option value="negro"' + (s.aodStyle === "negro" ? " selected" : "") + '>Negro (ahorra batería)</option></select></div></div>' +
       '<div class="row wrap" style="margin-top:12px"><button class="btn ghost small" data-action="fullscreen">⛶ Pantalla completa</button><span class="small muted">Para bloquear el teléfono en esta app: Android → "Fijar app"; iPhone → "Acceso guiado".</span></div></div>' +
       '<div class="card" style="margin-bottom:14px"><h2>pomodoro</h2><div class="grid g2">' +
       num("focus", "Foco (min)", s.focus) + num("short", "Descanso corto", s.short) + num("long", "Descanso largo", s.long) + num("longEvery", "Largo cada N pomodoros", s.longEvery) + num("goal", "Meta diaria de pomodoros", s.goal) +
@@ -549,6 +615,12 @@
   function aodEnter() {
     aodOn = true; $("#aod").classList.remove("hidden"); $("#aodBot").innerHTML = botSVG(currentBotState());
     if (!$("#aodFuji").innerHTML) $("#aodFuji").innerHTML = Scene.fujiOutline();
+    var scenic = S().aodStyle !== "negro";
+    $("#aod").classList.toggle("scenic", scenic);
+    if (scenic) {
+      var pet = ""; for (var i = 0; i < 7; i++) pet += '<i class="petal" style="left:' + (Math.random() * 100).toFixed(0) + '%;width:10px;height:7px;animation-duration:' + (14 + Math.random() * 10).toFixed(1) + 's,' + (3 + Math.random() * 3).toFixed(1) + 's;animation-delay:-' + (Math.random() * 20).toFixed(1) + 's,0s"></i>';
+      $("#aodScene").innerHTML = '<div class="aod-art">' + Scene.art(S().scene) + '</div><div class="aod-branch">' + Scene.branch() + "</div>" + pet + '<div class="aod-shade"></div>';
+    } else $("#aodScene").innerHTML = "";
     var el = document.documentElement;
     try { if (el.requestFullscreen) el.requestFullscreen().catch(function () { }); } catch (e) { }
     requestWake(); aodTick(); aodShift();
@@ -557,6 +629,20 @@
     aodOn = false; $("#aod").classList.add("hidden");
     try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); } catch (e) { }
     if (wakeLock) { wakeLock.release().catch(function () { }); wakeLock = null; }
+  }
+  function musicUI() {
+    var b = $("#tbMusic"); if (b) { b.classList.toggle("on", Lofi.playing); b.textContent = Lofi.playing ? "♪ lofi" : "♪"; }
+    var p = $("#btnLofi"); if (p) { p.className = "btn " + (Lofi.playing ? "violet" : "primary"); p.textContent = Lofi.playing ? "❚❚ Pausar lofi" : "▶ Lofi de Bit"; }
+    var r = $("#btnRain"); if (r) r.classList.toggle("on", Lofi.rain);
+    var e = $("#eq"); if (e) e.classList.toggle("on", Lofi.playing);
+  }
+  function toggleRadio() {
+    var box = $("#radio"), fr = $("#radioFrame");
+    if (box.classList.contains("hidden")) {
+      if (Lofi.playing) { Lofi.stop(); musicUI(); }
+      fr.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/jfKfPfyJRdk?autoplay=1&playsinline=1" title="Lofi Girl" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+      box.classList.remove("hidden");
+    } else { fr.innerHTML = ""; box.classList.add("hidden"); }
   }
   function toggleFullscreen() {
     var d = document, el = d.documentElement;
@@ -578,7 +664,7 @@
   function aodTick() {
     var now = new Date();
     $("#aodTime").textContent = hm(now); $("#aodDate").textContent = longDate(now);
-    var hh = now.getHours(); $("#aodKicker").textContent = (hh >= 5 && hh < 12 ? "朝" : hh < 18 ? "昼" : "夜") + " · 富士";
+    var hh = now.getHours(); $("#aodKicker").textContent = (hh >= 5 && hh < 12 ? "Mañana" : hh < 18 ? "Tarde" : "Noche") + " · Estudio" + (window.Lofi && Lofi.playing ? "  ·  ♪ lofi" : "");
     var st = Timer.st;
     $("#aodTimer").textContent = st.running || st.left ? (st.mode === "focus" ? "◷ Foco " : "☕ Descanso ") + mmss(Timer.remaining()) + (st.running ? "" : " (pausa)") : "";
     var nc = nextClass(), t = tasksOpen()[0], parts = [];
@@ -620,6 +706,9 @@
     switch (a) {
       case "aod": aodEnter(); break;
       case "fullscreen": toggleFullscreen(); break;
+      case "lofi": Lofi.toggle(); musicUI(); break;
+      case "rain": Lofi.setRain(!Lofi.rain); musicUI(); break;
+      case "radio": toggleRadio(); break;
       case "start": Timer.start(); break;
       case "pause": Timer.pause(); break;
       case "reset": Timer.reset(); break;
@@ -683,7 +772,7 @@
     if (el.getAttribute("data-action") === "import" && el.files[0]) {
       var rd = new FileReader();
       rd.onload = function () {
-        try { var data = JSON.parse(rd.result); Object.keys(data).forEach(function (k) { var x = data[k]; if (x && x.id && x.kind) { Store.items[x.id] = x; Store.dirty[x.id] = 1; } }); Store.save(); Sync.soon(); render(); toast("Copia importada"); }
+        try { var data = JSON.parse(rd.result), n = 0; Object.keys(data).forEach(function (k) { var x = data[k]; if (x && x.id && x.kind) { var cur = Store.items[x.id]; if (cur && cur.kind === "task" && cur.data.done) x.data.done = true, x.data.doneAt = cur.data.doneAt; Store.items[x.id] = x; Store.dirty[x.id] = 1; n++; } }); Store.save(); Sync.soon(); render(); toast(n + " elementos importados"); }
         catch (err) { toast("Archivo no válido"); }
       };
       rd.readAsText(el.files[0]); return;
@@ -701,7 +790,9 @@
     if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT") return;
     if (e.key === " " && route === "foco") { e.preventDefault(); Timer.st.running ? Timer.pause() : Timer.start(); }
     if (e.key === "r" || e.key === "R") aodOn ? aodExit() : aodEnter();
+    if (e.key === "m" || e.key === "M") { Lofi.toggle(); musicUI(); }
   });
+  document.addEventListener("input", function (e) { if (e.target.getAttribute("data-action") === "vol") Lofi.setVolume(+e.target.value); });
   window.addEventListener("hashchange", render);
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden) { Timer.tick(); Sync.run(); if (aodOn) requestWake(); render(); }
