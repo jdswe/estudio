@@ -4,9 +4,11 @@
 // (they sync to Supabase with the user's own row-level security) and sends the results back.
 //
 // Secrets (Supabase → Edge Functions → Secrets):
-//   GEMINI_API_KEY     for provider "gemini" (default; Google AI Studio has a free tier)
+//   GROQ_API_KEY       for provider "groq" (default). Groq's free plan needs no card; it only rate-limits.
+//   GROQ_MODEL         optional, defaults to "openai/gpt-oss-120b"
+//   GEMINI_API_KEY     for provider "gemini" (optional)
 //   ANTHROPIC_API_KEY  for provider "claude" (Claude Haiku 5.5, paid, optional)
-// Set at least one. If the chosen provider's key is missing, the other one is used.
+// Set at least one. If the chosen provider's key is missing, the first one that is set is used.
 //   GEMINI_MODEL       optional, defaults to "gemini-flash-latest"
 import Anthropic from "npm:@anthropic-ai/sdk";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -201,6 +203,57 @@ function stripSchema(s: unknown): unknown {
   return s;
 }
 
+// ---------- Groq (OpenAI-compatible chat completions) ----------
+const GROQ_MODELS = [Deno.env.get("GROQ_MODEL") || "openai/gpt-oss-120b", "llama-3.3-70b-versatile"];
+
+function toOpenAI(messages: Msg[]) {
+  const out: Record<string, unknown>[] = [{ role: "system", content: SYSTEM }];
+  for (const m of messages) {
+    const blocks: Block[] = typeof m.content === "string" ? [{ type: "text", text: m.content }] : m.content;
+    const text = blocks.filter((b) => b.type === "text" && b.text).map((b) => b.text as string).join("\n\n");
+    if (m.role === "assistant") {
+      const calls = blocks.filter((b) => b.type === "tool_use").map((b) => ({ id: b.id, type: "function", function: { name: b.name, arguments: JSON.stringify(b.input ?? {}) } }));
+      out.push({ role: "assistant", content: text || null, ...(calls.length ? { tool_calls: calls } : {}) });
+    } else {
+      for (const b of blocks) if (b.type === "tool_result") out.push({ role: "tool", tool_call_id: b.tool_use_id, content: String(b.content ?? "") });
+      if (text) out.push({ role: "user", content: text });
+    }
+  }
+  return out;
+}
+
+async function callGroq(messages: Msg[]) {
+  const key = Deno.env.get("GROQ_API_KEY");
+  if (!key) return json({ error: "missing_key", provider: "groq" }, 503);
+  const tools = TOOLS.map((t) => ({ type: "function", function: { name: t.name, description: t.description, parameters: t.input_schema } }));
+  let res: Response | null = null, data: any = null;
+  for (const model of GROQ_MODELS) {
+    res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+      body: JSON.stringify({ model, messages: toOpenAI(messages), tools, max_tokens: 4096 }),
+    });
+    data = await res.json().catch(() => ({}));
+    // Try the next model only when this one is unavailable or the request is too big for it.
+    if (res.ok || ![400, 404, 413].includes(res.status) || !/model|decommission|too large|context|tokens/i.test(data?.error?.message || "")) break;
+  }
+  if (!res!.ok) {
+    if (res!.status === 401) return json({ error: "bad_key", provider: "groq" }, 503);
+    if (res!.status === 429) return json({ error: "rate_limited", provider: "groq" }, 429);
+    if (res!.status === 413) return json({ error: "too_long", provider: "groq" }, 413);
+    return json({ error: "provider_error", provider: "groq", detail: data?.error?.message || res!.status }, 502);
+  }
+  const msg = data?.choices?.[0]?.message || {};
+  const content: Block[] = [];
+  if (msg.content) content.push({ type: "text", text: msg.content });
+  for (const c of msg.tool_calls || []) {
+    let input = {};
+    try { input = JSON.parse(c.function?.arguments || "{}"); } catch { input = {}; }
+    content.push({ type: "tool_use", id: c.id, name: c.function?.name, input });
+  }
+  return json({ provider: "groq", content, stop_reason: content.some((b) => b.type === "tool_use") ? "tool_use" : "end_turn" });
+}
+
 // ---------- Claude ----------
 async function callClaude(messages: Msg[]) {
   if (!Deno.env.get("ANTHROPIC_API_KEY")) return json({ error: "missing_key", provider: "claude" }, 503);
@@ -241,10 +294,9 @@ Deno.serve(async (req) => {
   if (!messages.length || messages[0].role !== "user") return json({ error: "bad_messages" }, 400);
   if (JSON.stringify(messages).length > MAX_CHARS) return json({ error: "too_long" }, 413);
 
-  // Use the provider the user picked; if its key is not set, use the other one (Gemini has a free tier).
-  const hasClaude = !!Deno.env.get("ANTHROPIC_API_KEY"), hasGemini = !!Deno.env.get("GEMINI_API_KEY");
-  let provider = body.provider === "claude" ? "claude" : "gemini";
-  if (provider === "claude" && !hasClaude && hasGemini) provider = "gemini";
-  if (provider === "gemini" && !hasGemini && hasClaude) provider = "claude";
-  return provider === "gemini" ? callGemini(messages) : callClaude(messages);
+  // Use the provider the user picked; if its key is not set, use the first one that is.
+  const keys: Record<string, string> = { groq: "GROQ_API_KEY", gemini: "GEMINI_API_KEY", claude: "ANTHROPIC_API_KEY" };
+  let provider = keys[body.provider || ""] ? body.provider! : "groq";
+  if (!Deno.env.get(keys[provider])) provider = Object.keys(keys).find((p) => Deno.env.get(keys[p])) || provider;
+  return provider === "claude" ? callClaude(messages) : provider === "gemini" ? callGemini(messages) : callGroq(messages);
 });
