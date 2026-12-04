@@ -4,6 +4,11 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Fixed
+- Loose helper texts replaced by a dismissible tip; secondary text larger and AA contrast in dark theme (#3)
+- Lofi live player is a compact mini bar with an optional video (#24)
+- Avatar initial no longer underlined (#25)
+
 ### Changed
 - Repository reorganized as a monorepo: `web/`, `android/`, `supabase/`, `docs/`
 - Web deployed to GitHub Pages by a GitHub Actions workflow
