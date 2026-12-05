@@ -1,11 +1,15 @@
 package com.jdswe.estudio.ui
 
 import android.Manifest
+import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,10 +28,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.SkipNext
+import androidx.compose.material.icons.outlined.WaterDrop
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SegmentedButton
@@ -42,6 +49,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -49,6 +57,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import com.jdswe.estudio.EstudioApp
+import com.jdswe.estudio.LofiService
 import com.jdswe.estudio.R
 import com.jdswe.estudio.domain.FocusMode
 import com.jdswe.estudio.domain.clockText
@@ -71,12 +81,12 @@ fun FocusScreen(vm: FocusViewModel) {
 
     val context = LocalContext.current
     val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
-    val start = {
+    val ensureNotifications = {
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
-        vm.start()
     }
+    val start = { ensureNotifications(); vm.start() }
 
     Column(
         Modifier.statusBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -166,5 +176,46 @@ fun FocusScreen(vm: FocusViewModel) {
             pluralStringResource(R.plurals.focus_today, pomos, pomos),
             color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp,
         )
+        LofiCard(ensureNotifications)
+    }
+}
+
+/** Lofi music controls; the player itself lives in the foreground service. */
+@Composable
+private fun LofiCard(onRequestNotifications: () -> Unit) {
+    val context = LocalContext.current
+    val lofi = (context.applicationContext as EstudioApp).container.lofi
+    val state by lofi.state.collectAsState()
+    fun send(action: String?, foreground: Boolean) {
+        val i = Intent(context, LofiService::class.java).setAction(action)
+        if (foreground) ContextCompat.startForegroundService(context, i) else context.startService(i)
+    }
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surface)
+            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)).padding(horizontal = 8.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconButton({
+            if (!state.playing) onRequestNotifications()
+            send(if (state.playing) LofiService.ACTION_PAUSE else null, !state.playing)
+        }) {
+            Icon(
+                if (state.playing) Icons.Outlined.Pause else Icons.Outlined.PlayArrow,
+                stringResource(if (state.playing) R.string.focus_pause else R.string.lofi_play),
+            )
+        }
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.lofi_title), fontSize = 15.sp, fontWeight = FontWeight.Medium)
+            Text(state.trackName, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        IconButton({ send(LofiService.ACTION_NEXT, false) }) {
+            Icon(Icons.Outlined.SkipNext, stringResource(R.string.lofi_next))
+        }
+        IconButton({ send(LofiService.ACTION_RAIN, false) }) {
+            Icon(
+                Icons.Outlined.WaterDrop, stringResource(R.string.lofi_rain),
+                tint = if (state.rain) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
