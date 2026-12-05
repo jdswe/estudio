@@ -3,9 +3,15 @@ package com.jdswe.estudio.ui
 import androidx.annotation.StringRes
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Home
@@ -21,12 +27,21 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -40,6 +55,7 @@ import com.jdswe.estudio.data.FocusController
 import com.jdswe.estudio.data.Repository
 import com.jdswe.estudio.data.auth.Session
 import com.jdswe.estudio.ui.theme.ThemeChoice
+import kotlinx.coroutines.delay
 
 private enum class Tab(val route: String, @StringRes val label: Int, val icon: ImageVector) {
     Home("home", R.string.nav_home, Icons.Outlined.Home),
@@ -55,11 +71,37 @@ fun EstudioRoot(repo: Repository, focus: FocusController, theme: ThemeChoice = T
     val session by repo.session.collectAsState(initial = LOADING)
     val auth: AuthViewModel = viewModel(factory = viewModelFactory { initializer { AuthViewModel(repo) } })
     val form by auth.state.collectAsState()
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        when {
-            session == LOADING -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-            session == null || form.busy -> LoginScreen(auth, signedIn = session != null)
-            else -> MainScreen(viewModel(factory = viewModelFactory { initializer { MainViewModel(repo) } }), repo, focus, theme, onTheme)
+    var welcome by rememberSaveable { mutableStateOf(true) }
+    Box(Modifier.fillMaxSize()) {
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            when {
+                session == LOADING -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                session == null || form.busy -> LoginScreen(auth, signedIn = session != null)
+                else -> MainScreen(viewModel(factory = viewModelFactory { initializer { MainViewModel(repo) } }), repo, focus, theme, onTheme)
+            }
+        }
+        if (welcome) WelcomeOverlay { welcome = false }
+    }
+}
+
+/** A short Bit greeting when the app opens; a tap skips it and it respects the system animation setting. */
+@Composable
+private fun WelcomeOverlay(onDone: () -> Unit) {
+    val context = LocalContext.current
+    val reduced = remember {
+        android.provider.Settings.Global.getFloat(
+            context.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f,
+        ) == 0f
+    }
+    LaunchedEffect(Unit) { delay(if (reduced) 800 else 1600); onDone() }
+    Box(
+        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).clickable { onDone() },
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Bit(BitMood.Happy, Modifier.size(140.dp))
+            Spacer(Modifier.height(12.dp))
+            Text("Estudio", fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
         }
     }
 }

@@ -319,6 +319,27 @@
       '<rect x="8" y="52" width="8" height="16" rx="4" fill="#5b4fd6"/><rect x="104" y="52" width="8" height="16" rx="4" fill="#5b4fd6"/></g>' +
       '<g class="zzz" fill="#8a96ab" font-size="14" font-weight="700"><text x="96" y="20">z</text><text x="106" y="10">z</text></g></svg>';
   }
+  // Short Bit greeting on the first load of a session; tap or any key skips it.
+  function welcomeOnce() {
+    var seen = false;
+    try { seen = !!sessionStorage.getItem("es.welcomed"); sessionStorage.setItem("es.welcomed", "1"); } catch (e) { }
+    if (seen) return;
+    var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var el = document.createElement("div");
+    el.className = "welcome";
+    el.innerHTML = '<div class="welcome-in">' + botSVG("happy") + '<div class="welcome-name">Estudio</div></div>';
+    document.body.appendChild(el);
+    var closed = false;
+    function close() {
+      if (closed) return; closed = true;
+      document.removeEventListener("keydown", close);
+      el.classList.add("out");
+      setTimeout(function () { el.remove(); }, reduced ? 0 : 350);
+    }
+    el.addEventListener("click", close);
+    document.addEventListener("keydown", close);
+    setTimeout(close, reduced ? 900 : 1800);
+  }
   var botMood = null;
   function currentBotState() {
     if (botMood) return botMood;
@@ -2103,6 +2124,7 @@
 
   // ===================== arranque =====================
   applyTheme();
+  try { welcomeOnce(); } catch (e) { console.warn("welcome", e); }
   readAuthRedirect().then(function (type) {
     if (Sync.session || LS.getItem("es.guest")) {
       showApp();
