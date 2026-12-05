@@ -163,4 +163,12 @@
     <string name="bit_err_long">That\'s too long for one message.</string>
     <string name="bit_err_deploy">Bit\'s server function isn\'t installed yet.</string>
     <string name="bit_refusal">I can\'t help with that one. Try asking another way.</string>
+    <string name="files_title">Files</string>
+    <string name="files_new">New note</string>
+    <string name="files_empty">Empty. Create a note with +.</string>
+    <string name="files_body_hint">Write in Markdown…</string>
+    <string name="files_doc">Document</string>
+    <string name="files_board_web">Whiteboards are drawn on the web.</string>
+    <string name="root_folder">All files</string>
+    <string name="edit">Edit</string>
 </resources>
