@@ -33,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.activity.compose.LocalActivity
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,6 +43,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jdswe.estudio.BuildConfig
+import com.jdswe.estudio.MainActivity
 import com.jdswe.estudio.R
 import com.jdswe.estudio.data.SyncState
 import com.jdswe.estudio.ui.theme.Palette
@@ -90,6 +92,23 @@ fun AccountScreen(vm: MainViewModel, theme: ThemeChoice = ThemeChoice.System, on
             Text(stringResource(label), Modifier.weight(1f), fontSize = 15.sp)
             OutlinedButton({ vm.sync() }, enabled = sync != SyncState.Running) {
                 Icon(Icons.Outlined.Sync, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.sync_now))
+            }
+        }
+        val activity = LocalActivity.current as? MainActivity
+        val language = currentLocale().language
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surface)
+                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp)).padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(stringResource(R.string.language), Modifier.weight(1f), fontSize = 15.sp)
+            SingleChoiceSegmentedButtonRow {
+                listOf("en", "es", "pt").forEachIndexed { index, tag ->
+                    SegmentedButton(
+                        selected = language == tag, onClick = { activity?.changeLanguage(tag) },
+                        shape = SegmentedButtonDefaults.itemShape(index, 3),
+                    ) { Text(tag.uppercase(java.util.Locale.ROOT)) }
+                }
             }
         }
         Row(
