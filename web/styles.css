@@ -1127,3 +1127,11 @@ html[data-theme=light] input:not([type=checkbox]):not([type=range]),html[data-th
 html[data-theme=light] .nav a.on,html[data-theme=light] .nav a[aria-current]{background:var(--surface-2);color:var(--text)}
 input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;border-color:var(--accent)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 16%,transparent)!important}
 .page-head h1{letter-spacing:-.02em}
+
+/* Bit greeting on the first load of a session */
+.welcome{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:var(--bg);cursor:pointer;animation:viewIn .3s ease}
+.welcome.out{opacity:0;transition:opacity .35s ease}
+.welcome-in{display:flex;flex-direction:column;align-items:center;gap:12px;pointer-events:none}
+.welcome .bot{width:140px;height:140px}
+.welcome-name{font-size:18px;font-weight:650;letter-spacing:-.02em}
+@media (prefers-reduced-motion: reduce){.welcome .bot .body,.welcome .bot .eye,.welcome .bot .antenna-tip{animation:none}}
