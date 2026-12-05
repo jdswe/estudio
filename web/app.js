@@ -195,17 +195,25 @@
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.msg || j.error_description || j.message || "Error " + r.status); return j; }); });
     },
     keep: function (j) {
-      this.session = { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + (j.expires_in || 3600) * 1000, user: { id: j.user.id, email: j.user.email, name: (j.user.user_metadata || {}).name || "" } };
+      var meta = (j.user && j.user.user_metadata) || {};
+      this.session = { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + (j.expires_in || 3600) * 1000, user: { id: j.user.id, email: j.user.email, name: meta.name || "", metadata: meta } };
       LS.setItem("es.session", JSON.stringify(this.session));
     },
     signUp: function (email, pw, name) {
       var self = this;
-      return this.auth("signup?redirect_to=" + encodeURIComponent(HOME_URL), { email: email, password: pw, data: { name: name || "" } })
+      return this.auth("signup?redirect_to=" + encodeURIComponent(HOME_URL), { email: email, password: pw, data: { name: name || "", lang: I18N.lang } })
         .then(function (j) { if (j.access_token) { self.keep(j); return "in"; } return "confirm"; });
     },
-    signIn: function (email, pw) { var self = this; return this.auth("token?grant_type=password", { email: email, password: pw }).then(function (j) { self.keep(j); self.lastPull = "1970-01-01T00:00:00Z"; return self.run(); }); },
+    signIn: function (email, pw) { var self = this; return this.auth("token?grant_type=password", { email: email, password: pw }).then(function (j) { self.keep(j); self.setLang(I18N.lang); self.lastPull = "1970-01-01T00:00:00Z"; return self.run(); }); },
     recover: function (email) { return this.auth("recover?redirect_to=" + encodeURIComponent(HOME_URL), { email: email }); },
     setPassword: function (pw) { return this.auth("user", { password: pw }, "PUT"); },
+    // Keeps user_metadata.lang in sync so the emails can answer in the user's language.
+    setLang: function (lang) {
+      if (!this.session) return;
+      var meta = Object.assign({}, this.session.user.metadata || {}, { lang: lang });
+      this.session.user.metadata = meta; LS.setItem("es.session", JSON.stringify(this.session));
+      this.auth("user", { data: meta }, "PUT").catch(function () { });
+    },
     fromRedirect: function (p) { // tokens que llegan en el enlace del correo
       var self = this;
       return fetch(CFG.supabaseUrl + "/auth/v1/user", { headers: { apikey: CFG.supabaseKey, Authorization: "Bearer " + p.access_token } })
@@ -481,7 +489,7 @@
       '<div class="seg"><button type="button" class="' + (up ? "" : "on") + '" data-action="auth-mode" data-m="in">' + T("login") + '</button><button type="button" class="' + (up ? "on" : "") + '" data-action="auth-mode" data-m="up">' + T("signup") + "</button></div>" +
       (up ? '<label class="f" for="authName">' + T("your_name") + '</label><div class="input-ic">' + icon("user") + '<input id="authName" autocomplete="name" maxlength="40"></div>' : "") +
       '<label class="f" for="authEmail">' + T("email") + '</label><div class="input-ic">' + icon("mail") + '<input id="authEmail" type="email" autocomplete="email" inputmode="email" placeholder="' + T("email_ph") + '"></div>' +
-      '<label class="f" for="authPw">' + T("password") + '</label><div class="pw-wrap input-ic">' + icon("lock") + '<input id="authPw" type="password" autocomplete="' + (up ? "new-password" : "current-password") + '"><button type="button" data-action="pw-toggle">' + T("show") + "</button></div>" +
+      '<label class="f" for="authPw">' + T("password") + '</label><div class="pw-wrap input-ic">' + icon("lock") + '<input id="authPw" type="password" minlength="8" autocomplete="' + (up ? "new-password" : "current-password") + '"><button type="button" data-action="pw-toggle">' + T("show") + "</button></div>" +
       (up ? "" : '<div class="auth-links"><span></span><button type="button" class="linkbtn" data-action="forgot">' + T("forgot") + "</button></div>") +
       '<button type="submit" class="btn primary lg block" id="authSubmit" style="margin-top:20px">' + T(up ? "signup" : "login") + icon("arrow") + "</button>" +
       '<div class="divider">' + T("or") + '</div><button type="button" class="btn block" data-action="guest">' + T("offline") + '</button><p class="auth-foot">' + T("offline_note") + "</p>";
@@ -493,7 +501,7 @@
   }
   function doAuth() {
     var em = ($("#authEmail").value || "").trim(), pw = $("#authPw").value, nm = $("#authName") ? $("#authName").value.trim() : "", btn = $("#authSubmit");
-    if (!/^\S+@\S+\.\S+$/.test(em) || pw.length < 6) { toast(T("t_cred")); return; }
+    if (!/^\S+@\S+\.\S+$/.test(em) || pw.length < 8) { toast(T("t_cred")); return; }
     btn.disabled = true;
     var p = authMode === "up"
       ? Sync.signUp(em, pw, nm).then(function (res) {
@@ -513,7 +521,7 @@
     return Sync.fromRedirect(p).then(function () { return p.type || "login"; }).catch(function () { return null; });
   }
   function newPasswordForm() {
-    openModal("<h2>" + T("new_pw_t") + '</h2><label class="f">' + T("password") + '</label><input id="npw" type="password" autocomplete="new-password">' +
+    openModal("<h2>" + T("new_pw_t") + '</h2><label class="f">' + T("password") + '</label><input id="npw" type="password" minlength="8" autocomplete="new-password">' +
       '<div class="modal-foot"><span class="spacer"></span><button class="btn primary" data-action="save-pw">' + T("save") + "</button></div>");
   }
 
@@ -1956,7 +1964,7 @@
       case "guest": LS.setItem("es.guest", "1"); showApp(); break;
       case "show-auth": LS.removeItem("es.guest"); showAuth("in"); break;
       case "save-pw":
-        var np = $("#npw").value; if (np.length < 6) { toast(T("t_cred")); return; }
+        var np = $("#npw").value; if (np.length < 8) { toast(T("t_cred")); return; }
         Sync.setPassword(np).then(function () { closeModal(); toast(T("pw_changed")); }).catch(function (err) { toast(err.message, 4500); }); break;
       case "logout":
         if (!confirmed(el, T("t_logout"), T("logout"), false)) return;
@@ -1975,7 +1983,7 @@
       case "radio": stopRadio(); break;
       case "radio-big": radioBig(); break;
       case "tip-x": LS.setItem("es.tip." + el.getAttribute("data-k"), "1"); var tp = el.closest(".tip"); if (tp) tp.remove(); break;
-      case "lang": I18N.set(el.getAttribute("data-l")); if (appOn) { setS({ lang: I18N.lang }); chrome(); render(); } else renderAuth(authMode); break;
+      case "lang": I18N.set(el.getAttribute("data-l")); if (appOn) { setS({ lang: I18N.lang }); Sync.setLang(I18N.lang); chrome(); render(); } else renderAuth(authMode); break;
       case "theme": LS.setItem("es.theme", el.getAttribute("data-t")); applyTheme(); render(); break;
       case "set-sec": setSec = el.getAttribute("data-s"); LS.setItem("es.setsec", setSec); render(); break;
       case "set-mode": setS({ mode: el.getAttribute("data-m") }); applyMode(); render(); toast(T("mode_set", { m: T("mode_" + el.getAttribute("data-m")) })); break;

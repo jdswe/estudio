@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>Estudio</title></head>
+<body style="margin:0;padding:0;background:#09090b;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#09090b"><tr><td align="center" style="padding:32px 16px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px">
+<tr><td style="padding:0 0 20px"><a href="https://jdswe.github.io/estudio/" style="text-decoration:none;color:#ececf1;font-size:17px;font-weight:650"><img src="https://jdswe.github.io/estudio/icons/icon-192.png" width="36" height="36" alt="" style="vertical-align:middle;border-radius:10px;margin-right:10px">Estudio</a></td></tr>
+<tr><td style="background:#111114;border:1px solid #232329;border-radius:16px;padding:28px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+{{ if eq .Data.lang "es" }}<tr><td style="padding:0 0 8px;font-size:22px;font-weight:650;color:#ececf1;letter-spacing:-.01em">Te damos la bienvenida a Estudio</td></tr>
+<tr><td style="padding:0 0 20px;font-size:15px;line-height:1.6;color:#b4b4bd">Confirma tu correo para empezar a planificar, enfocarte y sincronizar tu estudio en todos tus dispositivos.</td></tr>
+<tr><td style="padding:8px 0 24px"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#7c6cff;color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:13px 24px;border-radius:12px">Confirmar mi correo</a></td></tr>
+<tr><td style="padding:0 0 20px;font-size:12.5px;line-height:1.5;color:#8b8b96">¿El botón no funciona? Copia este enlace en tu navegador:<br><a href="{{ .ConfirmationURL }}" style="color:#a78bfa;word-break:break-all">{{ .ConfirmationURL }}</a></td></tr>
+<tr><td style="padding:16px 0 0;border-top:1px solid #232329;font-size:12.5px;line-height:1.5;color:#8b8b96">Recibiste este correo porque alguien creó una cuenta de Estudio con esta dirección. Si no fuiste tú, ignora este correo.</td></tr>{{ else if eq .Data.lang "pt" }}<tr><td style="padding:0 0 8px;font-size:22px;font-weight:650;color:#ececf1;letter-spacing:-.01em">Boas-vindas ao Estudio</td></tr>
+<tr><td style="padding:0 0 20px;font-size:15px;line-height:1.6;color:#b4b4bd">Confirme seu e-mail para começar a planejar, focar e sincronizar seus estudos em todos os seus dispositivos.</td></tr>
+<tr><td style="padding:8px 0 24px"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#7c6cff;color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:13px 24px;border-radius:12px">Confirmar meu e-mail</a></td></tr>
+<tr><td style="padding:0 0 20px;font-size:12.5px;line-height:1.5;color:#8b8b96">O botão não funciona? Copie este link no seu navegador:<br><a href="{{ .ConfirmationURL }}" style="color:#a78bfa;word-break:break-all">{{ .ConfirmationURL }}</a></td></tr>
+<tr><td style="padding:16px 0 0;border-top:1px solid #232329;font-size:12.5px;line-height:1.5;color:#8b8b96">Você recebeu este e-mail porque alguém criou uma conta no Estudio com este endereço. Se não foi você, ignore este e-mail.</td></tr>{{ else }}<tr><td style="padding:0 0 8px;font-size:22px;font-weight:650;color:#ececf1;letter-spacing:-.01em">Welcome to Estudio</td></tr>
+<tr><td style="padding:0 0 20px;font-size:15px;line-height:1.6;color:#b4b4bd">Confirm your email to start planning, focusing and syncing your study across devices.</td></tr>
+<tr><td style="padding:8px 0 24px"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#7c6cff;color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:13px 24px;border-radius:12px">Confirm my email</a></td></tr>
+<tr><td style="padding:0 0 20px;font-size:12.5px;line-height:1.5;color:#8b8b96">Button not working? Copy this link into your browser:<br><a href="{{ .ConfirmationURL }}" style="color:#a78bfa;word-break:break-all">{{ .ConfirmationURL }}</a></td></tr>
+<tr><td style="padding:16px 0 0;border-top:1px solid #232329;font-size:12.5px;line-height:1.5;color:#8b8b96">You received this because someone signed up to Estudio with this address. If it wasn't you, ignore this email.</td></tr>{{ end }}
+</table></td></tr>
+<tr><td style="padding:20px 4px 0;font-size:12px;line-height:1.5;color:#6b6b76">{{ if eq .Data.lang "es" }}Estudia con enfoque. No te pierdas ninguna entrega.{{ else if eq .Data.lang "pt" }}Estude com foco. Nunca perca um prazo.{{ else }}Study with focus. Never miss a deadline.{{ end }}<br><a href="https://jdswe.github.io/estudio/" style="color:#8b8b96">jdswe.github.io/estudio</a></td></tr>
+</table></td></tr></table>
+</body></html>

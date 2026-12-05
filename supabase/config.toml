@@ -1,0 +1,44 @@
+# Supabase settings that live with the code.
+# Only auth/email settings are versioned here; SMTP credentials, OAuth
+# providers and other secrets stay in the dashboard (see docs/AUTH_SECURITY.md).
+
+project_id = "estudio"
+
+[auth]
+site_url = "https://jdswe.github.io/estudio/"
+additional_redirect_urls = ["https://jdswe.github.io/estudio/**", "http://localhost:3000/**"]
+minimum_password_length = 8
+
+[auth.email]
+# Users confirm their address before signing in.
+enable_confirmations = true
+# An email change must be confirmed from both the old and the new address.
+double_confirm_changes = true
+
+# Email templates: branded HTML in EN / ES / PT, chosen with user_metadata.lang.
+# The matching subject lines also live in supabase/templates/*.subject.txt
+# because config.toml only accepts a single subject string.
+
+[auth.email.template.confirmation]
+subject = '{{ if eq .Data.lang "es" }}Confirma tu cuenta de Estudio{{ else if eq .Data.lang "pt" }}Confirme sua conta do Estudio{{ else }}Confirm your Estudio account{{ end }}'
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.recovery]
+subject = '{{ if eq .Data.lang "es" }}Restablece tu contraseña de Estudio{{ else if eq .Data.lang "pt" }}Redefina sua senha do Estudio{{ else }}Reset your Estudio password{{ end }}'
+content_path = "./supabase/templates/recovery.html"
+
+[auth.email.template.magic_link]
+subject = '{{ if eq .Data.lang "es" }}Tu enlace para entrar a Estudio{{ else if eq .Data.lang "pt" }}Seu link de acesso ao Estudio{{ else }}Your Estudio sign-in link{{ end }}'
+content_path = "./supabase/templates/magic_link.html"
+
+[auth.email.template.email_change]
+subject = '{{ if eq .Data.lang "es" }}Confirma tu nuevo correo en Estudio{{ else if eq .Data.lang "pt" }}Confirme seu novo e-mail no Estudio{{ else }}Confirm your new email for Estudio{{ end }}'
+content_path = "./supabase/templates/email_change.html"
+
+[auth.email.template.invite]
+subject = '{{ if eq .Data.lang "es" }}Te invitaron a Estudio{{ else if eq .Data.lang "pt" }}Você foi convidado para o Estudio{{ else }}You are invited to Estudio{{ end }}'
+content_path = "./supabase/templates/invite.html"
+
+[auth.email.template.reauthentication]
+subject = '{{ if eq .Data.lang "es" }}Tu código de verificación de Estudio{{ else if eq .Data.lang "pt" }}Seu código de verificação do Estudio{{ else }}Your Estudio verification code{{ end }}'
+content_path = "./supabase/templates/reauthentication.html"

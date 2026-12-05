@@ -1,0 +1,1 @@
+{{ if eq .Data.lang "es" }}Confirma tu cuenta de Estudio{{ else if eq .Data.lang "pt" }}Confirme sua conta do Estudio{{ else }}Confirm your Estudio account{{ end }}

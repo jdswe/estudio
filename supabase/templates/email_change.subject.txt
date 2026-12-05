@@ -1,0 +1,1 @@
+{{ if eq .Data.lang "es" }}Confirma tu nuevo correo en Estudio{{ else if eq .Data.lang "pt" }}Confirme seu novo e-mail no Estudio{{ else }}Confirm your new email for Estudio{{ end }}
