@@ -29,3 +29,7 @@ supabase/.temp/
 # Local QA / screenshot helpers
 web/_shot.html
 web/qa-*.js
+tests/test-results/
+tests/playwright-report/
+tests/node_modules/
+tests/package-lock.json
