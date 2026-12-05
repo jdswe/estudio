@@ -23,6 +23,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
@@ -146,4 +147,17 @@ class SupabaseApi(
             parameter("order", "updated_at.asc")
             parameter("limit", 5000)
         }.ensureOk().let { json.decodeFromString(kotlinx.serialization.builtins.ListSerializer(ItemRow.serializer()), it.bodyAsText()) }
+
+    /** Calls the same `bit` Edge Function as the web. On HTTP errors the JSON comes back with `_status`. */
+    suspend fun bit(token: String, body: JsonObject): JsonObject {
+        val response = http.post("$baseUrl/functions/v1/bit") {
+            keys(token)
+            contentType(ContentType.Application.Json)
+            setBody(body)
+        }
+        val text = response.bodyAsText()
+        val parsed = runCatching { json.parseToJsonElement(text).jsonObject }.getOrElse { JsonObject(emptyMap()) }
+        return if (response.status.isSuccess()) parsed
+        else JsonObject(parsed + ("_status" to JsonPrimitive(response.status.value)))
+    }
 }

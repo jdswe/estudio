@@ -14,12 +14,19 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.put
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
 import java.time.OffsetDateTime
 import java.util.UUID
 
@@ -170,6 +177,151 @@ class Repository(
             _state.value = SyncState.Error; false
         }
     }
+
+
+    // ---------- Bit ----------
+
+    suspend fun list(kind: String): List<Item> = dao.byKind(kind).map { it.toItem() }
+
+    /** Sends the conversation to the same `bit` function as the web. */
+    suspend fun bit(messages: List<JsonObject>): JsonObject = mutex.withLock {
+        val s = validSession() ?: return@withLock buildJsonObject { put("error", "unauthorized") }
+        api.bit(
+            s.accessToken,
+            buildJsonObject {
+                put("provider", "groq")
+                put("messages", JsonArray(messages))
+            },
+        )
+    }
+
+    data class ToolResult(val ok: Boolean, val msg: String)
+
+    /** Runs one tool call Bit asked for against the local database; call [sync] afterwards. */
+    suspend fun applyTool(name: String, input: JsonObject): ToolResult = runCatching {
+        suspend fun projectId(projectName: String, create: Boolean): String {
+            if (projectName.isBlank()) return ""
+            list("project").firstOrNull { it.data.field("name").equals(projectName, true) }?.let { return it.id }
+            if (!create) return ""
+            return put("project", buildJsonObject { put("name", projectName); put("desc", ""); put("color", "#7c6cff") }) ?: ""
+        }
+        suspend fun folderId(path: String): String? {
+            var parent = ""
+            var last: String? = null
+            path.split("/").map { it.trim() }.filter { it.isNotEmpty() }.forEach { seg ->
+                val found = list("folder").firstOrNull { it.data.field("name") == seg && it.data.field("parent") == parent }
+                val id = found?.id ?: put("folder", buildJsonObject { put("name", seg); put("parent", parent) })
+                if (id == null) return@forEach
+                parent = id; last = id
+            }
+            return last
+        }
+        when (name) {
+            "create_task" -> {
+                val title = input.field("title")
+                if (title.isEmpty()) return@runCatching ToolResult(false, "title is required")
+                val id = put("task", buildJsonObject {
+                    put("title", title); put("subject", input.field("subject"))
+                    put("due", if (DATE.matches(input.field("due"))) input.field("due") else "")
+                    put("time", if (TIME.matches(input.field("time"))) input.field("time") else "")
+                    put("prio", input["priority"]?.jsonPrimitive?.intOrNull ?: 2)
+                    put("notes", input.field("notes"))
+                    put("project", projectId(input.field("project"), true))
+                    put("status", if (input.field("status") == "doing") "doing" else "todo")
+                    put("done", false); put("doneAt", "")
+                })
+                ToolResult(true, "created task id=$id")
+            }
+            "update_task", "complete_task" -> {
+                val id = input.field("id")
+                val cur = get(id)?.takeIf { it.kind == "task" } ?: return@runCatching ToolResult(false, "no task with that id")
+                val ch = mutableMapOf<String, JsonElement>()
+                if (name == "complete_task" || input.field("status") == "done") {
+                    ch["done"] = JsonPrimitive(true); ch["status"] = JsonPrimitive("done"); ch["doneAt"] = JsonPrimitive(Instant.now().toString())
+                } else if (input.field("status").isNotEmpty()) {
+                    ch["status"] = JsonPrimitive(input.field("status")); ch["done"] = JsonPrimitive(false); ch["doneAt"] = JsonPrimitive("")
+                }
+                if (input.field("title").isNotEmpty()) ch["title"] = JsonPrimitive(input.field("title"))
+                if (input.containsKey("due")) ch["due"] = JsonPrimitive(if (DATE.matches(input.field("due"))) input.field("due") else "")
+                if (input.containsKey("time")) ch["time"] = JsonPrimitive(if (TIME.matches(input.field("time"))) input.field("time") else "")
+                if (input.containsKey("subject")) ch["subject"] = JsonPrimitive(input.field("subject"))
+                if (input["priority"]?.jsonPrimitive?.intOrNull != null) ch["prio"] = JsonPrimitive(input["priority"]!!.jsonPrimitive.intOrNull)
+                if (input.containsKey("project")) ch["project"] = JsonPrimitive(projectId(input.field("project"), true))
+                if (input.containsKey("notes")) ch["notes"] = JsonPrimitive(input.field("notes"))
+                patch(cur.id, ch)
+                ToolResult(true, "updated task id=${cur.id}")
+            }
+            "create_event" -> {
+                val title = input.field("title")
+                if (title.isEmpty() || !DATE.matches(input.field("date")) || !TIME.matches(input.field("start"))) {
+                    return@runCatching ToolResult(false, "title, date (YYYY-MM-DD) and start (HH:MM) are required")
+                }
+                val start = LocalTime.parse(input.field("start"))
+                val endText = if (TIME.matches(input.field("end")) && LocalTime.parse(input.field("end")).isAfter(start)) input.field("end")
+                else start.plusMinutes(60).toString().take(5)
+                val type = input.field("type").takeIf { it in setOf("meeting", "study", "busy", "personal") } ?: "study"
+                val id = put("event", buildJsonObject {
+                    put("title", title); put("type", type); put("date", input.field("date"))
+                    put("start", input.field("start")); put("end", endText)
+                    put("color", if (type == "meeting") "#f59e0b" else "#7c6cff")
+                    put("notes", input.field("notes"))
+                    put("link", if (input.field("link").startsWith("http")) input.field("link") else "")
+                })
+                ToolResult(true, "created event id=$id")
+            }
+            "create_project" -> {
+                val projectName = input.field("name")
+                if (projectName.isEmpty()) return@runCatching ToolResult(false, "name is required")
+                val id = projectId(projectName, true)
+                if (input.field("description").isNotEmpty()) patch(id, mapOf("desc" to JsonPrimitive(input.field("description"))))
+                ToolResult(true, "project id=$id")
+            }
+            "create_note" -> {
+                val title = input.field("title")
+                if (title.isEmpty()) return@runCatching ToolResult(false, "title is required")
+                val id = put("note", buildJsonObject {
+                    put("title", title); put("body", input.field("body"))
+                    put("folder", folderId(input.field("folder")) ?: "")
+                    put("project", projectId(input.field("project"), false))
+                    put("pinned", false)
+                })
+                ToolResult(true, "created note id=$id")
+            }
+            "create_folder" -> {
+                if (input.field("path").isEmpty()) return@runCatching ToolResult(false, "path is required")
+                val id = folderId(input.field("path")) ?: return@runCatching ToolResult(false, "could not create the folder")
+                ToolResult(true, "folder id=$id")
+            }
+            "create_diagram" -> {
+                val title = input.field("title")
+                if (title.isEmpty()) return@runCatching ToolResult(false, "title is required")
+                val id = put("diagram", buildJsonObject {
+                    put("title", title); put("code", input.field("code")); put("type", input.field("type"))
+                    put("folder", folderId(input.field("folder")) ?: "")
+                    put("project", projectId(input.field("project"), false))
+                })
+                ToolResult(true, "created diagram id=$id")
+            }
+            "read_note" -> {
+                val item = get(input.field("id")) ?: return@runCatching ToolResult(false, "no note with that id")
+                ToolResult(true, item.data.field("body").ifEmpty { item.data.field("code") })
+            }
+            "update_note" -> {
+                val item = get(input.field("id")) ?: return@runCatching ToolResult(false, "no note with that id")
+                val ch = mutableMapOf<String, JsonElement>()
+                if (input.field("title").isNotEmpty()) ch["title"] = JsonPrimitive(input.field("title"))
+                if (input.containsKey("body")) ch["body"] = JsonPrimitive(input.field("body"))
+                patch(item.id, ch)
+                ToolResult(true, "updated note id=${item.id}")
+            }
+            else -> ToolResult(false, "unknown tool $name")
+        }
+    }.getOrElse { ToolResult(false, it.message ?: "error") }
+
+    private val DATE = Regex("""^\d{4}-\d{2}-\d{2}$""")
+    private val TIME = Regex("""^\d{2}:\d{2}$""")
+
+    private fun JsonObject.field(k: String): String = this[k]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
 
     private fun ItemEntity.toItem() = Item(id, kind, parse(data), updatedAt)
     private fun parse(s: String): JsonObject = runCatching { json.parseToJsonElement(s).jsonObject }.getOrDefault(JsonObject(emptyMap()))

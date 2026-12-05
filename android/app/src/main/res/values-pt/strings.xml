@@ -125,7 +125,7 @@
     <string name="focus_done">Faça uma pausa curta.</string>
     <string name="focus_done_long">Bom trabalho! Faça uma pausa longa.</string>
     <string name="focus_break_done">Fim da pausa. Volte ao foco.</string>
-    <plurals name="focus_today">
+    <plurals name="focus_today_n">
         <item quantity="one">%1$d pomodoro hoje</item>
         <item quantity="many">%1$d pomodoros hoje</item>
         <item quantity="other">%1$d pomodoros hoje</item>
@@ -149,4 +149,17 @@
     <string name="lofi_next">Próxima faixa</string>
     <string name="lofi_rain">Chuva</string>
     <string name="lofi_stop">Parar</string>
+    <string name="bit_title">Bit</string>
+    <string name="bit_hint">Mensagem para o Bit…</string>
+    <string name="bit_send">Enviar</string>
+    <string name="bit_intro_short">Planeje seu dia, organize o programa da disciplina ou escreva uma nota.</string>
+    <string name="bit_hello">Oi! Eu sou o Bit. Me diga o que você precisa fazer e eu coloco nas suas tarefas, agenda ou notas.</string>
+    <string name="bit_new">Nova conversa</string>
+    <string name="bit_err">O Bit não conseguiu responder agora. Tente de novo.</string>
+    <string name="bit_err_auth">Sua sessão expirou. Entre de novo.</string>
+    <string name="bit_err_rate">Muitas mensagens seguidas. Espere alguns segundos.</string>
+    <string name="bit_err_key">O Bit ainda não está conectado a uma IA. Falta a GROQ_API_KEY no Supabase.</string>
+    <string name="bit_err_long">É longo demais para uma mensagem.</string>
+    <string name="bit_err_deploy">A função do Bit no servidor ainda não está instalada.</string>
+    <string name="bit_refusal">Não posso ajudar com isso. Tente pedir de outra forma.</string>
 </resources>

@@ -126,7 +126,7 @@
     <string name="focus_done">Take a short break.</string>
     <string name="focus_done_long">Great work! Take a long break.</string>
     <string name="focus_break_done">Break over. Back to focus.</string>
-    <plurals name="focus_today">
+    <plurals name="focus_today_n">
         <item quantity="one">%1$d pomodoro today</item>
         <item quantity="many">%1$d pomodoros today</item>
         <item quantity="other">%1$d pomodoros today</item>
@@ -150,4 +150,17 @@
     <string name="lofi_next">Next track</string>
     <string name="lofi_rain">Rain</string>
     <string name="lofi_stop">Stop</string>
+    <string name="bit_title">Bit</string>
+    <string name="bit_hint">Message Bit…</string>
+    <string name="bit_send">Send</string>
+    <string name="bit_intro_short">Plan your day, organize a syllabus or write a note.</string>
+    <string name="bit_hello">Hi! I\'m Bit. Tell me what you have to do and I\'ll put it in your tasks, calendar or notes.</string>
+    <string name="bit_new">New chat</string>
+    <string name="bit_err">Bit couldn\'t answer right now. Try again.</string>
+    <string name="bit_err_auth">Your session expired. Sign in again.</string>
+    <string name="bit_err_rate">Too many messages at once. Wait a few seconds.</string>
+    <string name="bit_err_key">Bit isn\'t connected to an AI yet. Add the GROQ_API_KEY in Supabase.</string>
+    <string name="bit_err_long">That\'s too long for one message.</string>
+    <string name="bit_err_deploy">Bit\'s server function isn\'t installed yet.</string>
+    <string name="bit_refusal">I can\'t help with that one. Try asking another way.</string>
 </resources>

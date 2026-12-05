@@ -31,6 +31,9 @@ interface ItemDao {
     @Query("SELECT * FROM items WHERE kind = :kind AND deleted = 0")
     fun observeKind(kind: String): Flow<List<ItemEntity>>
 
+    @Query("SELECT * FROM items WHERE kind = :kind AND deleted = 0 ORDER BY updatedAt DESC")
+    suspend fun byKind(kind: String): List<ItemEntity>
+
     @Query("SELECT * FROM items WHERE id = :id")
     suspend fun get(id: String): ItemEntity?
 

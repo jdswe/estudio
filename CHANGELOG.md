@@ -5,6 +5,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 ## [Unreleased]
 
 ### Added
+- Android Bit chat: same edge function as the web, with its ten tools applied on the device (tasks, events, projects, notes, folders, diagrams) and synced (#16).
 - Android lofi music: generative synth player with six tracks, rain and a foreground service, next to the focus timer (#52).
 - Bit greets you with a short animation when Estudio opens (web and Android); a tap or key skips it and it respects the reduced-motion setting (#46).
 - Android calendar: day and week views with classes, events and free slots, synced with the web (#15).
