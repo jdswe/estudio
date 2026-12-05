@@ -164,8 +164,11 @@ private fun NoteScreen(note: Note, onBack: () -> Unit, onSave: (String, String) 
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp)) {
                 Text(note.title.ifBlank { stringResource(R.string.untitled) }, fontSize = 26.sp, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(12.dp))
-                if (note.kind == "board") Text(stringResource(R.string.files_board_web), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                else Markdown(note.body)
+                when {
+                    note.kind == "board" && note.scene.isNotBlank() -> BoardView(note.scene, Modifier.fillMaxWidth().height(420.dp))
+                    note.kind == "board" -> Text(stringResource(R.string.files_board_web), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    else -> Markdown(note.body)
+                }
             }
         }
     }

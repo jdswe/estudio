@@ -50,11 +50,16 @@ data class Note(
     val body: String,
     val folder: String,
     val updatedAt: String,
+    /** Excalidraw scene JSON for boards. */
+    val scene: String = "",
 )
 
 fun Item.toFolder() = Folder(id, data.str("name"), data.str("parent"))
 
-fun Item.toNote() = Note(id, kind, data.str("title"), if (data.str("body").isNotEmpty()) data.str("body") else data.str("code"), data.str("folder"), updatedAt)
+fun Item.toNote() = Note(
+    id, kind, data.str("title"), if (data.str("body").isNotEmpty()) data.str("body") else data.str("code"),
+    data.str("folder"), updatedAt, data.str("scene"),
+)
 
 /** "Semestre 5 / Bases de datos" for the breadcrumbs. */
 fun folderPath(id: String, folders: List<Folder>): List<Folder> {
