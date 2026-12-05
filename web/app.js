@@ -1654,7 +1654,7 @@
   function aiProvider() { return "groq"; }
   function bitContext() {
     var now = new Date(), lines = [];
-    lines.push("Today: " + dkey() + " (" + fmt(now, { weekday: "long" }) + "), time " + hm(now) + ", time zone " + (Intl.DateTimeFormat().resolvedOptions().timeZone || "") + ". App language: " + I18N.lang + ". Mode: " + (S().mode || "student") + ".");
+    lines.push("Today: " + dkey() + " (" + fmt(now, { weekday: "long" }) + "), time " + hm(now) + ", time zone " + (Intl.DateTimeFormat().resolvedOptions().timeZone || "") + ". App language: " + I18N.lang + ". Mode: " + (S().mode || "student") + "." + (firstName() ? " The user is called " + firstName() + ": call them that." : ""));
     var open = tasksOpen().slice(0, 120);
     lines.push("Open tasks (" + open.length + "):");
     open.forEach(function (t) { var d = t.data, p = projById(d.project); lines.push("- id=" + t.id + " | " + d.title + (d.due ? " | due " + d.due + (d.time ? " " + d.time : "") : "") + (d.subject ? " | subject " + d.subject : "") + (p ? " | project " + p.data.name : "") + " | " + taskStatus(t) + " | prio " + (d.prio || 2)); });
