@@ -148,12 +148,13 @@ private fun MainScreen(vm: MainViewModel, repo: Repository, focus: FocusControll
             popEnterTransition = { EnterTransition.None },
             popExitTransition = { ExitTransition.None },
         ) {
-            composable(Tab.Home.route) { HomeScreen(vm, onOpenTasks = { nav.navigate(Tab.Tasks.route) }, onOpenHabits = { nav.navigate(Tab.Habits.route) }, onOpenCalendar = { nav.navigate("calendar") }, onOpenBit = { nav.navigate("bit") }) }
+            composable(Tab.Home.route) { HomeScreen(vm, onOpenTasks = { nav.navigate(Tab.Tasks.route) }, onOpenHabits = { nav.navigate(Tab.Habits.route) }, onOpenCalendar = { nav.navigate("calendar") }, onOpenBit = { nav.navigate("bit") }, onOpenFiles = { nav.navigate("files") }) }
             composable(Tab.Tasks.route) { TasksScreen(vm) }
             composable(Tab.Habits.route) { HabitsScreen(vm) }
             composable(Tab.Focus.route) { FocusScreen(viewModel(factory = viewModelFactory { initializer { FocusViewModel(repo, focus) } })) }
             composable(Tab.Account.route) { AccountScreen(vm, theme, onTheme) }
             composable("calendar") { CalendarScreen(viewModel(factory = viewModelFactory { initializer { CalendarViewModel(repo) } }), onBack = { nav.popBackStack() }) }
+            composable("files") { FilesScreen(viewModel(factory = viewModelFactory { initializer { FilesViewModel(repo) } }), onBack = { nav.popBackStack() }) }
             composable("bit") {
                 val app = LocalContext.current.applicationContext as EstudioApp
                 BitChatScreen(

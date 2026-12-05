@@ -162,4 +162,12 @@
     <string name="bit_err_long">Es demasiado largo para un mensaje.</string>
     <string name="bit_err_deploy">La función de Bit en el servidor aún no está instalada.</string>
     <string name="bit_refusal">Con eso no puedo ayudarte. Prueba a pedirlo de otra forma.</string>
+    <string name="files_title">Archivos</string>
+    <string name="files_new">Nueva nota</string>
+    <string name="files_empty">Vacío. Crea una nota con +.</string>
+    <string name="files_body_hint">Escribe en Markdown…</string>
+    <string name="files_doc">Documento</string>
+    <string name="files_board_web">Las pizarras se dibujan en la web.</string>
+    <string name="root_folder">Todos los archivos</string>
+    <string name="edit">Editar</string>
 </resources>

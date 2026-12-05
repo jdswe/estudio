@@ -20,12 +20,15 @@ import com.jdswe.estudio.domain.Settings
 import com.jdswe.estudio.domain.Task
 import com.jdswe.estudio.domain.toHabit
 import com.jdswe.estudio.domain.toEvent
+import com.jdswe.estudio.domain.toFolder
+import com.jdswe.estudio.domain.toNote
 import com.jdswe.estudio.domain.toWeeklyClass
 import com.jdswe.estudio.domain.toSession
 import com.jdswe.estudio.domain.toSettings
 import com.jdswe.estudio.domain.toWeeklyClass
 import com.jdswe.estudio.domain.toTask
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -325,4 +328,37 @@ class BitViewModel(private val repo: Repository, private val store: BitChatStore
     }
 
     private fun add(msg: ChatMessage) { _messages.value = _messages.value + msg }
+}
+
+/** Files: folders, documents and a simple note editor, all offline first. */
+class FilesViewModel(private val repo: Repository) : ViewModel() {
+    private fun <T> stateOf(flow: Flow<T>, initial: T): StateFlow<T> =
+        flow.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), initial)
+
+    val folders = stateOf(repo.observe("folder").map { l -> l.map { it.toFolder() }.sortedBy { it.name.lowercase() } }, emptyList())
+    val docs = stateOf(
+        combine(repo.observe("note"), repo.observe("board"), repo.observe("diagram"), repo.observe("notebook")) { a, b, c, d ->
+            (a + b + c + d).map { it.toNote() }.sortedByDescending { it.updatedAt }
+        },
+        emptyList(),
+    )
+
+    private val _openId = MutableStateFlow<String?>(null)
+    val openId = _openId.asStateFlow()
+
+    fun open(id: String) { _openId.value = id }
+    fun close() { _openId.value = null }
+
+    fun save(noteId: String, title: String, body: String) = viewModelScope.launch {
+        repo.patch(noteId, mapOf("title" to JsonPrimitive(title.trim()), "body" to JsonPrimitive(body)))
+        repo.sync()
+    }
+
+    fun create(folder: String) = viewModelScope.launch {
+        val id = repo.put("note", buildJsonObject {
+            put("title", ""); put("body", ""); put("folder", folder); put("project", ""); put("pinned", false)
+        })
+        repo.sync()
+        _openId.value = id
+    }
 }
