@@ -1,0 +1,1 @@
+{{ if eq .Data.lang "es" }}Restablece tu contraseña de Estudio{{ else if eq .Data.lang "pt" }}Redefina sua senha do Estudio{{ else }}Reset your Estudio password{{ end }}

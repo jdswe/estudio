@@ -1,6 +1,8 @@
 package com.jdswe.estudio.ui
 
 import androidx.annotation.StringRes
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -60,6 +62,9 @@ fun EstudioRoot(repo: Repository) {
 
 private val LOADING = Session("", "", 0, "", "")
 
+/** A tab tap only navigates when it actually changes the current destination. */
+internal fun shouldNavigate(currentRoute: String?, targetRoute: String): Boolean = currentRoute != targetRoute
+
 @Composable
 private fun MainScreen(vm: MainViewModel) {
     val nav = rememberNavController()
@@ -72,9 +77,11 @@ private fun MainScreen(vm: MainViewModel) {
                     NavigationBarItem(
                         selected = current?.destination?.route == tab.route,
                         onClick = {
-                            nav.navigate(tab.route) {
-                                popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                                launchSingleTop = true; restoreState = true
+                            if (shouldNavigate(current?.destination?.route, tab.route)) {
+                                nav.navigate(tab.route) {
+                                    popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                                    launchSingleTop = true; restoreState = true
+                                }
                             }
                         },
                         icon = { Icon(tab.icon, contentDescription = null) },
@@ -84,7 +91,15 @@ private fun MainScreen(vm: MainViewModel) {
             }
         },
     ) { pad ->
-        NavHost(nav, startDestination = Tab.Home.route, modifier = Modifier.padding(pad)) {
+        // Top-level tabs switch instantly: the default 700 ms fade keeps the previous
+        // screen drawn on top of Home and looks like a stuck screen (#47).
+        NavHost(
+            nav, startDestination = Tab.Home.route, modifier = Modifier.padding(pad),
+            enterTransition = { EnterTransition.None },
+            exitTransition = { ExitTransition.None },
+            popEnterTransition = { EnterTransition.None },
+            popExitTransition = { ExitTransition.None },
+        ) {
             composable(Tab.Home.route) { HomeScreen(vm, onOpenTasks = { nav.navigate(Tab.Tasks.route) }, onOpenHabits = { nav.navigate(Tab.Habits.route) }) }
             composable(Tab.Tasks.route) { TasksScreen(vm) }
             composable(Tab.Habits.route) { HabitsScreen(vm) }

@@ -5,18 +5,23 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 ## [Unreleased]
 
 ### Added
+- Branded authentication emails in EN / ES / PT (confirm signup, password reset, magic link, email change, invite, reauthentication), wired in `supabase/config.toml`; the web stores the language in `user_metadata.lang` (#44).
 - Redesigned Android sign-in with animated Bit, language selection, account creation and password recovery (#37).
 - Android Home shows upcoming weekly classes and open deadlines (#14).
 - Android app 0.1.0 (Kotlin, Jetpack Compose): sign in with the web account, Home, Tasks and Habits, offline first with background sync (#8, #9, #10, #11, #13, #14)
 - Android CI: unit tests, lint (warnings as errors) and a debug APK on every PR
 
 ### Fixed
+- Password label now says 8 characters, matching the validation (#49).
 - Sync: the database accepted only some item kinds, so a whole upload was rejected; the server now stamps `updated_at` so no device misses late uploads; the web re-uploads items the server never received (#34)
 - Android keeps pending offline edits when signing out or renewing an expired session (#10).
 - QA round 1 (#28): habits and settings layout on phones, larger calendar labels with two-line event titles, proper card titles, real version in Settings
 - Loose helper texts replaced by a dismissible tip; secondary text larger and AA contrast in dark theme (#3)
 - Lofi live player is a compact mini bar with an optional video (#24)
 - Avatar initial no longer underlined (#25)
+
+### Security
+- Auth hardening: 8-character password minimum and a documented checklist for leaked password protection, redirect allow-list, double email change confirmation and the SMTP sender (#44).
 
 ### Changed
 - Repository reorganized as a monorepo: `web/`, `android/`, `supabase/`, `docs/`
