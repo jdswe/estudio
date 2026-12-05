@@ -30,6 +30,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 
 ### Changed
 - Web end-to-end smoke tests with Playwright (routes at three widths, CRUD, pomodoro, Ctrl+K, XSS seeds) running in CI (#29).
+- Bit is told the name you set in the profile, and the profile field now asks how Bit should call you (#18).
 - Repository reorganized as a monorepo: `web/`, `android/`, `supabase/`, `docs/`
 - Web deployed to GitHub Pages by a GitHub Actions workflow
 - CI: JavaScript checks and secret scanning on every pull request
