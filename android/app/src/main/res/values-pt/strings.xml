@@ -144,4 +144,9 @@
     <string name="calendar_prev">Dia anterior</string>
     <string name="calendar_next">Próximo dia</string>
     <string name="back">Voltar</string>
+    <string name="lofi_title">Música lofi</string>
+    <string name="lofi_play">Tocar música</string>
+    <string name="lofi_next">Próxima faixa</string>
+    <string name="lofi_rain">Chuva</string>
+    <string name="lofi_stop">Parar</string>
 </resources>
