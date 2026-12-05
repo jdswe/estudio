@@ -1,0 +1,1 @@
+{{ if eq .Data.lang "es" }}Tu código de verificación de Estudio{{ else if eq .Data.lang "pt" }}Seu código de verificação do Estudio{{ else }}Your Estudio verification code{{ end }}

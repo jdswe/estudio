@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>Estudio</title></head>
+<body style="margin:0;padding:0;background:#09090b;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#09090b"><tr><td align="center" style="padding:32px 16px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px">
+<tr><td style="padding:0 0 20px"><a href="https://jdswe.github.io/estudio/" style="text-decoration:none;color:#ececf1;font-size:17px;font-weight:650"><img src="https://jdswe.github.io/estudio/icons/icon-192.png" width="36" height="36" alt="" style="vertical-align:middle;border-radius:10px;margin-right:10px">Estudio</a></td></tr>
+<tr><td style="background:#111114;border:1px solid #232329;border-radius:16px;padding:28px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+{{ if eq .Data.lang "es" }}<tr><td style="padding:0 0 8px;font-size:22px;font-weight:650;color:#ececf1;letter-spacing:-.01em">Confirma que eres tú</td></tr>
+<tr><td style="padding:0 0 20px;font-size:15px;line-height:1.6;color:#b4b4bd">Escribe este código en Estudio para continuar. Vence en 1 hora.</td></tr>
+<tr><td style="padding:8px 0 24px"><div style="display:inline-block;font-family:ui-monospace,Menlo,monospace;font-size:28px;letter-spacing:6px;font-weight:700;color:#ececf1;background:#18181c;border:1px solid #33333b;border-radius:12px;padding:12px 20px">{{ .Token }}</div></td></tr>
+<tr><td style="padding:16px 0 0;border-top:1px solid #232329;font-size:12.5px;line-height:1.5;color:#8b8b96">Si no pediste un código, cambia tu contraseña.</td></tr>{{ else if eq .Data.lang "pt" }}<tr><td style="padding:0 0 8px;font-size:22px;font-weight:650;color:#ececf1;letter-spacing:-.01em">Confirme que é você</td></tr>
+<tr><td style="padding:0 0 20px;font-size:15px;line-height:1.6;color:#b4b4bd">Digite este código no Estudio para continuar. Ele expira em 1 hora.</td></tr>
+<tr><td style="padding:8px 0 24px"><div style="display:inline-block;font-family:ui-monospace,Menlo,monospace;font-size:28px;letter-spacing:6px;font-weight:700;color:#ececf1;background:#18181c;border:1px solid #33333b;border-radius:12px;padding:12px 20px">{{ .Token }}</div></td></tr>
+<tr><td style="padding:16px 0 0;border-top:1px solid #232329;font-size:12.5px;line-height:1.5;color:#8b8b96">Se você não pediu um código, troque sua senha.</td></tr>{{ else }}<tr><td style="padding:0 0 8px;font-size:22px;font-weight:650;color:#ececf1;letter-spacing:-.01em">Confirm it's you</td></tr>
+<tr><td style="padding:0 0 20px;font-size:15px;line-height:1.6;color:#b4b4bd">Enter this code in Estudio to continue. It expires in 1 hour.</td></tr>
+<tr><td style="padding:8px 0 24px"><div style="display:inline-block;font-family:ui-monospace,Menlo,monospace;font-size:28px;letter-spacing:6px;font-weight:700;color:#ececf1;background:#18181c;border:1px solid #33333b;border-radius:12px;padding:12px 20px">{{ .Token }}</div></td></tr>
+<tr><td style="padding:16px 0 0;border-top:1px solid #232329;font-size:12.5px;line-height:1.5;color:#8b8b96">If you didn't request a code, change your password.</td></tr>{{ end }}
+</table></td></tr>
+<tr><td style="padding:20px 4px 0;font-size:12px;line-height:1.5;color:#6b6b76">{{ if eq .Data.lang "es" }}Estudia con enfoque. No te pierdas ninguna entrega.{{ else if eq .Data.lang "pt" }}Estude com foco. Nunca perca um prazo.{{ else }}Study with focus. Never miss a deadline.{{ end }}<br><a href="https://jdswe.github.io/estudio/" style="color:#8b8b96">jdswe.github.io/estudio</a></td></tr>
+</table></td></tr></table>
+</body></html>
