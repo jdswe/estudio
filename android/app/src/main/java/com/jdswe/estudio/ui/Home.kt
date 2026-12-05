@@ -58,7 +58,7 @@ import java.time.LocalTime
 import java.time.format.TextStyle
 
 @Composable
-fun HomeScreen(vm: MainViewModel, onOpenTasks: () -> Unit, onOpenHabits: () -> Unit) {
+fun HomeScreen(vm: MainViewModel, onOpenTasks: () -> Unit, onOpenHabits: () -> Unit, onOpenCalendar: () -> Unit) {
     val classes by vm.classes.collectAsState()
     val tasks by vm.tasks.collectAsState()
     val habits by vm.habits.collectAsState()
@@ -114,6 +114,7 @@ fun HomeScreen(vm: MainViewModel, onOpenTasks: () -> Unit, onOpenHabits: () -> U
         AgendaCard(
             stringResource(R.string.next_classes), stringResource(R.string.no_classes),
             upcoming.map { (course, start) -> course.name to (dateFormat.format(start) + " · " + timeFormat.format(start)) },
+            onOpenCalendar,
         )
         val deadlines = open.filter { it.due != null }.sortedWith(compareBy({ it.due }, { it.time.ifBlank { "23:59" } }))
         AgendaCard(
@@ -124,9 +125,10 @@ fun HomeScreen(vm: MainViewModel, onOpenTasks: () -> Unit, onOpenHabits: () -> U
 }
 
 @Composable
-private fun AgendaCard(title: String, empty: String, rows: List<Pair<String, String>>) {
+private fun AgendaCard(title: String, empty: String, rows: List<Pair<String, String>>, onClick: (() -> Unit)? = null) {
     Column(
         Modifier.fillMaxWidth().clip20().background(MaterialTheme.colorScheme.surface)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(20.dp)).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {

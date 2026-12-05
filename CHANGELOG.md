@@ -5,6 +5,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 ## [Unreleased]
 
 ### Added
+- Android calendar: day and week views with classes, events and free slots, synced with the web (#15).
 - Android theme selector (System / Light / Dark) in Account, using the same palette as the web (#53).
 - Branded authentication emails in EN / ES / PT (confirm signup, password reset, magic link, email change, invite, reauthentication), wired in `supabase/config.toml`; the web stores the language in `user_metadata.lang` (#44).
 - Redesigned Android sign-in with animated Bit, language selection, account creation and password recovery (#37).
