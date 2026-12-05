@@ -35,6 +35,35 @@ data class FocusSession(val day: LocalDate?, val minutes: Int, val mode: String)
 data class Settings(val name: String = "", val goal: Int = 8, val focus: Int = 25, val dayFrom: Int = 7, val dayTo: Int = 23)
 
 /** A one-off calendar block, like the web's "event" items. */
+/** A folder in the library tree (`folder` items, parent is another folder id or ""). */
+data class Folder(val id: String, val name: String, val parent: String)
+
+/** A note, board, diagram or notebook: anything the library shows. */
+data class Note(
+    val id: String,
+    val kind: String,
+    val title: String,
+    val body: String,
+    val folder: String,
+    val updatedAt: String,
+)
+
+fun Item.toFolder() = Folder(id, data.str("name"), data.str("parent"))
+
+fun Item.toNote() = Note(id, kind, data.str("title"), if (data.str("body").isNotEmpty()) data.str("body") else data.str("code"), data.str("folder"), updatedAt)
+
+/** "Semestre 5 / Bases de datos" for the breadcrumbs. */
+fun folderPath(id: String, folders: List<Folder>): List<Folder> {
+    val out = mutableListOf<Folder>()
+    var cur = folders.firstOrNull { it.id == id }
+    var guard = 0
+    while (cur != null && guard++ < 20) {
+        out.add(0, cur)
+        cur = folders.firstOrNull { it.id == cur.parent }
+    }
+    return out
+}
+
 data class CalendarEvent(
     val id: String,
     val date: LocalDate?,

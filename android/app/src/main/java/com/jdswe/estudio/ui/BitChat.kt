@@ -116,6 +116,7 @@ private fun EmptyChat() {
     ) {
         Bit(BitMood.Happy, Modifier.size(96.dp))
         Text(stringResource(R.string.bit_hello), Modifier.padding(horizontal = 24.dp), fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.bit_intro_short), Modifier.padding(horizontal = 24.dp), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

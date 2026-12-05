@@ -1,0 +1,212 @@
+package com.jdswe.estudio.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Draw
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.Save
+import androidx.compose.material.icons.outlined.Schema
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.jdswe.estudio.R
+import com.jdswe.estudio.domain.Folder
+import com.jdswe.estudio.domain.Note
+import com.jdswe.estudio.domain.folderPath
+
+@Composable
+fun FilesScreen(vm: FilesViewModel, onBack: () -> Unit) {
+    val folders by vm.folders.collectAsState()
+    val docs by vm.docs.collectAsState()
+    val openId by vm.openId.collectAsState()
+    var folder by rememberSaveable { mutableStateOf("") }
+    val open = docs.firstOrNull { it.id == openId }
+    if (open != null) NoteScreen(open, onBack = { vm.close() }, onSave = { t, b -> vm.save(open.id, t, b) })
+    else FolderScreen(folders, docs, folder, { folder = it }, onOpen = { vm.open(it) }, onCreate = { vm.create(folder) }, onBack = onBack)
+}
+
+@Composable
+private fun FolderScreen(
+    folders: List<Folder>,
+    docs: List<Note>,
+    folder: String,
+    onFolder: (String) -> Unit,
+    onOpen: (String) -> Unit,
+    onCreate: () -> Unit,
+    onBack: () -> Unit,
+) {
+    val path = folderPath(folder, folders)
+    val subFolders = folders.filter { it.parent == folder }
+    val files = docs.filter { it.folder == folder }
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) }
+            Text(stringResource(R.string.files_title), fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.weight(1f))
+            IconButton(onCreate) { Icon(Icons.Outlined.Add, stringResource(R.string.files_new)) }
+        }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            TextButton({ onFolder("") }) { Text(stringResource(R.string.root_folder)) }
+            path.forEach { f ->
+                Text("·", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                TextButton({ onFolder(f.id) }) { Text(f.name, maxLines = 1) }
+            }
+        }
+        Column(
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            subFolders.forEach { f ->
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surface)
+                        .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
+                        .clickable { onFolder(f.id) }.padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(Icons.Outlined.Folder, null, tint = MaterialTheme.colorScheme.primary)
+                    Spacer(Modifier.width(12.dp))
+                    Text(f.name, Modifier.weight(1f), fontSize = 16.sp)
+                    Text("${docs.count { it.folder == f.id }}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+                }
+            }
+            files.forEach { n ->
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surface)
+                        .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
+                        .clickable { onOpen(n.id) }.padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(iconFor(n.kind), null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.width(12.dp))
+                    Text(n.title.ifBlank { stringResource(R.string.untitled) }, Modifier.weight(1f), fontSize = 15.sp, maxLines = 1)
+                }
+            }
+            if (subFolders.isEmpty() && files.isEmpty()) {
+                Text(stringResource(R.string.files_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+private fun iconFor(kind: String): ImageVector = when (kind) {
+    "board" -> Icons.Outlined.Draw
+    "diagram" -> Icons.Outlined.Schema
+    "notebook" -> Icons.Outlined.Edit
+    else -> Icons.Outlined.Description
+}
+
+@Composable
+private fun NoteScreen(note: Note, onBack: () -> Unit, onSave: (String, String) -> Unit) {
+    var editing by rememberSaveable(note.id) { mutableStateOf(note.title.isBlank()) }
+    var title by rememberSaveable(note.id) { mutableStateOf(note.title) }
+    var body by rememberSaveable(note.id) { mutableStateOf(note.body) }
+    Column(Modifier.fillMaxSize().statusBarsPadding().imePadding()) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) }
+            Text(stringResource(R.string.files_doc), fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.weight(1f))
+            IconButton({ if (editing) onSave(title, body); editing = !editing }) {
+                Icon(if (editing) Icons.Outlined.Save else Icons.Outlined.Edit, stringResource(if (editing) R.string.save else R.string.edit))
+            }
+        }
+        if (editing) {
+            OutlinedTextField(
+                title, { title = it }, Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                placeholder = { Text(stringResource(R.string.untitled)) }, singleLine = true,
+            )
+            Spacer(Modifier.height(8.dp))
+            OutlinedTextField(
+                body, { body = it }, Modifier.fillMaxWidth().weight(1f).padding(horizontal = 16.dp),
+                placeholder = { Text(stringResource(R.string.files_body_hint)) },
+            )
+        } else {
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp)) {
+                Text(note.title.ifBlank { stringResource(R.string.untitled) }, fontSize = 26.sp, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(12.dp))
+                if (note.kind == "board") Text(stringResource(R.string.files_board_web), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                else Markdown(note.body)
+            }
+        }
+    }
+}
+
+/** Small Markdown renderer: headings, lists, to-dos, quotes, code and plain lines. */
+@Composable
+private fun Markdown(text: String) {
+    var code by rememberSaveable(text) { mutableStateOf(false) }
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        text.split("\n").forEach { raw ->
+            val line = raw.trimEnd()
+            if (line.trim().startsWith("```")) { code = !code; return@forEach }
+            when {
+                code -> Text(line, fontFamily = FontFamily.Monospace, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                line.startsWith("### ") -> Text(line.removePrefix("### "), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                line.startsWith("## ") -> Text(line.removePrefix("## "), fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
+                line.startsWith("# ") -> Text(line.removePrefix("# "), fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                line.startsWith("- [x] ") || line.startsWith("- [X] ") -> TodoRow(line.substring(6), done = true)
+                line.startsWith("- [ ] ") -> TodoRow(line.substring(6), done = false)
+                line.startsWith("- ") || line.startsWith("* ") -> Text("• " + line.substring(2), fontSize = 15.sp)
+                line.startsWith("> ") -> Row {
+                    Box(Modifier.width(3.dp).height(18.dp).background(MaterialTheme.colorScheme.primary))
+                    Spacer(Modifier.width(8.dp))
+                    Text(line.removePrefix("> "), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
+                }
+                line.isBlank() -> Spacer(Modifier.height(2.dp))
+                else -> Text(line, fontSize = 15.sp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun TodoRow(text: String, done: Boolean) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+            Icons.Outlined.CheckCircle, null, Modifier.size(16.dp),
+            tint = if (done) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(text, fontSize = 15.sp, color = if (done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
+    }
+}

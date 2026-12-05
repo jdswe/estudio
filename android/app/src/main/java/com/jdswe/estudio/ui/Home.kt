@@ -22,7 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccessTime
-import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material.icons.outlined.TrackChanges
@@ -59,7 +59,7 @@ import java.time.LocalTime
 import java.time.format.TextStyle
 
 @Composable
-fun HomeScreen(vm: MainViewModel, onOpenTasks: () -> Unit, onOpenHabits: () -> Unit, onOpenCalendar: () -> Unit, onOpenBit: () -> Unit) {
+fun HomeScreen(vm: MainViewModel, onOpenTasks: () -> Unit, onOpenHabits: () -> Unit, onOpenCalendar: () -> Unit, onOpenBit: () -> Unit, onOpenFiles: () -> Unit) {
     val classes by vm.classes.collectAsState()
     val tasks by vm.tasks.collectAsState()
     val habits by vm.habits.collectAsState()
@@ -108,19 +108,11 @@ fun HomeScreen(vm: MainViewModel, onOpenTasks: () -> Unit, onOpenHabits: () -> U
                 if (overdue > 0) pluralStringResource(R.plurals.overdue_n, overdue, overdue) else null, Modifier.weight(1f), onOpenTasks,
             )
         }
-        Row(
-            Modifier.fillMaxWidth().clip20().background(MaterialTheme.colorScheme.surface)
-                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(20.dp))
-                .clickable(onClick = onOpenBit).padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Bit(BitMood.Idle, Modifier.size(44.dp))
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.bit_title), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-                Text(stringResource(R.string.bit_intro_short), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            QuickCard(Modifier.weight(1f), stringResource(R.string.bit_title), onOpenBit) { Bit(BitMood.Idle, Modifier.size(32.dp)) }
+            QuickCard(Modifier.weight(1f), stringResource(R.string.files_title), onOpenFiles) {
+                Icon(Icons.Outlined.Folder, null, tint = MaterialTheme.colorScheme.primary)
             }
-            Icon(Icons.Outlined.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         val now = LocalDateTime.now()
         val dateFormat = DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT).withLocale(locale)
@@ -136,6 +128,20 @@ fun HomeScreen(vm: MainViewModel, onOpenTasks: () -> Unit, onOpenHabits: () -> U
             stringResource(R.string.deadlines), stringResource(R.string.no_deadlines),
             deadlines.take(6).map { it.title to listOf(dateFormat.format(it.due), it.time).filter(String::isNotBlank).joinToString(" · ") },
         )
+    }
+}
+
+@Composable
+private fun QuickCard(modifier: Modifier, label: String, onClick: () -> Unit, leading: @Composable () -> Unit) {
+    Row(
+        modifier.clip20().background(MaterialTheme.colorScheme.surface)
+            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(20.dp))
+            .clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        leading()
+        Spacer(Modifier.width(10.dp))
+        Text(label, fontSize = 15.sp, fontWeight = FontWeight.Medium)
     }
 }
 
