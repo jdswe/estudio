@@ -22,6 +22,7 @@ import com.jdswe.estudio.domain.toHabit
 import com.jdswe.estudio.domain.toEvent
 import com.jdswe.estudio.domain.toFolder
 import com.jdswe.estudio.domain.toNote
+import com.jdswe.estudio.domain.toProject
 import com.jdswe.estudio.domain.toWeeklyClass
 import com.jdswe.estudio.domain.toSession
 import com.jdswe.estudio.domain.toSettings
@@ -360,5 +361,51 @@ class FilesViewModel(private val repo: Repository) : ViewModel() {
         })
         repo.sync()
         _openId.value = id
+    }
+}
+
+/** Projects: the boards and the tasks that point to each one. */
+class ProjectsViewModel(private val repo: Repository) : ViewModel() {
+    private fun <T> stateOf(flow: Flow<T>, initial: T): StateFlow<T> =
+        flow.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), initial)
+
+    val projects = stateOf(repo.observe("project").map { l -> l.map { it.toProject() }.sortedBy { it.name.lowercase() } }, emptyList())
+    val tasks = stateOf(repo.observe("task").map { l -> l.map { it.toTask() } }, emptyList())
+
+    private val _openId = MutableStateFlow<String?>(null)
+    val openId = _openId.asStateFlow()
+    private val _confirmDelete = MutableStateFlow<String?>(null)
+    val confirmDelete = _confirmDelete.asStateFlow()
+
+    fun open(id: String) { _openId.value = id }
+    fun close() { _openId.value = null }
+    fun askDelete(id: String) { _confirmDelete.value = id }
+    fun cancelDelete() { _confirmDelete.value = null }
+
+    fun toggleTask(t: Task) = viewModelScope.launch {
+        val done = !t.done
+        repo.patch(
+            t.id,
+            mapOf(
+                "done" to JsonPrimitive(done), "status" to JsonPrimitive(if (done) "done" else "todo"),
+                "doneAt" to JsonPrimitive(if (done) Instant.now().toString() else ""),
+            ),
+        )
+        repo.sync()
+    }
+
+    fun create(name: String, desc: String) = viewModelScope.launch {
+        val id = repo.put("project", buildJsonObject {
+            put("name", name.trim()); put("desc", desc.trim()); put("color", "#7c6cff")
+        })
+        repo.sync()
+        _openId.value = id
+    }
+
+    fun remove(id: String) = viewModelScope.launch {
+        repo.remove(id)
+        repo.sync()
+        _confirmDelete.value = null
+        _openId.value = null
     }
 }

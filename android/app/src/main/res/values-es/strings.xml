@@ -170,4 +170,16 @@
     <string name="files_board_web">Las pizarras se dibujan en la web.</string>
     <string name="root_folder">Todos los archivos</string>
     <string name="edit">Editar</string>
+    <string name="projects_title">Proyectos</string>
+    <string name="new_project">Nuevo proyecto</string>
+    <string name="project_name">Nombre</string>
+    <string name="project_desc">Descripción</string>
+    <string name="delete_project_q">¿Borrar este proyecto? Sus tareas siguen en Tareas.</string>
+    <string name="no_projects">Aún no hay proyectos. Crea uno con +.</string>
+    <string name="no_project_tasks">Sin tareas en este proyecto.</string>
+    <plurals name="project_progress">
+        <item quantity="one">%1$d de %2$d hechas</item>
+        <item quantity="many">%1$d de %2$d hechas</item>
+        <item quantity="other">%1$d de %2$d hechas</item>
+    </plurals>
 </resources>
