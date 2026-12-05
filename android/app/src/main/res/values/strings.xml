@@ -183,4 +183,5 @@
         <item quantity="many">%1$d of %2$d done</item>
         <item quantity="other">%1$d of %2$d done</item>
     </plurals>
+    <string name="language">Language</string>
 </resources>

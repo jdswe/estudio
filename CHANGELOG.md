@@ -5,6 +5,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 ## [Unreleased]
 
 ### Added
+- Android Account has a language switcher (EN / ES / PT), like the theme one (#72).
 - Android can now show Excalidraw whiteboards read-only, offline, with a native Canvas renderer (#54).
 - Projects on Android: project boards with their tasks, progress, task completion, create and delete (#54).
 - Files on Android: folder tree, the documents of each folder and a Markdown note viewer/editor saved offline first (#54).

@@ -182,4 +182,5 @@
         <item quantity="many">%1$d de %2$d feitas</item>
         <item quantity="other">%1$d de %2$d feitas</item>
     </plurals>
+    <string name="language">Idioma</string>
 </resources>
