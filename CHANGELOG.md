@@ -12,6 +12,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 - Android CI: unit tests, lint (warnings as errors) and a debug APK on every PR
 
 ### Fixed
+- Android: the predictive-back preview is disabled so switching tabs and going back never draws two screens at once (#57).
 - Password label now says 8 characters, matching the validation (#49).
 - Sync: the database accepted only some item kinds, so a whole upload was rejected; the server now stamps `updated_at` so no device misses late uploads; the web re-uploads items the server never received (#34)
 - Android keeps pending offline edits when signing out or renewing an expired session (#10).
