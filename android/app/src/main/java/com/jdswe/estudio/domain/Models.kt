@@ -32,7 +32,18 @@ data class Habit(val id: String, val name: String, val icon: String, val order: 
 
 data class FocusSession(val day: LocalDate?, val minutes: Int, val mode: String)
 
-data class Settings(val name: String = "", val goal: Int = 8, val focus: Int = 25)
+data class Settings(val name: String = "", val goal: Int = 8, val focus: Int = 25, val dayFrom: Int = 7, val dayTo: Int = 23)
+
+/** A one-off calendar block, like the web's "event" items. */
+data class CalendarEvent(
+    val id: String,
+    val date: LocalDate?,
+    val title: String,
+    val start: LocalTime?,
+    val end: LocalTime?,
+    val type: String,
+    val notes: String,
+)
 
 const val SETTINGS_ID = "00000000-0000-4000-8000-000000000001"
 
@@ -46,7 +57,7 @@ fun Item.toTask() = Task(
     data.int("prio", 2), data.str("notes"), data.bool("done"),
 )
 
-data class WeeklyClass(val name: String, val weekday: DayOfWeek, val start: LocalTime) {
+data class WeeklyClass(val name: String, val weekday: DayOfWeek, val start: LocalTime, val end: LocalTime? = null, val room: String = "") {
     fun nextStart(now: LocalDateTime): LocalDateTime {
         val date = now.toLocalDate().with(TemporalAdjusters.nextOrSame(weekday))
         val candidate = date.atTime(start)
@@ -59,8 +70,16 @@ fun Item.toWeeklyClass(): WeeklyClass? {
     val weekday = data.int("day", -1)
     if (name.isBlank() || weekday !in 0..6) return null
     val start = runCatching { LocalTime.parse(data.str("start")) }.getOrNull() ?: return null
-    return WeeklyClass(name, DayOfWeek.of(if (weekday == 0) 7 else weekday), start)
+    val end = runCatching { LocalTime.parse(data.str("end")) }.getOrNull()
+    return WeeklyClass(name, DayOfWeek.of(if (weekday == 0) 7 else weekday), start, end, data.str("room"))
 }
+
+fun Item.toEvent() = CalendarEvent(
+    id, day(data.str("date")), data.str("title"),
+    runCatching { LocalTime.parse(data.str("start")) }.getOrNull(),
+    runCatching { LocalTime.parse(data.str("end")) }.getOrNull(),
+    data.str("type"), data.str("notes"),
+)
 
 fun Item.toHabit(): Habit {
     val log = runCatching { data["log"]?.jsonObject }.getOrNull()
@@ -71,7 +90,9 @@ fun Item.toHabit(): Habit {
 
 fun Item.toSession() = FocusSession(day(data.str("day")), data.int("minutes", 0), data.str("mode"))
 
-fun Item?.toSettings(): Settings = this?.let { Settings(data.str("name"), data.int("goal", 8), data.int("focus", 25)) } ?: Settings()
+fun Item?.toSettings(): Settings = this?.let {
+    Settings(data.str("name"), data.int("goal", 8), data.int("focus", 25), data.int("dayFrom", 7), data.int("dayTo", 23))
+} ?: Settings()
 
 // ---------- rules shared with the web ----------
 

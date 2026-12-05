@@ -2,20 +2,25 @@ package com.jdswe.estudio.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.jdswe.estudio.data.FocusController
 import com.jdswe.estudio.data.PendingAccountEditsException
 import com.jdswe.estudio.data.Repository
 import com.jdswe.estudio.data.SyncState
 import com.jdswe.estudio.data.remote.ApiException
+import com.jdswe.estudio.domain.FocusMode
 import com.jdswe.estudio.domain.FocusSession
 import com.jdswe.estudio.domain.Habit
 import com.jdswe.estudio.domain.SETTINGS_ID
 import com.jdswe.estudio.domain.Settings
 import com.jdswe.estudio.domain.Task
 import com.jdswe.estudio.domain.toHabit
+import com.jdswe.estudio.domain.toEvent
+import com.jdswe.estudio.domain.toWeeklyClass
 import com.jdswe.estudio.domain.toSession
 import com.jdswe.estudio.domain.toSettings
 import com.jdswe.estudio.domain.toWeeklyClass
 import com.jdswe.estudio.domain.toTask
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -105,8 +110,7 @@ class AuthViewModel(private val repo: Repository) : ViewModel() {
 }
 
 /** Everything the signed-in screens read, plus the write actions they need. */
-class MainViewModel(private val repo: Repository) : ViewModel() {
-    private fun <T> stateOf(flow: kotlinx.coroutines.flow.Flow<T>, initial: T): StateFlow<T> =
+class MainViewModel(private val repo: Repository) : ViewModel() {    private fun <T> stateOf(flow: kotlinx.coroutines.flow.Flow<T>, initial: T): StateFlow<T> =
         flow.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), initial)
 
     val classes = stateOf(repo.observe("class").map { rows -> rows.mapNotNull { it.toWeeklyClass() } }, emptyList())
@@ -172,4 +176,31 @@ class MainViewModel(private val repo: Repository) : ViewModel() {
     fun signOut() = viewModelScope.launch {
         _signOutBlocked.value = !repo.signOut()
     }
+}
+
+/** The pomodoro screen: the shared timer plus the data it shows. */
+class FocusViewModel(repo: Repository, private val focus: FocusController) : ViewModel() {
+    private fun <T> stateOf(flow: Flow<T>, initial: T): StateFlow<T> =
+        flow.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), initial)
+
+    val tasks = stateOf(repo.observe("task").map { l -> l.map { it.toTask() }.filter { !it.done } }, emptyList())
+    val sessions = stateOf(repo.observe("session").map { l -> l.map { it.toSession() } }, emptyList())
+    val settings = stateOf(repo.observe("setting").map { l -> l.firstOrNull { it.id == SETTINGS_ID }.toSettings() }, Settings())
+    val timer = focus.state
+
+    fun start() = focus.start(settings.value.focus)
+    fun pause() = focus.pause()
+    fun reset() = focus.reset()
+    fun selectMode(mode: FocusMode) = focus.selectMode(mode)
+    fun selectTask(id: String) = focus.selectTask(id)
+}
+
+/** The calendar screen: weekly classes, one-off events and the visible day range. */
+class CalendarViewModel(repo: Repository) : ViewModel() {
+    private fun <T> stateOf(flow: Flow<T>, initial: T): StateFlow<T> =
+        flow.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), initial)
+
+    val classes = stateOf(repo.observe("class").map { l -> l.mapNotNull { it.toWeeklyClass() } }, emptyList())
+    val events = stateOf(repo.observe("event").map { l -> l.map { it.toEvent() } }, emptyList())
+    val settings = stateOf(repo.observe("setting").map { l -> l.firstOrNull { it.id == SETTINGS_ID }.toSettings() }, Settings())
 }

@@ -1,15 +1,22 @@
 package com.jdswe.estudio
 
 import android.app.Application
+import android.content.Context
+import com.jdswe.estudio.data.FocusController
 import com.jdswe.estudio.data.Repository
 import com.jdswe.estudio.data.SyncWorker
 import com.jdswe.estudio.data.auth.SessionStore
 import com.jdswe.estudio.data.local.AppDatabase
 import com.jdswe.estudio.data.remote.SupabaseApi
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 
 /** Manual dependency container: small app, no DI framework needed. */
 class AppContainer(app: Application) {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val repository = Repository(AppDatabase.create(app).items(), SupabaseApi(), SessionStore(app))
+    val focus = FocusController(app, repository, app.getSharedPreferences("focus", Context.MODE_PRIVATE), scope)
 }
 
 class EstudioApp : Application() {
@@ -19,6 +26,7 @@ class EstudioApp : Application() {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
+        FocusService.ensureChannel(this)
         SyncWorker.schedule(this)
     }
 }

@@ -109,4 +109,39 @@
     <string name="theme_system">Sistema</string>
     <string name="theme_light">Claro</string>
     <string name="theme_dark">Oscuro</string>
+    <string name="nav_focus">Foco</string>
+    <string name="focus_mode_focus">Foco</string>
+    <string name="focus_mode_short">Descanso corto</string>
+    <string name="focus_mode_long">Descanso largo</string>
+    <string name="focus_start">Iniciar</string>
+    <string name="focus_pause">Pausar</string>
+    <string name="focus_reset">Reiniciar</string>
+    <string name="focus_task">Tarea</string>
+    <string name="focus_no_task">Sin tarea</string>
+    <string name="focus_running">Sesión de foco</string>
+    <string name="focus_break_running">Descanso</string>
+    <string name="focus_channel">Temporizador de foco</string>
+    <string name="focus_done_title">Pomodoro terminado</string>
+    <string name="focus_done">Tómate un descanso corto.</string>
+    <string name="focus_done_long">¡Buen trabajo! Tómate un descanso largo.</string>
+    <string name="focus_break_done">Fin del descanso. Vuelve al foco.</string>
+    <plurals name="focus_today">
+        <item quantity="one">%1$d pomodoro hoy</item>
+        <item quantity="many">%1$d pomodoros hoy</item>
+        <item quantity="other">%1$d pomodoros hoy</item>
+    </plurals>
+    <string name="calendar_title">Calendario</string>
+    <string name="calendar_day">Día</string>
+    <string name="calendar_week">Semana</string>
+    <string name="calendar_today">Hoy</string>
+    <string name="calendar_free">Libre</string>
+    <string name="calendar_empty">Sin clases ni eventos este día.</string>
+    <plurals name="calendar_more">
+        <item quantity="one">+%1$d más</item>
+        <item quantity="many">+%1$d más</item>
+        <item quantity="other">+%1$d más</item>
+    </plurals>
+    <string name="calendar_prev">Día anterior</string>
+    <string name="calendar_next">Día siguiente</string>
+    <string name="back">Atrás</string>
 </resources>

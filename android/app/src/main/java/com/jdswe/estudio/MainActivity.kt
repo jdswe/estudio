@@ -46,7 +46,7 @@ class MainActivity : ComponentActivity() {
         val repo = (application as EstudioApp).container.repository
         setContent {
             EstudioTheme(dark = themeChoice.isDark(isSystemInDarkTheme())) {
-                EstudioRoot(repo, themeChoice, ::changeTheme)
+                EstudioRoot(repo, (application as EstudioApp).container.focus, themeChoice, ::changeTheme)
             }
         }
     }

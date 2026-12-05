@@ -110,4 +110,39 @@
     <string name="theme_system">System</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
+    <string name="nav_focus">Focus</string>
+    <string name="focus_mode_focus">Focus</string>
+    <string name="focus_mode_short">Short break</string>
+    <string name="focus_mode_long">Long break</string>
+    <string name="focus_start">Start</string>
+    <string name="focus_pause">Pause</string>
+    <string name="focus_reset">Reset</string>
+    <string name="focus_task">Task</string>
+    <string name="focus_no_task">No task</string>
+    <string name="focus_running">Focus session</string>
+    <string name="focus_break_running">Break</string>
+    <string name="focus_channel">Focus timer</string>
+    <string name="focus_done_title">Pomodoro finished</string>
+    <string name="focus_done">Take a short break.</string>
+    <string name="focus_done_long">Great work! Take a long break.</string>
+    <string name="focus_break_done">Break over. Back to focus.</string>
+    <plurals name="focus_today">
+        <item quantity="one">%1$d pomodoro today</item>
+        <item quantity="many">%1$d pomodoros today</item>
+        <item quantity="other">%1$d pomodoros today</item>
+    </plurals>
+    <string name="calendar_title">Calendar</string>
+    <string name="calendar_day">Day</string>
+    <string name="calendar_week">Week</string>
+    <string name="calendar_today">Today</string>
+    <string name="calendar_free">Free</string>
+    <string name="calendar_empty">No classes or events this day.</string>
+    <plurals name="calendar_more">
+        <item quantity="one">+%1$d more</item>
+        <item quantity="many">+%1$d more</item>
+        <item quantity="other">+%1$d more</item>
+    </plurals>
+    <string name="calendar_prev">Previous day</string>
+    <string name="calendar_next">Next day</string>
+    <string name="back">Back</string>
 </resources>
