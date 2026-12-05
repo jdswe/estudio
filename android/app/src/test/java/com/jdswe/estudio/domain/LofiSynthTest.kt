@@ -1,0 +1,43 @@
+package com.jdswe.estudio.domain
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import kotlin.math.abs
+
+class LofiSynthTest {
+    private fun render(synth: LofiSynth, samples: Int = 8000): ShortArray {
+        val out = ShortArray(samples)
+        assertEquals(samples, synth.render(out))
+        return out
+    }
+
+    @Test fun rendersAudibleAudioWithoutHardClipping() {
+        val synth = LofiSynth(sampleRate = 8000)
+        synth.setTrack(0)
+        val buf = render(synth)
+        val peak = buf.maxOf { abs(it.toInt()) }
+        assertTrue("should make sound, peak=$peak", peak > 200)
+        assertEquals(0, buf.count { it == Short.MAX_VALUE || it == Short.MIN_VALUE })
+    }
+
+    @Test fun everyTrackRenders() {
+        LofiTracks.all.indices.forEach { i ->
+            val synth = LofiSynth(sampleRate = 8000)
+            synth.setTrack(i)
+            assertTrue(LofiTracks.all[i].name, render(synth, 2000).any { it.toInt() != 0 })
+        }
+    }
+
+    @Test fun rainChangesTheSignalAndTrackIndexWraps() {
+        val dry = LofiSynth(sampleRate = 8000).apply { setTrack(0) }
+        val wet = LofiSynth(sampleRate = 8000).apply { setTrack(0); setRain(true) }
+        val a = render(dry)
+        val b = render(wet)
+        assertTrue(a.indices.any { a[it] != b[it] })
+
+        val synth = LofiSynth(sampleRate = 8000)
+        synth.setTrack(LofiTracks.all.size + 2) // must wrap to a valid track
+        assertTrue(render(synth, 1000).any { it.toInt() != 0 })
+    }
+}
