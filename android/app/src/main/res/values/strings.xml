@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name" translatable="false">Estudio</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_tasks">Tasks</string>
+    <string name="nav_habits">Habits</string>
+    <string name="nav_account">Account</string>
+    <string name="login_title">Welcome back</string>
+    <string name="login_subtitle">Sign in to sync with your Estudio account.</string>
+    <string name="login_hint">Use the same account as the web app. Create one at jdswe.github.io/estudio.</string>
+    <string name="email">Email</string>
+    <string name="password">Password</string>
+    <string name="show_password">Show password</string>
+    <string name="sign_in">Sign in</string>
+    <string name="err_credentials">Wrong email or password.</string>
+    <string name="err_network">No connection. Check your internet and try again.</string>
+    <string name="err_unknown">Something went wrong. Try again.</string>
+    <string name="good_morning">Good morning</string>
+    <string name="good_afternoon">Good afternoon</string>
+    <string name="good_evening">Good evening</string>
+    <string name="todays_progress">Today\'s progress</string>
+    <string name="mood_great">Amazing</string>
+    <string name="mood_good">Good</string>
+    <string name="mood_going">On your way</string>
+    <string name="mood_start">Let\'s start</string>
+    <string name="legend_pomos" tools:ignore="PluralsCandidate">%1$d/%2$d pomodoros</string>
+    <string name="legend_tasks" tools:ignore="PluralsCandidate">%1$d/%2$d tasks</string>
+    <string name="legend_habits" tools:ignore="PluralsCandidate">%1$d/%2$d habits</string>
+    <string name="focus_today">Focus today</string>
+    <string name="minutes_focused">Minutes focused</string>
+    <string name="study_streak">Study streak</string>
+    <string name="due_this_week">Due this week</string>
+    <string name="tasks_summary" tools:ignore="PluralsCandidate">%1$d open · %2$d overdue</string>
+    <string name="filter_open">Open</string>
+    <string name="filter_done">Done</string>
+    <string name="group_overdue">Overdue</string>
+    <string name="group_today">Today</string>
+    <string name="group_week">This week</string>
+    <string name="group_later">Later</string>
+    <string name="group_nodate">No date</string>
+    <string name="empty_tasks">Nothing pending. Enjoy the view.</string>
+    <string name="empty_done">No completed tasks yet.</string>
+    <string name="new_task">New task</string>
+    <string name="edit_task">Edit task</string>
+    <string name="title">Title</string>
+    <string name="subject">Subject</string>
+    <string name="notes">Notes</string>
+    <string name="priority">Priority</string>
+    <string name="prio_low">Low</string>
+    <string name="prio_medium">Medium</string>
+    <string name="prio_high">High</string>
+    <string name="no_date">No date</string>
+    <string name="clear_date">Remove date</string>
+    <string name="today">Today</string>
+    <string name="untitled">Untitled</string>
+    <string name="mark_open">Mark as open</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete">Delete</string>
+    <string name="ok">OK</string>
+    <string name="delete_task_q">Delete this task? This can\'t be undone.</string>
+    <string name="habits_sub">Small daily wins add up.</string>
+    <string name="empty_habits">Create habits like \"Review 20 min\" or \"Read\".</string>
+    <string name="new_habit">New habit</string>
+    <string name="edit_habit">Edit habit</string>
+    <string name="name">Name</string>
+    <string name="delete_habit_q">Delete this habit and its history?</string>
+    <string name="sync_ok">Synced</string>
+    <string name="sync_running">Syncing…</string>
+    <string name="sync_offline">Offline: changes are saved on this phone</string>
+    <string name="sync_error">Sync failed. Try again.</string>
+    <string name="sync_idle">Not synced yet</string>
+    <string name="sync_now">Sync</string>
+    <string name="sign_out">Sign out</string>
+    <string name="sign_out_q">Sign out on this phone? Your data stays in your account.</string>
+    <plurals name="streak_days">
+        <item quantity="one">Streak: %1$d day</item>
+        <item quantity="many">Streak: %1$d days</item>
+        <item quantity="other">Streak: %1$d days</item>
+    </plurals>
+    <plurals name="overdue_n">
+        <item quantity="one">%1$d overdue</item>
+        <item quantity="many">%1$d overdue</item>
+        <item quantity="other">%1$d overdue</item>
+    </plurals>
+    <string name="sign_out_pending">Changes are still on this phone. Sync them before signing out.</string>
+    <string name="err_pending_owner">Sign in with the account that made the pending changes on this phone.</string>
+    <string name="next_classes">Next classes</string>
+    <string name="no_classes">No classes scheduled</string>
+    <string name="deadlines">Deadlines</string>
+    <string name="no_deadlines">No pending deadlines</string>
+</resources>

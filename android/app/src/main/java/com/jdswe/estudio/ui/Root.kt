@@ -1,0 +1,93 @@
+package com.jdswe.estudio.ui
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.LocalFireDepartment
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.jdswe.estudio.R
+import com.jdswe.estudio.data.Repository
+import com.jdswe.estudio.data.auth.Session
+
+private enum class Tab(val route: String, @StringRes val label: Int, val icon: ImageVector) {
+    Home("home", R.string.nav_home, Icons.Outlined.Home),
+    Tasks("tasks", R.string.nav_tasks, Icons.Outlined.CheckCircle),
+    Habits("habits", R.string.nav_habits, Icons.Outlined.LocalFireDepartment),
+    Account("account", R.string.nav_account, Icons.Outlined.Person),
+}
+
+/** Shows the login until there is a session, then the tabs. */
+@Composable
+fun EstudioRoot(repo: Repository) {
+    val session by repo.session.collectAsState(initial = LOADING)
+    // Surface sets the default text color (onBackground) for every screen.
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+    when (session) {
+        LOADING -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+        null -> LoginScreen(viewModel(factory = viewModelFactory { initializer { AuthViewModel(repo) } }))
+        else -> MainScreen(viewModel(factory = viewModelFactory { initializer { MainViewModel(repo) } }))
+    }
+    }
+}
+
+private val LOADING = Session("", "", 0, "", "")
+
+@Composable
+private fun MainScreen(vm: MainViewModel) {
+    val nav = rememberNavController()
+    val current by nav.currentBackStackEntryAsState()
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        bottomBar = {
+            NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                Tab.entries.forEach { tab ->
+                    NavigationBarItem(
+                        selected = current?.destination?.route == tab.route,
+                        onClick = {
+                            nav.navigate(tab.route) {
+                                popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                                launchSingleTop = true; restoreState = true
+                            }
+                        },
+                        icon = { Icon(tab.icon, contentDescription = null) },
+                        label = { Text(stringResource(tab.label)) },
+                    )
+                }
+            }
+        },
+    ) { pad ->
+        NavHost(nav, startDestination = Tab.Home.route, modifier = Modifier.padding(pad)) {
+            composable(Tab.Home.route) { HomeScreen(vm, onOpenTasks = { nav.navigate(Tab.Tasks.route) }, onOpenHabits = { nav.navigate(Tab.Habits.route) }) }
+            composable(Tab.Tasks.route) { TasksScreen(vm) }
+            composable(Tab.Habits.route) { HabitsScreen(vm) }
+            composable(Tab.Account.route) { AccountScreen(vm) }
+        }
+    }
+}

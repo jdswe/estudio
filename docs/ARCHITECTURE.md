@@ -18,7 +18,7 @@ Everything a user owns is one table, so web and Android sync the same way:
 |---|---|---|
 | `user_id` | `uuid` | `auth.uid()`, part of the primary key |
 | `id` | `text` | client-generated id, part of the primary key |
-| `kind` | `text` | `task`, `class`, `event`, `habit`, `session`, `project`, `folder`, `note`, `notebook`, `board`, `diagram` |
+| `kind` | `text` | `task`, `class`, `event`, `habit`, `session`, `setting`, `project`, `folder`, `note`, `notebook`, `board`, `diagram` |
 | `data` | `jsonb` | the item's fields (see below) |
 | `deleted` | `boolean` | soft delete (tombstone) so deletions sync |
 | `updated_at` | `timestamptz` | last write wins |

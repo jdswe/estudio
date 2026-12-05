@@ -1,0 +1,119 @@
+package com.jdswe.estudio.data.remote
+
+import com.jdswe.estudio.BuildConfig
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.okhttp.OkHttp
+import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.request.HttpRequestBuilder
+import io.ktor.client.request.get
+import io.ktor.client.request.header
+import io.ktor.client.request.parameter
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.ContentType
+import io.ktor.http.contentType
+import io.ktor.http.isSuccess
+import io.ktor.serialization.kotlinx.json.json
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+
+@Serializable
+data class AuthUser(val id: String, val email: String? = null, @SerialName("user_metadata") val metadata: JsonObject? = null)
+
+@Serializable
+data class AuthResponse(
+    @SerialName("access_token") val accessToken: String,
+    @SerialName("refresh_token") val refreshToken: String,
+    @SerialName("expires_in") val expiresIn: Long = 3600,
+    val user: AuthUser,
+)
+
+/** One row of `public.items`, as the REST API sends and receives it. */
+@Serializable
+data class ItemRow(
+    val id: String,
+    @SerialName("user_id") val userId: String,
+    val kind: String,
+    val data: JsonObject,
+    val deleted: Boolean = false,
+    @SerialName("updated_at") val updatedAt: String,
+)
+
+class ApiException(message: String, val status: Int) : Exception(message)
+
+/** Thin client for Supabase Auth and the `items` table, mirroring what the web app does. */
+class SupabaseApi(
+    private val baseUrl: String = BuildConfig.SUPABASE_URL,
+    private val apiKey: String = BuildConfig.SUPABASE_KEY,
+) {
+    val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
+
+    private val http = HttpClient(OkHttp) {
+        expectSuccess = false
+        install(ContentNegotiation) { json(json) }
+        install(HttpTimeout) { requestTimeoutMillis = 30_000; connectTimeoutMillis = 15_000 }
+    }
+
+    private fun HttpRequestBuilder.keys(token: String? = null) {
+        header("apikey", apiKey)
+        token?.let { header("Authorization", "Bearer $it") }
+    }
+
+    private suspend fun HttpResponse.ensureOk(): HttpResponse {
+        if (status.isSuccess()) return this
+        val text = bodyAsText()
+        val msg = runCatching {
+            val o = json.parseToJsonElement(text).jsonObject
+            listOf("msg", "error_description", "message", "error").firstNotNullOfOrNull { o[it]?.jsonPrimitive?.content }
+        }.getOrNull()
+        throw ApiException(msg ?: "Error ${status.value}", status.value)
+    }
+
+    suspend fun signIn(email: String, password: String): AuthResponse =
+        http.post("$baseUrl/auth/v1/token") {
+            keys(); parameter("grant_type", "password")
+            contentType(ContentType.Application.Json)
+            setBody(mapOf("email" to email, "password" to password))
+        }.ensureOk().let { json.decodeFromString(AuthResponse.serializer(), it.bodyAsText()) }
+
+    suspend fun refresh(refreshToken: String): AuthResponse =
+        http.post("$baseUrl/auth/v1/token") {
+            keys(); parameter("grant_type", "refresh_token")
+            contentType(ContentType.Application.Json)
+            setBody(mapOf("refresh_token" to refreshToken))
+        }.ensureOk().let { json.decodeFromString(AuthResponse.serializer(), it.bodyAsText()) }
+
+    suspend fun signOut(token: String) {
+        // Best effort: the local session is cleared even if the server is unreachable.
+        try { http.post("$baseUrl/auth/v1/logout") { keys(token) } } catch (_: Exception) { }
+    }
+
+    /** Upsert rows; the primary key is (user_id, id) so this is idempotent. */
+    suspend fun push(token: String, rows: List<ItemRow>) {
+        if (rows.isEmpty()) return
+        http.post("$baseUrl/rest/v1/items") {
+            keys(token)
+            parameter("on_conflict", "user_id,id")
+            header("Prefer", "resolution=merge-duplicates,return=minimal")
+            contentType(ContentType.Application.Json)
+            setBody(rows)
+        }.ensureOk()
+    }
+
+    /** Rows changed after [since] (ISO-8601), oldest first. RLS only returns the caller's rows. */
+    suspend fun pull(token: String, since: String): List<ItemRow> =
+        http.get("$baseUrl/rest/v1/items") {
+            keys(token)
+            parameter("select", "*")
+            parameter("updated_at", "gt.$since")
+            parameter("order", "updated_at.asc")
+            parameter("limit", 5000)
+        }.ensureOk().let { json.decodeFromString(kotlinx.serialization.builtins.ListSerializer(ItemRow.serializer()), it.bodyAsText()) }
+}
