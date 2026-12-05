@@ -1,5 +1,5 @@
 // Guarda la app para que funcione sin internet. Cambia VERSION al publicar cambios.
-var VERSION = "estudio-v6.7";
+var VERSION = "estudio-v6.8";
 var FILES = ["./", "index.html", "styles.css", "i18n.js", "app.js", "config.js", "scene.js", "lofi.js", "board.html", "fonts/geist.woff2", "fonts/geist-mono.woff2", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(FILES.map(function (f) { return new Request(f, { cache: "reload" }); })); }).then(function () { return self.skipWaiting(); }));
