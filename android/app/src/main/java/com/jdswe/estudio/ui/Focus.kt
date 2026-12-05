@@ -173,7 +173,7 @@ fun FocusScreen(vm: FocusViewModel) {
         }
 
         Text(
-            pluralStringResource(R.plurals.focus_today, pomos, pomos),
+            pluralStringResource(R.plurals.focus_today_n, pomos, pomos),
             color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp,
         )
         LofiCard(ensureNotifications)

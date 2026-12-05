@@ -2,6 +2,7 @@ package com.jdswe.estudio
 
 import android.app.Application
 import android.content.Context
+import com.jdswe.estudio.data.BitChatStore
 import com.jdswe.estudio.data.FocusController
 import com.jdswe.estudio.data.audio.LofiPlayer
 import com.jdswe.estudio.data.Repository
@@ -19,6 +20,7 @@ class AppContainer(app: Application) {
     val repository = Repository(AppDatabase.create(app).items(), SupabaseApi(), SessionStore(app))
     val focus = FocusController(app, repository, app.getSharedPreferences("focus", Context.MODE_PRIVATE), scope)
     val lofi = LofiPlayer(app.getSharedPreferences("lofi", Context.MODE_PRIVATE))
+    val bitChat = BitChatStore(app.getSharedPreferences("bit", Context.MODE_PRIVATE))
 }
 
 class EstudioApp : Application() {

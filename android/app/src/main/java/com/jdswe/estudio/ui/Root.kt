@@ -36,6 +36,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -50,6 +51,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.jdswe.estudio.EstudioApp
 import com.jdswe.estudio.R
 import com.jdswe.estudio.data.FocusController
 import com.jdswe.estudio.data.Repository
@@ -146,12 +148,19 @@ private fun MainScreen(vm: MainViewModel, repo: Repository, focus: FocusControll
             popEnterTransition = { EnterTransition.None },
             popExitTransition = { ExitTransition.None },
         ) {
-            composable(Tab.Home.route) { HomeScreen(vm, onOpenTasks = { nav.navigate(Tab.Tasks.route) }, onOpenHabits = { nav.navigate(Tab.Habits.route) }, onOpenCalendar = { nav.navigate("calendar") }) }
+            composable(Tab.Home.route) { HomeScreen(vm, onOpenTasks = { nav.navigate(Tab.Tasks.route) }, onOpenHabits = { nav.navigate(Tab.Habits.route) }, onOpenCalendar = { nav.navigate("calendar") }, onOpenBit = { nav.navigate("bit") }) }
             composable(Tab.Tasks.route) { TasksScreen(vm) }
             composable(Tab.Habits.route) { HabitsScreen(vm) }
             composable(Tab.Focus.route) { FocusScreen(viewModel(factory = viewModelFactory { initializer { FocusViewModel(repo, focus) } })) }
             composable(Tab.Account.route) { AccountScreen(vm, theme, onTheme) }
             composable("calendar") { CalendarScreen(viewModel(factory = viewModelFactory { initializer { CalendarViewModel(repo) } }), onBack = { nav.popBackStack() }) }
+            composable("bit") {
+                val app = LocalContext.current.applicationContext as EstudioApp
+                BitChatScreen(
+                    viewModel(factory = viewModelFactory { initializer { BitViewModel(repo, app.container.bitChat) } }),
+                    onBack = { nav.popBackStack() },
+                )
+            }
         }
     }
 }
