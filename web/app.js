@@ -223,13 +223,26 @@
       return this.auth("token?grant_type=refresh_token", { refresh_token: this.session.refresh_token }).then(function (j) { self.keep(j); })
         .catch(function (e) { if (/invalid|not found|revoked/i.test(e.message)) { self.signOut(); showAuth(); } throw e; });
     },
+    // Once per account and device: queue local items the server does not have.
+    // Items marked clean against an older backend would otherwise never upload.
+    reconcile: function (uidv) {
+      var key = "es.reconciled." + uidv;
+      if (LS.getItem(key)) return Promise.resolve();
+      return fetch(CFG.supabaseUrl + "/rest/v1/items?select=id&limit=100000", { headers: this.headers(true) })
+        .then(function (r) { if (!r.ok) return r.text().then(function (t) { throw new Error(t); }); return r.json(); })
+        .then(function (rows) {
+          var have = {}; rows.forEach(function (r) { have[r.id] = 1; });
+          Object.keys(Store.items).forEach(function (id) { if (!have[id]) Store.dirty[id] = 1; });
+          Store.save(); LS.setItem(key, "1");
+        });
+    },
     soon: function () { var self = this; clearTimeout(this.timer); this.timer = setTimeout(function () { self.run(); }, 1500); },
     run: function () {
       var self = this;
       if (!this.session || !CFG.supabaseUrl || this.busy || !navigator.onLine) return Promise.resolve();
       this.busy = true; this.setDot("busy");
       var uidv = this.session.user.id;
-      return this.refresh().then(function () {
+      return this.refresh().then(function () { return self.reconcile(uidv); }).then(function () {
         var ids = Object.keys(Store.dirty); if (!ids.length) return;
         var rows = ids.map(function (id) { var x = Store.items[id]; return { id: id, user_id: uidv, kind: x.kind, data: x.data, deleted: !!x.deleted, updated_at: x.updated_at }; });
         var h = self.headers(true); h.Prefer = "resolution=merge-duplicates,return=minimal";

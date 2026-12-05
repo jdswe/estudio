@@ -10,6 +10,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 - Android CI: unit tests, lint (warnings as errors) and a debug APK on every PR
 
 ### Fixed
+- Sync: the database accepted only some item kinds, so a whole upload was rejected; the server now stamps `updated_at` so no device misses late uploads; the web re-uploads items the server never received (#34)
 - Android keeps pending offline edits when signing out or renewing an expired session (#10).
 - QA round 1 (#28): habits and settings layout on phones, larger calendar labels with two-line event titles, proper card titles, real version in Settings
 - Loose helper texts replaced by a dismissible tip; secondary text larger and AA contrast in dark theme (#3)
