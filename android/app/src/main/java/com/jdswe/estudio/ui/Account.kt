@@ -23,6 +23,9 @@ import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -42,9 +45,10 @@ import com.jdswe.estudio.BuildConfig
 import com.jdswe.estudio.R
 import com.jdswe.estudio.data.SyncState
 import com.jdswe.estudio.ui.theme.Palette
+import com.jdswe.estudio.ui.theme.ThemeChoice
 
 @Composable
-fun AccountScreen(vm: MainViewModel) {
+fun AccountScreen(vm: MainViewModel, theme: ThemeChoice = ThemeChoice.System, onTheme: (ThemeChoice) -> Unit = {}) {
     val session by vm.session.collectAsState()
     val settings by vm.settings.collectAsState()
     val sync by vm.syncState.collectAsState()
@@ -86,6 +90,21 @@ fun AccountScreen(vm: MainViewModel) {
             Text(stringResource(label), Modifier.weight(1f), fontSize = 15.sp)
             OutlinedButton({ vm.sync() }, enabled = sync != SyncState.Running) {
                 Icon(Icons.Outlined.Sync, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.sync_now))
+            }
+        }
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surface)
+                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp)).padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(stringResource(R.string.theme_set), Modifier.weight(1f), fontSize = 15.sp)
+            SingleChoiceSegmentedButtonRow {
+                ThemeChoice.entries.forEachIndexed { index, choice ->
+                    SegmentedButton(
+                        selected = theme == choice, onClick = { onTheme(choice) },
+                        shape = SegmentedButtonDefaults.itemShape(index, ThemeChoice.entries.size),
+                    ) { Text(stringResource(when (choice) { ThemeChoice.System -> R.string.theme_system; ThemeChoice.Light -> R.string.theme_light; ThemeChoice.Dark -> R.string.theme_dark })) }
+                }
             }
         }
         OutlinedButton({ confirm = true }, Modifier.fillMaxWidth().height(48.dp)) {

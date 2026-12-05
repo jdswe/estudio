@@ -105,4 +105,8 @@
     <string name="auth_hide">Ocultar senha</string>
     <string name="auth_wait">Muitas solicitações. Tente novamente mais tarde.</string>
     <string name="auth_confirm_first">Confirme seu e-mail antes de entrar.</string>
+    <string name="theme_set">Tema</string>
+    <string name="theme_system">Sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Escuro</string>
 </resources>

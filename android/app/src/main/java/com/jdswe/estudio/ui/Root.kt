@@ -37,6 +37,7 @@ import androidx.navigation.compose.rememberNavController
 import com.jdswe.estudio.R
 import com.jdswe.estudio.data.Repository
 import com.jdswe.estudio.data.auth.Session
+import com.jdswe.estudio.ui.theme.ThemeChoice
 
 private enum class Tab(val route: String, @StringRes val label: Int, val icon: ImageVector) {
     Home("home", R.string.nav_home, Icons.Outlined.Home),
@@ -47,7 +48,7 @@ private enum class Tab(val route: String, @StringRes val label: Int, val icon: I
 
 /** Shows the login until there is a session, then the tabs. */
 @Composable
-fun EstudioRoot(repo: Repository) {
+fun EstudioRoot(repo: Repository, theme: ThemeChoice = ThemeChoice.System, onTheme: (ThemeChoice) -> Unit = {}) {
     val session by repo.session.collectAsState(initial = LOADING)
     val auth: AuthViewModel = viewModel(factory = viewModelFactory { initializer { AuthViewModel(repo) } })
     val form by auth.state.collectAsState()
@@ -55,7 +56,7 @@ fun EstudioRoot(repo: Repository) {
         when {
             session == LOADING -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             session == null || form.busy -> LoginScreen(auth, signedIn = session != null)
-            else -> MainScreen(viewModel(factory = viewModelFactory { initializer { MainViewModel(repo) } }))
+            else -> MainScreen(viewModel(factory = viewModelFactory { initializer { MainViewModel(repo) } }), theme, onTheme)
         }
     }
 }
@@ -66,7 +67,7 @@ private val LOADING = Session("", "", 0, "", "")
 internal fun shouldNavigate(currentRoute: String?, targetRoute: String): Boolean = currentRoute != targetRoute
 
 @Composable
-private fun MainScreen(vm: MainViewModel) {
+private fun MainScreen(vm: MainViewModel, theme: ThemeChoice, onTheme: (ThemeChoice) -> Unit) {
     val nav = rememberNavController()
     val current by nav.currentBackStackEntryAsState()
     Scaffold(
@@ -103,7 +104,7 @@ private fun MainScreen(vm: MainViewModel) {
             composable(Tab.Home.route) { HomeScreen(vm, onOpenTasks = { nav.navigate(Tab.Tasks.route) }, onOpenHabits = { nav.navigate(Tab.Habits.route) }) }
             composable(Tab.Tasks.route) { TasksScreen(vm) }
             composable(Tab.Habits.route) { HabitsScreen(vm) }
-            composable(Tab.Account.route) { AccountScreen(vm) }
+            composable(Tab.Account.route) { AccountScreen(vm, theme, onTheme) }
         }
     }
 }
