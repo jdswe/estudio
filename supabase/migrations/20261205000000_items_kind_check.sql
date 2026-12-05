@@ -3,5 +3,5 @@
 alter table public.items drop constraint if exists items_kind_check;
 alter table public.items add constraint items_kind_check check (kind in (
   'task', 'class', 'event', 'habit', 'session', 'setting',
-  'project', 'folder', 'note', 'notebook', 'board', 'diagram'
+  'project', 'folder', 'note', 'notebook', 'board', 'diagram', 'chat'
 ));
