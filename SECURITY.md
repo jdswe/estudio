@@ -16,3 +16,18 @@ Please report privately through [GitHub security advisories](https://github.com/
 ## Supported versions
 
 Only the latest version on `main` (web) and the latest Android release receive fixes.
+
+## Web app hardening (issue #22)
+
+- **Content-Security-Policy** in `web/index.html` and `web/board.html`: only the app itself,
+  the Supabase project, jsDelivr (Mermaid and the PDF worker), esm.sh (whiteboard) and the
+  YouTube embed are allowed. The inline theme script is allowed by hash, not by
+  `unsafe-inline`; `object-src` and `base-uri` are disabled.
+- **HTML output**: user content is escaped with `esc()` before it is interpolated. The sinks
+  reviewed include the Bit chat, the command palette, the activity feed, the file tree, task,
+  project and habit lists, and the note preview.
+- **Markdown**: raw HTML is escaped first; only `http:`, `https:` and `mailto:` links are turned
+  into anchors (no `javascript:`).
+- **Mermaid** runs with `securityLevel: "strict"`.
+- **AI output** (Bit answers) is treated as untrusted: it goes through the same escaped
+  Markdown renderer as notes, never into `innerHTML` raw.
