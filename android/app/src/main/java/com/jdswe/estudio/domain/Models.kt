@@ -26,7 +26,11 @@ data class Task(
     val prio: Int,
     val notes: String,
     val done: Boolean,
+    val project: String = "",
 )
+
+/** A project board: a name, a description and the tasks that point to its id. */
+data class Project(val id: String, val name: String, val desc: String, val color: String)
 
 data class Habit(val id: String, val name: String, val icon: String, val order: Int, val log: Set<LocalDate>)
 
@@ -83,8 +87,10 @@ private fun day(s: String): LocalDate? = runCatching { LocalDate.parse(s) }.getO
 
 fun Item.toTask() = Task(
     id, data.str("title"), data.str("subject"), day(data.str("due")), data.str("time"),
-    data.int("prio", 2), data.str("notes"), data.bool("done"),
+    data.int("prio", 2), data.str("notes"), data.bool("done"), data.str("project"),
 )
+
+fun Item.toProject() = Project(id, data.str("name"), data.str("desc"), data.str("color"))
 
 data class WeeklyClass(val name: String, val weekday: DayOfWeek, val start: LocalTime, val end: LocalTime? = null, val room: String = "") {
     fun nextStart(now: LocalDateTime): LocalDateTime {

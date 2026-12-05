@@ -171,4 +171,16 @@
     <string name="files_board_web">Whiteboards are drawn on the web.</string>
     <string name="root_folder">All files</string>
     <string name="edit">Edit</string>
+    <string name="projects_title">Projects</string>
+    <string name="new_project">New project</string>
+    <string name="project_name">Name</string>
+    <string name="project_desc">Description</string>
+    <string name="delete_project_q">Delete this project? Its tasks stay in Tasks.</string>
+    <string name="no_projects">No projects yet. Create one with +.</string>
+    <string name="no_project_tasks">No tasks in this project.</string>
+    <plurals name="project_progress">
+        <item quantity="one">%1$d of %2$d done</item>
+        <item quantity="many">%1$d of %2$d done</item>
+        <item quantity="other">%1$d of %2$d done</item>
+    </plurals>
 </resources>

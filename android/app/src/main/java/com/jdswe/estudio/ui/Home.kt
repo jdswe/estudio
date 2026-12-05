@@ -23,6 +23,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccessTime
 import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.ViewKanban
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material.icons.outlined.TrackChanges
@@ -59,7 +60,7 @@ import java.time.LocalTime
 import java.time.format.TextStyle
 
 @Composable
-fun HomeScreen(vm: MainViewModel, onOpenTasks: () -> Unit, onOpenHabits: () -> Unit, onOpenCalendar: () -> Unit, onOpenBit: () -> Unit, onOpenFiles: () -> Unit) {
+fun HomeScreen(vm: MainViewModel, onOpenTasks: () -> Unit, onOpenHabits: () -> Unit, onOpenCalendar: () -> Unit, onOpenBit: () -> Unit, onOpenFiles: () -> Unit, onOpenProjects: () -> Unit) {
     val classes by vm.classes.collectAsState()
     val tasks by vm.tasks.collectAsState()
     val habits by vm.habits.collectAsState()
@@ -109,9 +110,12 @@ fun HomeScreen(vm: MainViewModel, onOpenTasks: () -> Unit, onOpenHabits: () -> U
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            QuickCard(Modifier.weight(1f), stringResource(R.string.bit_title), onOpenBit) { Bit(BitMood.Idle, Modifier.size(32.dp)) }
+            QuickCard(Modifier.weight(1f), stringResource(R.string.bit_title), onOpenBit) { Bit(BitMood.Idle, Modifier.size(28.dp)) }
             QuickCard(Modifier.weight(1f), stringResource(R.string.files_title), onOpenFiles) {
-                Icon(Icons.Outlined.Folder, null, tint = MaterialTheme.colorScheme.primary)
+                Icon(Icons.Outlined.Folder, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.primary)
+            }
+            QuickCard(Modifier.weight(1f), stringResource(R.string.projects_title), onOpenProjects) {
+                Icon(Icons.Outlined.ViewKanban, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.primary)
             }
         }
         val now = LocalDateTime.now()
@@ -133,15 +137,15 @@ fun HomeScreen(vm: MainViewModel, onOpenTasks: () -> Unit, onOpenHabits: () -> U
 
 @Composable
 private fun QuickCard(modifier: Modifier, label: String, onClick: () -> Unit, leading: @Composable () -> Unit) {
-    Row(
+    Column(
         modifier.clip20().background(MaterialTheme.colorScheme.surface)
             .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(20.dp))
-            .clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            .clickable(onClick = onClick).padding(vertical = 14.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         leading()
-        Spacer(Modifier.width(10.dp))
-        Text(label, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+        Text(label, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1)
     }
 }
 

@@ -5,6 +5,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 ## [Unreleased]
 
 ### Added
+- Projects on Android: project boards with their tasks, progress, task completion, create and delete (#54).
 - Files on Android: folder tree, the documents of each folder and a Markdown note viewer/editor saved offline first (#54).
 - Android Bit chat: same edge function as the web, with its ten tools applied on the device (tasks, events, projects, notes, folders, diagrams) and synced (#16).
 - Android lofi music: generative synth player with six tracks, rain and a foreground service, next to the focus timer (#52).

@@ -170,4 +170,16 @@
     <string name="files_board_web">Os quadros são desenhados na web.</string>
     <string name="root_folder">Todos os arquivos</string>
     <string name="edit">Editar</string>
+    <string name="projects_title">Projetos</string>
+    <string name="new_project">Novo projeto</string>
+    <string name="project_name">Nome</string>
+    <string name="project_desc">Descrição</string>
+    <string name="delete_project_q">Apagar este projeto? As tarefas continuam em Tarefas.</string>
+    <string name="no_projects">Ainda não há projetos. Crie um com +.</string>
+    <string name="no_project_tasks">Sem tarefas neste projeto.</string>
+    <plurals name="project_progress">
+        <item quantity="one">%1$d de %2$d feitas</item>
+        <item quantity="many">%1$d de %2$d feitas</item>
+        <item quantity="other">%1$d de %2$d feitas</item>
+    </plurals>
 </resources>
