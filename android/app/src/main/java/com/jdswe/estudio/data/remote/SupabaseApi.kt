@@ -20,6 +20,8 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -46,7 +48,7 @@ data class ItemRow(
     @SerialName("updated_at") val updatedAt: String,
 )
 
-class ApiException(message: String, val status: Int) : Exception(message)
+class ApiException(message: String, val status: Int, val code: String? = null) : Exception(message)
 
 /** Thin client for Supabase Auth and the `items` table, mirroring what the web app does. */
 class SupabaseApi(
@@ -73,7 +75,8 @@ class SupabaseApi(
             val o = json.parseToJsonElement(text).jsonObject
             listOf("msg", "error_description", "message", "error").firstNotNullOfOrNull { o[it]?.jsonPrimitive?.content }
         }.getOrNull()
-        throw ApiException(msg ?: "Error ${status.value}", status.value)
+        val code = runCatching { json.parseToJsonElement(text).jsonObject["error_code"]?.jsonPrimitive?.content }.getOrNull()
+        throw ApiException(msg ?: "Error ${status.value}", status.value, code)
     }
 
     suspend fun signIn(email: String, password: String): AuthResponse =
@@ -82,6 +85,33 @@ class SupabaseApi(
             contentType(ContentType.Application.Json)
             setBody(mapOf("email" to email, "password" to password))
         }.ensureOk().let { json.decodeFromString(AuthResponse.serializer(), it.bodyAsText()) }
+
+    // Confirmation and recovery links open the web client, which handles the auth callback.
+    private val authRedirect = "https://jdswe.github.io/estudio/"
+
+    suspend fun signUp(email: String, password: String, name: String): AuthResponse? {
+        val response = http.post("$baseUrl/auth/v1/signup") {
+            keys()
+            parameter("redirect_to", authRedirect)
+            contentType(ContentType.Application.Json)
+            setBody(buildJsonObject {
+                put("email", email)
+                put("password", password)
+                put("data", buildJsonObject { put("name", name) })
+            })
+        }.ensureOk()
+        val body = json.parseToJsonElement(response.bodyAsText()).jsonObject
+        return if ("access_token" in body) json.decodeFromJsonElement(AuthResponse.serializer(), body) else null
+    }
+
+    suspend fun recover(email: String) {
+        http.post("$baseUrl/auth/v1/recover") {
+            keys()
+            parameter("redirect_to", authRedirect)
+            contentType(ContentType.Application.Json)
+            setBody(mapOf("email" to email))
+        }.ensureOk()
+    }
 
     suspend fun refresh(refreshToken: String): AuthResponse =
         http.post("$baseUrl/auth/v1/token") {

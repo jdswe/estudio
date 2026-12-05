@@ -6,6 +6,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 
 ### Added
 - Branded authentication emails in EN / ES / PT (confirm signup, password reset, magic link, email change, invite, reauthentication), wired in `supabase/config.toml`; the web stores the language in `user_metadata.lang` (#44).
+- Redesigned Android sign-in with animated Bit, language selection, account creation and password recovery (#37).
 - Android Home shows upcoming weekly classes and open deadlines (#14).
 - Android app 0.1.0 (Kotlin, Jetpack Compose): sign in with the web account, Home, Tasks and Habits, offline first with background sync (#8, #9, #10, #11, #13, #14)
 - Android CI: unit tests, lint (warnings as errors) and a debug APK on every PR

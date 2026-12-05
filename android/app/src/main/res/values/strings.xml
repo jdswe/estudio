@@ -6,8 +6,6 @@
     <string name="nav_habits">Habits</string>
     <string name="nav_account">Account</string>
     <string name="login_title">Welcome back</string>
-    <string name="login_subtitle">Sign in to sync with your Estudio account.</string>
-    <string name="login_hint">Use the same account as the web app. Create one at jdswe.github.io/estudio.</string>
     <string name="email">Email</string>
     <string name="password">Password</string>
     <string name="show_password">Show password</string>
@@ -89,4 +87,23 @@
     <string name="no_classes">No classes scheduled</string>
     <string name="deadlines">Deadlines</string>
     <string name="no_deadlines">No pending deadlines</string>
+    <string name="auth_head">Study with focus. Never miss a deadline.</string>
+    <string name="auth_focus">Focus timer with ambient lofi</string>
+    <string name="auth_calendar">A calendar that shows your free time</string>
+    <string name="auth_tasks">Tasks organized by week</string>
+    <string name="auth_create">Create account</string>
+    <string name="auth_forgot">Forgot password?</string>
+    <string name="auth_send">Send reset link</string>
+    <string name="auth_check">Check your email</string>
+    <string name="auth_reset_sent">If the address is registered, you will receive a password reset link.</string>
+    <string name="auth_confirm_sent">Check your inbox for a confirmation link before signing in.</string>
+    <string name="auth_back">Back to sign in</string>
+    <string name="auth_name">Name (optional)</string>
+    <string name="auth_name_error">Use up to 40 characters.</string>
+    <string name="auth_email_error">Enter a valid email address.</string>
+    <string name="auth_password_error">Enter your password.</string>
+    <string name="auth_strength">Use at least 8 characters.</string>
+    <string name="auth_hide">Hide password</string>
+    <string name="auth_wait">Too many requests. Try again later.</string>
+    <string name="auth_confirm_first">Confirm your email before signing in.</string>
 </resources>

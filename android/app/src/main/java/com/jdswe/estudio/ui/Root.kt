@@ -49,13 +49,14 @@ private enum class Tab(val route: String, @StringRes val label: Int, val icon: I
 @Composable
 fun EstudioRoot(repo: Repository) {
     val session by repo.session.collectAsState(initial = LOADING)
-    // Surface sets the default text color (onBackground) for every screen.
+    val auth: AuthViewModel = viewModel(factory = viewModelFactory { initializer { AuthViewModel(repo) } })
+    val form by auth.state.collectAsState()
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-    when (session) {
-        LOADING -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-        null -> LoginScreen(viewModel(factory = viewModelFactory { initializer { AuthViewModel(repo) } }))
-        else -> MainScreen(viewModel(factory = viewModelFactory { initializer { MainViewModel(repo) } }))
-    }
+        when {
+            session == LOADING -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            session == null || form.busy -> LoginScreen(auth, signedIn = session != null)
+            else -> MainScreen(viewModel(factory = viewModelFactory { initializer { MainViewModel(repo) } }))
+        }
     }
 }
 
