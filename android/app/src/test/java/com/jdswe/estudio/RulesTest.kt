@@ -1,5 +1,6 @@
 package com.jdswe.estudio
 
+import com.jdswe.estudio.data.Item
 import com.jdswe.estudio.data.Repository
 import com.jdswe.estudio.domain.Task
 import com.jdswe.estudio.domain.TaskGroup
@@ -7,6 +8,9 @@ import com.jdswe.estudio.domain.dayScore
 import com.jdswe.estudio.domain.group
 import com.jdswe.estudio.domain.streak
 import com.jdswe.estudio.domain.weekStart
+import com.jdswe.estudio.domain.toWeeklyClass
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -33,6 +37,15 @@ class SyncRulesTest {
 class DomainRulesTest {
     private val friday = LocalDate.of(2026, 12, 4)
     private fun task(due: LocalDate?) = Task("1", "t", "", due, "", 2, "", false)
+
+    @Test fun `web Sunday classes roll forward after their start time`() {
+        val data = buildJsonObject { put("name", "Math"); put("day", 0); put("start", "09:30") }
+        val course = requireNotNull(Item("class-id", "class", data, "").toWeeklyClass())
+        val sunday = friday.plusDays(2).atTime(9, 30)
+        assertEquals(sunday, course.nextStart(friday.atStartOfDay()))
+        assertEquals(sunday, course.nextStart(sunday))
+        assertEquals(sunday.plusWeeks(1), course.nextStart(sunday.plusMinutes(1)))
+    }
 
     @Test fun `week starts on monday`() = assertEquals(LocalDate.of(2026, 11, 30), weekStart(friday))
 

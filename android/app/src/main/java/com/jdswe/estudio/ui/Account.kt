@@ -48,6 +48,7 @@ fun AccountScreen(vm: MainViewModel) {
     val session by vm.session.collectAsState()
     val settings by vm.settings.collectAsState()
     val sync by vm.syncState.collectAsState()
+    val signOutBlocked by vm.signOutBlocked.collectAsState()
     var confirm by remember { mutableStateOf(false) }
     val name = settings.name.ifBlank { session?.name.orEmpty() }
     val email = session?.email.orEmpty()
@@ -89,6 +90,9 @@ fun AccountScreen(vm: MainViewModel) {
         }
         OutlinedButton({ confirm = true }, Modifier.fillMaxWidth().height(48.dp)) {
             Icon(Icons.AutoMirrored.Outlined.Logout, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.sign_out))
+        }
+        if (signOutBlocked && sync != SyncState.Ok) {
+            Text(stringResource(R.string.sign_out_pending), color = MaterialTheme.colorScheme.error)
         }
         Text("Estudio ${BuildConfig.VERSION_NAME}", Modifier.fillMaxWidth().padding(top = 8.dp), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }

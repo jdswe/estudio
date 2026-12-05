@@ -97,6 +97,7 @@ fun LoginScreen(vm: AuthViewModel) {
                     when (it) {
                         AuthError.WrongCredentials -> R.string.err_credentials
                         AuthError.Network -> R.string.err_network
+                        AuthError.PendingEdits -> R.string.err_pending_owner
                         AuthError.Unknown -> R.string.err_unknown
                     },
                 ),

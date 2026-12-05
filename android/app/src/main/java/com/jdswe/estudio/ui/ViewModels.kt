@@ -2,6 +2,7 @@ package com.jdswe.estudio.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.jdswe.estudio.data.PendingAccountEditsException
 import com.jdswe.estudio.data.Repository
 import com.jdswe.estudio.data.SyncState
 import com.jdswe.estudio.data.remote.ApiException
@@ -13,6 +14,7 @@ import com.jdswe.estudio.domain.Task
 import com.jdswe.estudio.domain.toHabit
 import com.jdswe.estudio.domain.toSession
 import com.jdswe.estudio.domain.toSettings
+import com.jdswe.estudio.domain.toWeeklyClass
 import com.jdswe.estudio.domain.toTask
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -30,7 +32,7 @@ import java.time.Instant
 import java.time.LocalDate
 
 /** Errors the login screen knows how to explain. */
-enum class AuthError { WrongCredentials, Network, Unknown }
+enum class AuthError { WrongCredentials, Network, PendingEdits, Unknown }
 
 class AuthViewModel(private val repo: Repository) : ViewModel() {
     private val _busy = MutableStateFlow(false)
@@ -44,6 +46,8 @@ class AuthViewModel(private val repo: Repository) : ViewModel() {
             _busy.value = true; _error.value = null
             try {
                 repo.signIn(email, password)
+            } catch (e: PendingAccountEditsException) {
+                _error.value = AuthError.PendingEdits
             } catch (e: ApiException) {
                 _error.value = if (e.status == 400 || e.status == 401) AuthError.WrongCredentials else AuthError.Unknown
             } catch (e: java.io.IOException) {
@@ -62,6 +66,7 @@ class MainViewModel(private val repo: Repository) : ViewModel() {
     private fun <T> stateOf(flow: kotlinx.coroutines.flow.Flow<T>, initial: T): StateFlow<T> =
         flow.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), initial)
 
+    val classes = stateOf(repo.observe("class").map { rows -> rows.mapNotNull { it.toWeeklyClass() } }, emptyList())
     val tasks: StateFlow<List<Task>> = stateOf(repo.observe("task").map { l -> l.map { it.toTask() } }, emptyList())
     val habits: StateFlow<List<Habit>> = stateOf(repo.observe("habit").map { l -> l.map { it.toHabit() }.sortedBy { it.order } }, emptyList())
     val sessions: StateFlow<List<FocusSession>> = stateOf(repo.observe("session").map { l -> l.map { it.toSession() } }, emptyList())
@@ -118,5 +123,10 @@ class MainViewModel(private val repo: Repository) : ViewModel() {
 
     fun deleteHabit(id: String) = viewModelScope.launch { repo.remove(id); afterWrite() }
 
-    fun signOut() = viewModelScope.launch { repo.signOut() }
+    private val _signOutBlocked = MutableStateFlow(false)
+    val signOutBlocked = _signOutBlocked.asStateFlow()
+
+    fun signOut() = viewModelScope.launch {
+        _signOutBlocked.value = !repo.signOut()
+    }
 }

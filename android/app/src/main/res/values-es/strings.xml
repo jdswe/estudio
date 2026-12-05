@@ -82,4 +82,10 @@
         <item quantity="many">%1$d vencidas</item>
         <item quantity="other">%1$d vencidas</item>
     </plurals>
+    <string name="sign_out_pending">Hay cambios pendientes en este teléfono. Sincronízalos antes de cerrar sesión.</string>
+    <string name="err_pending_owner">Inicia sesión con la cuenta que hizo los cambios pendientes en este teléfono.</string>
+    <string name="next_classes">Próximas clases</string>
+    <string name="no_classes">Sin clases programadas</string>
+    <string name="deadlines">Entregas</string>
+    <string name="no_deadlines">Sin entregas pendientes</string>
 </resources>

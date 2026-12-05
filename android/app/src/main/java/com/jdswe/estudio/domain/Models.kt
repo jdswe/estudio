@@ -10,6 +10,8 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
 import java.time.temporal.TemporalAdjusters
 
 // Field names match the web app (see docs/ARCHITECTURE.md), so both clients read the same items.
@@ -43,6 +45,22 @@ fun Item.toTask() = Task(
     id, data.str("title"), data.str("subject"), day(data.str("due")), data.str("time"),
     data.int("prio", 2), data.str("notes"), data.bool("done"),
 )
+
+data class WeeklyClass(val name: String, val weekday: DayOfWeek, val start: LocalTime) {
+    fun nextStart(now: LocalDateTime): LocalDateTime {
+        val date = now.toLocalDate().with(TemporalAdjusters.nextOrSame(weekday))
+        val candidate = date.atTime(start)
+        return if (candidate.isBefore(now)) candidate.plusWeeks(1) else candidate
+    }
+}
+
+fun Item.toWeeklyClass(): WeeklyClass? {
+    val name = data.str("name")
+    val weekday = data.int("day", -1)
+    if (name.isBlank() || weekday !in 0..6) return null
+    val start = runCatching { LocalTime.parse(data.str("start")) }.getOrNull() ?: return null
+    return WeeklyClass(name, DayOfWeek.of(if (weekday == 0) 7 else weekday), start)
+}
 
 fun Item.toHabit(): Habit {
     val log = runCatching { data["log"]?.jsonObject }.getOrNull()

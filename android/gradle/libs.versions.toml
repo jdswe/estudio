@@ -14,8 +14,10 @@ ktor = "3.6.2"
 serialization = "1.13.0"
 coroutines = "1.11.0"
 junit = "4.13.2"
+mockito = "5.20.0"
 
 [libraries]
+mockito = { module = "org.mockito:mockito-core", version.ref = "mockito" }
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
 androidx-compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }

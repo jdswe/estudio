@@ -37,6 +37,7 @@ private val Context.store by preferencesDataStore("session")
  */
 class SessionStore(private val context: Context) {
     private val sessionKey = stringPreferencesKey("session")
+    private val pendingOwnerKey = stringPreferencesKey("pending_owner")
     private val lastPullKey = stringPreferencesKey("last_pull")
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -48,7 +49,19 @@ class SessionStore(private val context: Context) {
 
     suspend fun save(s: Session) {
         val enc = Crypto.encrypt(json.encodeToString(Session.serializer(), s))
-        context.store.edit { it[sessionKey] = enc }
+        context.store.edit {
+            it[sessionKey] = enc
+            it.remove(pendingOwnerKey)
+        }
+    }
+
+    suspend fun pendingOwner(): String? = context.store.data.first()[pendingOwnerKey]
+
+    suspend fun requireSignIn(userId: String) {
+        context.store.edit {
+            it.remove(sessionKey)
+            it[pendingOwnerKey] = userId
+        }
     }
 
     suspend fun lastPull(): String = context.store.data.first()[lastPullKey] ?: EPOCH

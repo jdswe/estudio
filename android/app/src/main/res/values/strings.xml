@@ -83,4 +83,10 @@
         <item quantity="many">%1$d overdue</item>
         <item quantity="other">%1$d overdue</item>
     </plurals>
+    <string name="sign_out_pending">Changes are still on this phone. Sync them before signing out.</string>
+    <string name="err_pending_owner">Sign in with the account that made the pending changes on this phone.</string>
+    <string name="next_classes">Next classes</string>
+    <string name="no_classes">No classes scheduled</string>
+    <string name="deadlines">Deadlines</string>
+    <string name="no_deadlines">No pending deadlines</string>
 </resources>

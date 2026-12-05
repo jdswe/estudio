@@ -51,11 +51,15 @@ import com.jdswe.estudio.domain.dayScore
 import com.jdswe.estudio.domain.weekStart
 import com.jdswe.estudio.ui.theme.Palette
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import java.time.LocalTime
 import java.time.format.TextStyle
 
 @Composable
 fun HomeScreen(vm: MainViewModel, onOpenTasks: () -> Unit, onOpenHabits: () -> Unit) {
+    val classes by vm.classes.collectAsState()
     val tasks by vm.tasks.collectAsState()
     val habits by vm.habits.collectAsState()
     val sessions by vm.sessions.collectAsState()
@@ -102,6 +106,37 @@ fun HomeScreen(vm: MainViewModel, onOpenTasks: () -> Unit, onOpenHabits: () -> U
                 Icons.Outlined.Flag, "$dueWeek", stringResource(R.string.due_this_week),
                 if (overdue > 0) pluralStringResource(R.plurals.overdue_n, overdue, overdue) else null, Modifier.weight(1f), onOpenTasks,
             )
+        }
+        val now = LocalDateTime.now()
+        val dateFormat = DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT).withLocale(locale)
+        val timeFormat = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale)
+        val upcoming = classes.map { it to it.nextStart(now) }.sortedBy { it.second }.take(3)
+        AgendaCard(
+            stringResource(R.string.next_classes), stringResource(R.string.no_classes),
+            upcoming.map { (course, start) -> course.name to (dateFormat.format(start) + " · " + timeFormat.format(start)) },
+        )
+        val deadlines = open.filter { it.due != null }.sortedWith(compareBy({ it.due }, { it.time.ifBlank { "23:59" } }))
+        AgendaCard(
+            stringResource(R.string.deadlines), stringResource(R.string.no_deadlines),
+            deadlines.take(6).map { it.title to listOf(dateFormat.format(it.due), it.time).filter(String::isNotBlank).joinToString(" · ") },
+        )
+    }
+}
+
+@Composable
+private fun AgendaCard(title: String, empty: String, rows: List<Pair<String, String>>) {
+    Column(
+        Modifier.fillMaxWidth().clip20().background(MaterialTheme.colorScheme.surface)
+            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(20.dp)).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(title, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+        if (rows.isEmpty()) Text(empty, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        rows.forEach { (label, detail) ->
+            Column {
+                Text(label)
+                Text(detail, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+            }
         }
     }
 }

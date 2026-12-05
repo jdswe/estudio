@@ -82,4 +82,10 @@
         <item quantity="many">%1$d atrasadas</item>
         <item quantity="other">%1$d atrasadas</item>
     </plurals>
+    <string name="sign_out_pending">Há alterações pendentes neste celular. Sincronize-as antes de sair.</string>
+    <string name="err_pending_owner">Entre com a conta que fez as alterações pendentes neste celular.</string>
+    <string name="next_classes">Próximas aulas</string>
+    <string name="no_classes">Nenhuma aula agendada</string>
+    <string name="deadlines">Entregas</string>
+    <string name="no_deadlines">Nenhuma entrega pendente</string>
 </resources>

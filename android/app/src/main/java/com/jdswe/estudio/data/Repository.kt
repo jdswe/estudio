@@ -26,6 +26,8 @@ import java.util.UUID
 /** A stored item with its parsed JSON fields. */
 data class Item(val id: String, val kind: String, val data: JsonObject, val updatedAt: String)
 
+class PendingAccountEditsException : Exception()
+
 enum class SyncState { Idle, Running, Ok, Error, Offline }
 
 /**
@@ -48,38 +50,48 @@ class Repository(
 
     suspend fun get(id: String): Item? = dao.get(id)?.takeIf { !it.deleted }?.toItem()
 
-    suspend fun put(kind: String, data: JsonObject, id: String? = null): String {
+    suspend fun put(kind: String, data: JsonObject, id: String? = null): String? = mutex.withLock {
+        if (sessions.current() == null) return@withLock null
         val key = id ?: UUID.randomUUID().toString()
         dao.upsert(listOf(ItemEntity(key, kind, data.toString(), deleted = false, updatedAt = now(), dirty = true)))
-        return key
+        key
     }
 
-    suspend fun patch(id: String, changes: Map<String, JsonElement>) {
-        val cur = dao.get(id) ?: return
+    suspend fun patch(id: String, changes: Map<String, JsonElement>) = mutex.withLock {
+        if (sessions.current() == null) return@withLock
+        val cur = dao.get(id) ?: return@withLock
         val merged = JsonObject(parse(cur.data) + changes)
         dao.upsert(listOf(cur.copy(data = merged.toString(), updatedAt = now(), dirty = true)))
     }
 
     /** Soft delete so the deletion reaches the other devices. */
-    suspend fun remove(id: String) {
-        val cur = dao.get(id) ?: return
+    suspend fun remove(id: String) = mutex.withLock {
+        if (sessions.current() == null) return@withLock
+        val cur = dao.get(id) ?: return@withLock
         dao.upsert(listOf(cur.copy(deleted = true, updatedAt = now(), dirty = true)))
     }
 
     // ---------- auth ----------
 
-    suspend fun signIn(email: String, password: String) {
-        keep(api.signIn(email.trim(), password))
+    suspend fun signIn(email: String, password: String) = mutex.withLock {
+        val auth = api.signIn(email.trim(), password)
+        val owner = sessions.pendingOwner()
+        if (owner != null && owner != auth.user.id) throw PendingAccountEditsException()
+        keep(auth)
         sessions.setLastPull(SessionStore.EPOCH)
-        sync()
+        syncLocked()
     }
 
-    suspend fun signOut() {
-        sync()
+    suspend fun signOut(): Boolean = mutex.withLock {
+        if (dao.dirty().isNotEmpty()) {
+            syncLocked()
+            if (dao.dirty().isNotEmpty()) return@withLock false
+        }
         sessions.current()?.let { api.signOut(it.accessToken) }
-        sessions.clear()
         dao.clear()
+        sessions.clear()
         _state.value = SyncState.Idle
+        true
     }
 
     private suspend fun keep(r: AuthResponse) {
@@ -90,23 +102,36 @@ class Repository(
     }
 
     private suspend fun validSession(): Session? {
-        val s = sessions.current() ?: return null
+        val s = sessions.current() ?: run {
+            _state.value = SyncState.Idle
+            return null
+        }
         if (s.expiresAt - System.currentTimeMillis() > 60_000) return s
         return try {
             keep(api.refresh(s.refreshToken)); sessions.current()
         } catch (e: ApiException) {
             // A revoked or expired refresh token means the user has to sign in again.
-            if (e.status in 400..499) { sessions.clear(); dao.clear() }
+            if (e.status in setOf(400, 401, 403)) {
+                if (dao.dirty().isEmpty()) {
+                    dao.clear()
+                    sessions.clear()
+                } else {
+                    sessions.requireSignIn(s.userId)
+                }
+            }
+            _state.value = SyncState.Error
             null
         }
     }
 
     // ---------- sync ----------
 
-    suspend fun sync(): Boolean = mutex.withLock {
-        val s = validSession() ?: return false
+    suspend fun sync(): Boolean = mutex.withLock { syncLocked() }
+
+    private suspend fun syncLocked(): Boolean {
         _state.value = SyncState.Running
         return try {
+            val s = validSession() ?: return false
             val dirty = dao.dirty()
             api.push(s.accessToken, dirty.map { ItemRow(it.id, s.userId, it.kind, parse(it.data), it.deleted, it.updatedAt) })
             dirty.forEach { dao.markCleanOne(it.id, it.updatedAt) }
