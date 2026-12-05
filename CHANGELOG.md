@@ -5,6 +5,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 ## [Unreleased]
 
 ### Added
+- Branded authentication emails in EN / ES / PT (confirm signup, password reset, magic link, email change, invite, reauthentication), wired in `supabase/config.toml`; the web stores the language in `user_metadata.lang` (#44).
 - Android Home shows upcoming weekly classes and open deadlines (#14).
 - Android app 0.1.0 (Kotlin, Jetpack Compose): sign in with the web account, Home, Tasks and Habits, offline first with background sync (#8, #9, #10, #11, #13, #14)
 - Android CI: unit tests, lint (warnings as errors) and a debug APK on every PR
@@ -16,6 +17,9 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 - Loose helper texts replaced by a dismissible tip; secondary text larger and AA contrast in dark theme (#3)
 - Lofi live player is a compact mini bar with an optional video (#24)
 - Avatar initial no longer underlined (#25)
+
+### Security
+- Auth hardening: 8-character password minimum and a documented checklist for leaked password protection, redirect allow-list, double email change confirmation and the SMTP sender (#44).
 
 ### Changed
 - Repository reorganized as a monorepo: `web/`, `android/`, `supabase/`, `docs/`
