@@ -29,6 +29,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 - Auth hardening: 8-character password minimum and a documented checklist for leaked password protection, redirect allow-list, double email change confirmation and the SMTP sender (#44).
 
 ### Changed
+- Web end-to-end smoke tests with Playwright (routes at three widths, CRUD, pomodoro, Ctrl+K, XSS seeds) running in CI (#29).
 - Repository reorganized as a monorepo: `web/`, `android/`, `supabase/`, `docs/`
 - Web deployed to GitHub Pages by a GitHub Actions workflow
 - CI: JavaScript checks and secret scanning on every pull request
