@@ -31,31 +31,74 @@ import kotlinx.serialization.json.put
 import java.time.Instant
 import java.time.LocalDate
 
-/** Errors the login screen knows how to explain. */
-enum class AuthError { WrongCredentials, Network, PendingEdits, Unknown }
+enum class AuthMode { SignIn, SignUp, Recover }
+enum class AuthError { Name, Email, Password, WeakPassword, Credentials, Network, PendingEdits, RateLimit, ConfirmEmail, Unknown }
+enum class AuthNotice { Confirmation, Recovery }
+
+internal fun validateAuth(mode: AuthMode, name: String, email: String, password: String): AuthError? = when {
+    mode == AuthMode.SignUp && name.trim().length > 40 -> AuthError.Name
+    !email.trim().matches(EMAIL) -> AuthError.Email
+    mode != AuthMode.Recover && password.isEmpty() -> AuthError.Password
+    mode == AuthMode.SignUp && password.length < 8 -> AuthError.WeakPassword
+    else -> null
+}
+
+private val EMAIL = Regex("""[^@\s]+@[^@\s.]+(?:\.[^@\s.]+)+""")
+
+data class AuthState(
+    val mode: AuthMode = AuthMode.SignIn,
+    val busy: Boolean = false,
+    val error: AuthError? = null,
+    val notice: AuthNotice? = null,
+)
 
 class AuthViewModel(private val repo: Repository) : ViewModel() {
-    private val _busy = MutableStateFlow(false)
-    val busy = _busy.asStateFlow()
-    private val _error = MutableStateFlow<AuthError?>(null)
-    val error = _error.asStateFlow()
+    private val _state = MutableStateFlow(AuthState())
+    val state = _state.asStateFlow()
 
-    fun signIn(email: String, password: String) {
-        if (_busy.value) return
+    fun select(mode: AuthMode) {
+        if (!_state.value.busy) _state.value = AuthState(mode)
+    }
+
+    fun edit() {
+        if (_state.value.error != null) _state.value = _state.value.copy(error = null)
+    }
+
+    fun submit(name: String, email: String, password: String) {
+        val form = _state.value
+        if (form.busy || form.notice != null) return
+        val error = validateAuth(form.mode, name, email, password)
+        if (error != null) {
+            _state.value = form.copy(error = error)
+            return
+        }
+        _state.value = form.copy(busy = true, error = null)
         viewModelScope.launch {
-            _busy.value = true; _error.value = null
             try {
-                repo.signIn(email, password)
-            } catch (e: PendingAccountEditsException) {
-                _error.value = AuthError.PendingEdits
-            } catch (e: ApiException) {
-                _error.value = if (e.status == 400 || e.status == 401) AuthError.WrongCredentials else AuthError.Unknown
-            } catch (e: java.io.IOException) {
-                _error.value = AuthError.Network
+                val notice = when (form.mode) {
+                    AuthMode.SignIn -> { repo.signIn(email, password); null }
+                    AuthMode.SignUp -> if (repo.signUp(email, password, name)) null else AuthNotice.Confirmation
+                    AuthMode.Recover -> { repo.recover(email); AuthNotice.Recovery }
+                }
+                if (notice == null) kotlinx.coroutines.delay(700)
+                _state.value = form.copy(error = null, notice = notice)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
-                _error.value = AuthError.Unknown
-            } finally {
-                _busy.value = false
+                val reason = when (e) {
+                    is PendingAccountEditsException -> AuthError.PendingEdits
+                    is java.io.IOException -> AuthError.Network
+                    is ApiException -> when {
+                        e.status == 429 -> AuthError.RateLimit
+                        e.code == "email_not_confirmed" -> AuthError.ConfirmEmail
+                        e.code == "weak_password" -> AuthError.WeakPassword
+                        e.code == "email_address_invalid" -> AuthError.Email
+                        form.mode == AuthMode.SignIn && e.status in listOf(400, 401) -> AuthError.Credentials
+                        else -> AuthError.Unknown
+                    }
+                    else -> AuthError.Unknown
+                }
+                _state.value = form.copy(error = reason)
             }
         }
     }

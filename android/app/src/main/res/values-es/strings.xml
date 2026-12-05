@@ -5,8 +5,6 @@
     <string name="nav_habits">Hábitos</string>
     <string name="nav_account">Cuenta</string>
     <string name="login_title">Bienvenido de nuevo</string>
-    <string name="login_subtitle">Inicia sesión para sincronizar con tu cuenta de Estudio.</string>
-    <string name="login_hint">Usa la misma cuenta que en la web. Créala en jdswe.github.io/estudio.</string>
     <string name="email">Correo</string>
     <string name="password">Contraseña</string>
     <string name="show_password">Mostrar contraseña</string>
@@ -88,4 +86,23 @@
     <string name="no_classes">Sin clases programadas</string>
     <string name="deadlines">Entregas</string>
     <string name="no_deadlines">Sin entregas pendientes</string>
+    <string name="auth_head">Estudia con foco. Nunca más olvides una entrega.</string>
+    <string name="auth_focus">Temporizador de foco con música lofi</string>
+    <string name="auth_calendar">Calendario que muestra tu tiempo libre</string>
+    <string name="auth_tasks">Tareas organizadas por semana</string>
+    <string name="auth_create">Crear cuenta</string>
+    <string name="auth_forgot">¿Olvidaste tu contraseña?</string>
+    <string name="auth_send">Enviar enlace</string>
+    <string name="auth_check">Revisa tu correo</string>
+    <string name="auth_reset_sent">Si la dirección está registrada, recibirás un enlace para restablecer tu contraseña.</string>
+    <string name="auth_confirm_sent">Busca el enlace de confirmación en tu correo antes de iniciar sesión.</string>
+    <string name="auth_back">Volver al inicio de sesión</string>
+    <string name="auth_name">Nombre (opcional)</string>
+    <string name="auth_name_error">Usa hasta 40 caracteres.</string>
+    <string name="auth_email_error">Introduce un correo válido.</string>
+    <string name="auth_password_error">Introduce tu contraseña.</string>
+    <string name="auth_strength">Usa al menos 8 caracteres.</string>
+    <string name="auth_hide">Ocultar contraseña</string>
+    <string name="auth_wait">Demasiadas solicitudes. Inténtalo más tarde.</string>
+    <string name="auth_confirm_first">Confirma tu correo antes de iniciar sesión.</string>
 </resources>

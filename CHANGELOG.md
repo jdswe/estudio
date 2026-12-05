@@ -5,6 +5,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 ## [Unreleased]
 
 ### Added
+- Redesigned Android sign-in with animated Bit, language selection, account creation and password recovery (#37).
 - Android Home shows upcoming weekly classes and open deadlines (#14).
 - Android app 0.1.0 (Kotlin, Jetpack Compose): sign in with the web account, Home, Tasks and Habits, offline first with background sync (#8, #9, #10, #11, #13, #14)
 - Android CI: unit tests, lint (warnings as errors) and a debug APK on every PR

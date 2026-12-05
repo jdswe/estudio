@@ -74,7 +74,19 @@ class Repository(
     // ---------- auth ----------
 
     suspend fun signIn(email: String, password: String) = mutex.withLock {
-        val auth = api.signIn(email.trim(), password)
+        acceptSession(api.signIn(email.trim(), password))
+    }
+
+    /** A signup may require email confirmation before a session is issued. */
+    suspend fun signUp(email: String, password: String, name: String): Boolean = mutex.withLock {
+        val auth = api.signUp(email.trim(), password, name.trim()) ?: return@withLock false
+        acceptSession(auth)
+        true
+    }
+
+    suspend fun recover(email: String) = api.recover(email.trim())
+
+    private suspend fun acceptSession(auth: AuthResponse) {
         val owner = sessions.pendingOwner()
         if (owner != null && owner != auth.user.id) throw PendingAccountEditsException()
         keep(auth)

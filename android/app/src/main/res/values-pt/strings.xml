@@ -5,8 +5,6 @@
     <string name="nav_habits">Hábitos</string>
     <string name="nav_account">Conta</string>
     <string name="login_title">Bem-vindo de volta</string>
-    <string name="login_subtitle">Entre para sincronizar com sua conta do Estudio.</string>
-    <string name="login_hint">Use a mesma conta da web. Crie em jdswe.github.io/estudio.</string>
     <string name="email">E-mail</string>
     <string name="password">Senha</string>
     <string name="show_password">Mostrar senha</string>
@@ -88,4 +86,23 @@
     <string name="no_classes">Nenhuma aula agendada</string>
     <string name="deadlines">Entregas</string>
     <string name="no_deadlines">Nenhuma entrega pendente</string>
+    <string name="auth_head">Estude com foco. Nunca mais perca um prazo.</string>
+    <string name="auth_focus">Timer de foco com música lofi</string>
+    <string name="auth_calendar">Agenda que mostra seu tempo livre</string>
+    <string name="auth_tasks">Tarefas organizadas por semana</string>
+    <string name="auth_create">Criar conta</string>
+    <string name="auth_forgot">Esqueceu a senha?</string>
+    <string name="auth_send">Enviar link</string>
+    <string name="auth_check">Verifique seu e-mail</string>
+    <string name="auth_reset_sent">Se o endereço estiver cadastrado, você receberá um link para redefinir sua senha.</string>
+    <string name="auth_confirm_sent">Procure o link de confirmação no seu e-mail antes de entrar.</string>
+    <string name="auth_back">Voltar para entrar</string>
+    <string name="auth_name">Nome (opcional)</string>
+    <string name="auth_name_error">Use até 40 caracteres.</string>
+    <string name="auth_email_error">Informe um e-mail válido.</string>
+    <string name="auth_password_error">Informe sua senha.</string>
+    <string name="auth_strength">Use pelo menos 8 caracteres.</string>
+    <string name="auth_hide">Ocultar senha</string>
+    <string name="auth_wait">Muitas solicitações. Tente novamente mais tarde.</string>
+    <string name="auth_confirm_first">Confirme seu e-mail antes de entrar.</string>
 </resources>
