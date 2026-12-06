@@ -361,6 +361,31 @@ input[type=checkbox].sw:focus{box-shadow:0 0 0 3px var(--accent-soft)}
 .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--border)}
 .auth-foot{text-align:center;color:var(--text-3);font-size:12px;margin-top:22px}
 .auth-mbrand{display:none}
+.auth{position:relative;isolation:isolate;overflow-x:hidden;background:radial-gradient(36rem 30rem at 12% 10%,rgba(124,108,255,.16),transparent 72%),radial-gradient(28rem 24rem at 90% 92%,rgba(240,171,252,.08),transparent 72%),var(--bg)}
+.auth::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse at center,#000 20%,transparent 80%);-webkit-mask-image:radial-gradient(ellipse at center,#000 20%,transparent 80%)}
+.auth-form{max-width:420px;padding:28px;background:color-mix(in srgb,var(--surface) 88%,transparent);border:1px solid var(--border);border-radius:24px;box-shadow:0 24px 70px rgba(0,0,0,.24);backdrop-filter:blur(16px)}
+.auth-form .lead{margin:8px 0 16px}
+.auth-form .seg{margin-bottom:14px}
+.auth-provider-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 8px}
+.auth-provider{min-width:0;min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px;padding:7px 10px;border:1px solid var(--border-2);border-radius:12px;background:var(--surface-2);color:var(--text);font:inherit;opacity:.84;cursor:not-allowed}
+.auth-provider:disabled{opacity:.84;cursor:not-allowed}
+.auth-provider:disabled:hover{border-color:var(--border-2);background:var(--surface-2);transform:none}
+.provider-mark{width:20px;height:20px;flex:none}
+.github-mark{color:var(--text)}
+.provider-copy{display:grid;gap:1px;min-width:0;text-align:left}
+.provider-name{font-size:12.5px;font-weight:650;line-height:1.2;white-space:nowrap}
+.provider-status{display:inline-flex;align-items:center;justify-content:center;width:max-content;padding:3px 7px;border:1px solid color-mix(in srgb,var(--accent) 25%,var(--border));border-radius:999px;background:linear-gradient(110deg,color-mix(in srgb,var(--accent) 14%,var(--surface)),color-mix(in srgb,var(--accent) 7%,var(--surface)));color:var(--accent);font-size:9.5px;font-weight:700;line-height:1.2;white-space:nowrap}
+.auth-form .divider{margin:14px 0}
+.auth .auth-mbrand{margin-bottom:18px}
+@media (max-width:900px){
+  .auth-form{padding:20px}
+  .auth-form .lead{margin:6px 0 12px}
+  .auth-form .seg{margin-bottom:10px}
+  .auth-provider{min-height:44px;padding:6px 8px}
+  .auth-form .divider{margin:10px 0}
+  .auth .auth-mbrand{margin-bottom:14px}
+  .auth-foot{margin-top:12px}
+}
 
 /* ---------- mascota ---------- */
 .bot{width:104px;height:104px;display:block;overflow:visible}

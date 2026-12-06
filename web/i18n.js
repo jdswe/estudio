@@ -186,6 +186,15 @@
         "Constância vence intensidade.", "Feito é melhor que perfeito.", "Você está construindo algo. Continue.", "Mente calma, código claro.", "Uma hora tranquila de foco pode mudar sua semana."]
     }
   };
+  D.en.auth_google = "Google";
+  D.en.auth_github = "GitHub";
+  D.en.auth_provider_soon = "In development";
+  D.es.auth_google = "Google";
+  D.es.auth_github = "GitHub";
+  D.es.auth_provider_soon = "En desarrollo";
+  D.pt.auth_google = "Google";
+  D.pt.auth_github = "GitHub";
+  D.pt.auth_provider_soon = "Em desenvolvimento";
   var lang = localStorage.getItem("es.lang") || "en";
   if (!D[lang]) lang = "en";
   window.I18N = {
