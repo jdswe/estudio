@@ -109,6 +109,10 @@
     <string name="auth_hide">Ocultar contraseña</string>
     <string name="auth_wait">Demasiadas solicitudes. Inténtalo más tarde.</string>
     <string name="auth_confirm_first">Confirma tu correo antes de iniciar sesión.</string>
+    <string name="auth_google">Google</string>
+    <string name="auth_github">GitHub</string>
+    <string name="auth_provider_soon">Próximamente</string>
+    <string name="auth_provider_error">No se pudo completar el inicio de sesión con el proveedor. Inténtalo de nuevo.</string>
     <string name="theme_set">Tema</string>
     <string name="theme_system">Sistema</string>
     <string name="theme_light">Claro</string>

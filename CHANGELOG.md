@@ -5,6 +5,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 ## [Unreleased]
 
 ### Added
+- Android sign-in shows Google and GitHub with their logos when Supabase enables them, and a localized coming-soon label otherwise (#96).
 - Android OAuth callbacks: the `estudio://login-callback` deep link exchanges the code with the PKCE verifier kept on the device (#96).
 - Web visitors without a session see a public landing page with Sign in and Create account, while returning users go straight to the app (#96).
 - Web OAuth sign-in with Google and GitHub through Supabase (PKCE), with provider availability detection and localized callback errors (#96).

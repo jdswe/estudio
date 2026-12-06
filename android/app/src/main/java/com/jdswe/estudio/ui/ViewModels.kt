@@ -55,7 +55,7 @@ import java.time.LocalDateTime
 import java.util.Locale
 
 enum class AuthMode { SignIn, SignUp, Recover }
-enum class AuthError { Name, Email, Password, WeakPassword, Credentials, Network, PendingEdits, RateLimit, ConfirmEmail, Unknown }
+enum class AuthError { Name, Email, Password, WeakPassword, Credentials, Network, PendingEdits, RateLimit, ConfirmEmail, Provider, Unknown }
 enum class AuthNotice { Confirmation, Recovery }
 
 internal fun validateAuth(mode: AuthMode, name: String, email: String, password: String): AuthError? = when {
@@ -73,11 +73,20 @@ data class AuthState(
     val busy: Boolean = false,
     val error: AuthError? = null,
     val notice: AuthNotice? = null,
+    /** OAuth providers enabled in the Supabase project, e.g. `google`, `github`. */
+    val providers: Set<String> = emptySet(),
 )
 
 class AuthViewModel(private val repo: Repository) : ViewModel() {
     private val _state = MutableStateFlow(AuthState())
     val state = _state.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            val enabled = repo.enabledProviders()
+            _state.value = _state.value.copy(providers = enabled)
+        }
+    }
 
     fun select(mode: AuthMode) {
         if (!_state.value.busy) _state.value = AuthState(mode)
@@ -126,12 +135,29 @@ class AuthViewModel(private val repo: Repository) : ViewModel() {
         }
     }
 
+    /** Opens the provider in the browser; [open] gets the authorize URL. */
+    fun oauth(provider: String, open: (String) -> Unit) {
+        if (_state.value.busy) return
+        _state.value = _state.value.copy(busy = true, error = null)
+        viewModelScope.launch {
+            try {
+                val url = repo.startOAuth(provider)
+                open(url)
+                _state.value = _state.value.copy(busy = false)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _state.value = _state.value.copy(busy = false, error = AuthError.Provider)
+            }
+        }
+    }
+
     /** Handles the deep-link result: cancel stays silent, any other failure shows the generic error. */
     fun oauthCallback(code: String?, error: String?) {
         if (_state.value.busy) return
         if (error != null) {
             val cancelled = error.contains("access_denied", true) || error.contains("cancel", true)
-            _state.value = _state.value.copy(error = if (cancelled) null else AuthError.Unknown)
+            _state.value = _state.value.copy(error = if (cancelled) null else AuthError.Provider)
             return
         }
         if (code == null) return
@@ -144,7 +170,7 @@ class AuthViewModel(private val repo: Repository) : ViewModel() {
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _state.value = _state.value.copy(busy = false, error = AuthError.Unknown)
+                _state.value = _state.value.copy(busy = false, error = AuthError.Provider)
             }
         }
     }

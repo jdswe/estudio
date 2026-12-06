@@ -1,6 +1,7 @@
 package com.jdswe.estudio.ui
 
 import androidx.activity.compose.LocalActivity
+import android.content.Intent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -30,6 +31,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -42,6 +44,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import kotlinx.coroutines.flow.drop
 import com.jdswe.estudio.MainActivity
 import com.jdswe.estudio.R
@@ -50,6 +53,7 @@ import com.jdswe.estudio.R
 fun LoginScreen(vm: AuthViewModel, signedIn: Boolean) {
     val state by vm.state.collectAsState()
     val activity = LocalActivity.current as? MainActivity
+    val context = LocalContext.current
     val lang = currentLocale().language
     var name by rememberSaveable { mutableStateOf("") }
     var email by rememberSaveable { mutableStateOf("") }
@@ -220,8 +224,35 @@ fun LoginScreen(vm: AuthViewModel, signedIn: Boolean) {
                             }
                         }
                     }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        val open: (String) -> Unit = { url -> context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) }
+                        OAuthButton(R.string.auth_google, R.drawable.ic_google, "google" in state.providers,
+                            state.busy, Modifier.weight(1f), colorful = true) { vm.oauth("google", open) }
+                        OAuthButton(R.string.auth_github, R.drawable.ic_github, "github" in state.providers,
+                            state.busy, Modifier.weight(1f)) { vm.oauth("github", open) }
+                    }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun OAuthButton(
+    label: Int, icon: Int, enabled: Boolean, busy: Boolean, modifier: Modifier = Modifier,
+    colorful: Boolean = false, onClick: () -> Unit,
+) {
+    OutlinedButton(
+        onClick, modifier.heightIn(min = 52.dp), enabled = enabled && !busy,
+        shape = RoundedCornerShape(12.dp),
+    ) {
+        Icon(painterResource(icon), null, Modifier.size(18.dp),
+            tint = if (colorful) Color.Unspecified else LocalContentColor.current)
+        Spacer(Modifier.width(6.dp))
+        Column {
+            Text(stringResource(label), fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+            if (!enabled) Text(stringResource(R.string.auth_provider_soon), fontSize = 9.sp,
+                color = MaterialTheme.colorScheme.primary, maxLines = 1)
         }
     }
 }
@@ -270,6 +301,7 @@ private fun errorText(error: AuthError?) = when (error) {
     AuthError.PendingEdits -> R.string.err_pending_owner
     AuthError.RateLimit -> R.string.auth_wait
     AuthError.ConfirmEmail -> R.string.auth_confirm_first
+    AuthError.Provider -> R.string.auth_provider_error
     else -> R.string.err_unknown
 }
 
