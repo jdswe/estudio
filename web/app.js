@@ -1497,8 +1497,6 @@
   var Chat = { msgs: JSON.parse(LS.getItem("es.chat") || "[]"), busy: false, file: null, open: false };
   function chatSave() { if (Chat.msgs.length > 80) Chat.msgs = Chat.msgs.slice(firstUserText(Chat.msgs.length - 60)); LS.setItem("es.chat", JSON.stringify(Chat.msgs)); }
   function firstUserText(from) { for (var i = Math.max(0, from); i < Chat.msgs.length; i++) { var m = Chat.msgs[i]; if (m.role === "user" && !(Array.isArray(m.content) && m.content[0] && m.content[0].type === "tool_result")) return i; } return 0; }
-  var AI_NAMES = { groq: "Groq", gemini: "Gemini", claude: "Claude Haiku" };
-  function aiProvider() { return "groq"; }
   function bitContext() {
     var now = new Date(), lines = [];
     lines.push("Today: " + dkey() + " (" + fmt(now, { weekday: "long" }) + "), time " + hm(now) + ", time zone " + (Intl.DateTimeFormat().resolvedOptions().timeZone || "") + ". App language: " + I18N.lang + ". Mode: " + (S().mode || "student") + "." + (firstName() ? " The user is called " + firstName() + ": call them that." : ""));
@@ -1597,13 +1595,13 @@
   // --- red ---
   function bitCall() {
     return Sync.refresh().then(function () {
-      return fetch(CFG.supabaseUrl + "/functions/v1/bit", { method: "POST", headers: { apikey: CFG.supabaseKey, Authorization: "Bearer " + Sync.session.access_token, "Content-Type": "application/json" }, body: JSON.stringify({ provider: aiProvider(), messages: Chat.msgs.filter(function (m) { return !m.local; }).map(function (m) { return { role: m.role, content: m.content }; }) }) });
+      return fetch(CFG.supabaseUrl + "/functions/v1/bit", { method: "POST", headers: { apikey: CFG.supabaseKey, Authorization: "Bearer " + Sync.session.access_token, "Content-Type": "application/json" }, body: JSON.stringify({ provider: "groq", messages: Chat.msgs.filter(function (m) { return !m.local; }).map(function (m) { return { role: m.role, content: m.content }; }) }) });
     }).then(function (r) { return r.json().then(function (j) { j._status = r.status; return j; }); });
   }
   function bitError(j) {
     var e = (j && j.error) || "net";
     var k = e === "missing_key" ? "bit_err_key" : e === "bad_key" ? "bit_err_badkey" : e === "rate_limited" ? "bit_err_rate" : e === "unauthorized" ? "bit_err_auth" : e === "too_long" ? "bit_err_long" : (j && j._status === 404) ? "bit_err_deploy" : "bit_err";
-    Chat.msgs.push({ role: "assistant", local: true, content: [{ type: "text", text: T(k, { p: { groq: "GROQ_API_KEY", gemini: "GEMINI_API_KEY", claude: "ANTHROPIC_API_KEY" }[aiProvider()] }) }] });
+    Chat.msgs.push({ role: "assistant", local: true, content: [{ type: "text", text: T(k, { p: "GROQ_API_KEY" }) }] });
   }
   function bitLoop(rounds) {
     return bitCall().then(function (j) {
@@ -1699,7 +1697,7 @@
     var file = e.target.files[0]; e.target.value = "";
     if (file.size > 15 * 1024 * 1024) { toast(T("bit_err_long")); return; }
     toast(T("bit_reading"));
-    readFile(file).then(function (txt) { txt = String(txt || "").trim(); if (!txt) { toast(T("bit_no_text"), 3500); return; } var lim = aiProvider() === "groq" ? 14000 : 150000; if (txt.length > lim) toast(T("bit_cut"), 4000); Chat.file = { name: file.name, text: txt.slice(0, lim) }; drawChat(); }).catch(function () { toast(T("bit_no_text"), 3500); });
+    readFile(file).then(function (txt) { txt = String(txt || "").trim(); if (!txt) { toast(T("bit_no_text"), 3500); return; } var lim = 14000; if (txt.length > lim) toast(T("bit_cut"), 4000); Chat.file = { name: file.name, text: txt.slice(0, lim) }; drawChat(); }).catch(function () { toast(T("bit_no_text"), 3500); });
   });
   function bitAction(a, el) {
     switch (a) {
@@ -1712,8 +1710,6 @@
       case "ask-bit-note":
         var n = Store.get(noteSel); if (!n) return true;
         toggleChat(true); Chat.file = { name: (n.data.title || T("untitled")) + ".md", text: n.data.body || "" }; drawChat(); return true;
-      case "ai-swap": var ord = ["groq", "gemini", "claude"]; LS.setItem("es.ai", ord[(ord.indexOf(aiProvider()) + 1) % 3]); drawChat(); toast(AI_NAMES[aiProvider()] + " ✓"); return true;
-      case "set-ai": LS.setItem("es.ai", el.getAttribute("data-p")); render(); drawChat(); return true;
     }
     return false;
   }
