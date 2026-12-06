@@ -19,25 +19,11 @@
     var h = Array.prototype.map.call(b, function (x) { return (x + 256).toString(16).slice(1); }).join("");
     return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20);
   }
-  function pad(n) { return (n < 10 ? "0" : "") + n; }
-  function dkey(d) { d = d || new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
-  function hm(d) { return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
-  function parseDay(k) { var p = k.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
-  function addDays(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
-  function mmss(ms) { var s = Math.max(0, Math.round(ms / 1000)); return pad(Math.floor(s / 60)) + ":" + pad(s % 60); }
-  function toMin(t) { var p = (t || "0:0").split(":"); return +p[0] * 60 + +p[1]; }
-  function fromMin(m) { m = Math.max(0, Math.min(1439, Math.round(m))); return pad(Math.floor(m / 60)) + ":" + pad(m % 60); }
-  function dur(min) { var h = Math.floor(min / 60), m = Math.round(min % 60); return (h ? h + " h" + (m ? " " : "") : "") + (m || !h ? m + " min" : ""); }
-  function fmt(d, o) { try { return d.toLocaleDateString(I18N.locale(), o); } catch (e) { return d.toDateString(); } }
-  function dayName(d, style) { return fmt(d, { weekday: style || "long" }); }
-  function longDate(d) { return fmt(d, { weekday: "long", day: "numeric", month: "long" }); }
-  function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
-  function relDay(k) {
-    var diff = Math.round((parseDay(k) - parseDay(dkey())) / 864e5);
-    if (diff === 0) return T("today"); if (diff === 1) return T("tomorrow"); if (diff === -1) return T("yesterday");
-    if (diff > 1 && diff < 7) return cap(dayName(parseDay(k)));
-    return fmt(parseDay(k), { day: "numeric", month: "short" });
-  }
+  // Dates and times live in util.js (window.U).
+  var pad = U.pad, dkey = U.dkey, hm = U.hm, parseDay = U.parseDay, addDays = U.addDays, mmss = U.mmss,
+    toMin = U.toMin, fromMin = U.fromMin, dur = U.dur, fmt = U.fmt, dayName = U.dayName,
+    longDate = U.longDate, cap = U.cap, relDay = U.relDay;
+
   function toast(msg, ms) {
     var t = $("#toast"); t.textContent = msg; t.classList.remove("hidden");
     clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.add("hidden"); }, ms || 2600);
