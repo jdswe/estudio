@@ -22,6 +22,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 - Android CI: unit tests, lint (warnings as errors) and a debug APK on every PR
 
 ### Fixed
+- Live radio no longer adds a second header control with the track name: the usual equalizer stays, the active station toggles off from the music panel and a Stop radio button appears there (#97).
 - Sidebar links, including Music, now show the pointer cursor (#92).
 - Android stays vertical on phones, whatever the device orientation is (#68).
 - Android: the predictive-back preview is disabled so switching tabs and going back never draws two screens at once (#57).

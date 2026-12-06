@@ -322,16 +322,9 @@ input[type=checkbox].sw:focus{box-shadow:0 0 0 3px var(--accent-soft)}
   background:var(--text);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:550;font-size:13.5px;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:up .25s}
 .confetti{position:fixed;top:-12px;width:9px;height:9px;z-index:90;pointer-events:none;border-radius:2px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
-.radio{position:relative;flex:0 1 220px;width:min(220px,24vw);min-width:0;border-radius:999px;overflow:hidden;background:var(--surface-2);border:1px solid var(--border);box-shadow:none;transition:width .2s,border-radius .2s}
-.radio-bar{display:flex;align-items:center;gap:4px;height:36px;padding:0 3px 0 10px;font-size:13px;font-weight:550}
-.radio-eq{flex:none;display:flex}
-.radio-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.radio-bar .btn{border-radius:50%!important}
 /* Audio keeps playing while the video is tucked away. */
 #radioFrame{position:relative;height:0;overflow:hidden}
-.radio iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
-@media (max-width:900px){.radio{flex:0 1 132px;width:min(132px,28vw)}}
-@media (max-width:420px){.radio{flex:0 0 72px;width:72px}.radio-t{display:none}.radio-bar{justify-content:space-around;gap:2px;padding:0 3px}.radio-bar .btn{width:26px;height:26px;padding:0}}
+#radioFrame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
 
 /* ---------- inicio de sesión ---------- */
 .auth{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);background:var(--bg)}
