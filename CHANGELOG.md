@@ -37,6 +37,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 ### Changed
 - Android now stops lofi playback and resets the focus timer after a successful sign-out (#89).
 - Removed the dead AI provider switcher (`ai-swap`, `set-ai`, `es.ai`); Bit always uses Groq (#39).
+- The web toast, modal and confirm dialog helpers live in `web/ui.js` (#21).
 - The web theme helpers live in `web/theme.js`, a fourth step of splitting `app.js` (#21).
 - The web icon set lives in `web/icons.js`, a third step of splitting `app.js` (#21).
 - The web date and time helpers live in `web/util.js`, a second step of splitting `app.js` (#21).
