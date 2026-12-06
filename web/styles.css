@@ -330,9 +330,7 @@ input[type=checkbox].sw:focus{box-shadow:0 0 0 3px var(--accent-soft)}
 /* Audio keeps playing while the video is tucked away. */
 #radioFrame{position:relative;height:0;overflow:hidden}
 .radio iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
-.radio.big{position:fixed;right:20px;bottom:20px;z-index:60;width:min(360px,calc(100vw - 32px));border-radius:16px;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 12px 32px rgba(0,0,0,.35)}
-.radio.big #radioFrame{height:auto;aspect-ratio:16/9}
-@media (max-width:900px){.radio{flex:0 1 132px;width:min(132px,28vw)}.radio.big{right:12px;left:12px;bottom:calc(76px + var(--safe-bot));width:auto}}
+@media (max-width:900px){.radio{flex:0 1 132px;width:min(132px,28vw)}}
 @media (max-width:420px){.radio{flex:0 0 72px;width:72px}.radio-t{display:none}.radio-bar{justify-content:space-around;gap:2px;padding:0 3px}.radio-bar .btn{width:26px;height:26px;padding:0}}
 
 /* ---------- inicio de sesión ---------- */
