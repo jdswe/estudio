@@ -21,6 +21,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 - Android CI: unit tests, lint (warnings as errors) and a debug APK on every PR
 
 ### Fixed
+- Android Bit now uses the synced preferred name in context and refreshes it during ongoing chats (#91).
 - Android stays vertical on phones, whatever the device orientation is (#68).
 - Android: the predictive-back preview is disabled so switching tabs and going back never draws two screens at once (#57).
 - Password label now says 8 characters, matching the validation (#49).
