@@ -18,7 +18,10 @@
    - Scopes: `web`, `android`, `bit`, `backend`, `ui`, `i18n`, `auth`, `sync`.
    - Breaking change: `feat(sync)!: …` plus a `BREAKING CHANGE:` footer.
 5. **Pull request** into `main` using the template, with `Closes #<issue>`. CI must pass.
-6. **Squash merge.** The PR title becomes the commit on `main`, so it must also follow Conventional Commits.
+6. **Keep the branch linear.** Rebase onto `main` instead of merging it:
+   `git fetch origin && git rebase origin/main`. A `git merge main` inside a feature branch
+   creates a merge commit that breaks the graph; `git pull` must use `--rebase`.
+7. **Squash merge.** The PR title becomes the commit on `main`, so it must also follow Conventional Commits.
 
 ## Definition of done
 
