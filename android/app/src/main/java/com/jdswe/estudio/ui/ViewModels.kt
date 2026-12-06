@@ -28,6 +28,7 @@ import com.jdswe.estudio.domain.toSession
 import com.jdswe.estudio.domain.toSettings
 import com.jdswe.estudio.domain.toWeeklyClass
 import com.jdswe.estudio.domain.toTask
+import com.jdswe.estudio.domain.parseNotebookPages
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,6 +39,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
@@ -358,8 +360,16 @@ class FilesViewModel(private val repo: Repository) : ViewModel() {
     fun open(id: String) { _openId.value = id }
     fun close() { _openId.value = null }
 
-    fun save(noteId: String, title: String, body: String) = viewModelScope.launch {
-        repo.patch(noteId, mapOf("title" to JsonPrimitive(title.trim()), "body" to JsonPrimitive(body)))
+    fun save(noteId: String, title: String, body: String, kind: String) = viewModelScope.launch {
+        val source = when (kind) {
+            "diagram" -> "code" to JsonPrimitive(body)
+            "notebook" -> {
+                if (parseNotebookPages(body) == null) return@launch
+                "pages" to Json.parseToJsonElement(body)
+            }
+            else -> "body" to JsonPrimitive(body)
+        }
+        repo.patch(noteId, mapOf("title" to JsonPrimitive(title.trim()), source.first to source.second))
         repo.sync()
     }
 

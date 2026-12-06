@@ -190,10 +190,13 @@
     <string name="files_new">Nova nota</string>
     <string name="files_empty">Vazio. Crie uma nota com +.</string>
     <string name="files_body_hint">Escreva em Markdown…</string>
+    <string name="files_source_hint">Edite o código…</string>
     <string name="files_doc">Documento</string>
     <string name="files_board_web">Os quadros são desenhados na web.</string>
+    <string name="files_notebook_invalid">As páginas do caderno devem ser uma matriz JSON válida.</string>
     <string name="root_folder">Todos os arquivos</string>
     <string name="edit">Editar</string>
+    <string name="preview">Pré-visualizar</string>
     <string name="projects_title">Projetos</string>
     <string name="new_project">Novo projeto</string>
     <string name="project_name">Nome</string>
