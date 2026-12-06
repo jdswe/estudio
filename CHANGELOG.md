@@ -41,6 +41,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 - Android now stops lofi playback and resets the focus timer after a successful sign-out (#89).
 - Documented the framework-free modular JavaScript decision, including web state, hash routing and testing strategy (#80).
 - Removed the dead AI provider switcher (`ai-swap`, `set-ai`, `es.ai`); Bit always uses Groq (#39).
+- The web sound effects and notifications live in `web/sound.js`, a sixth step of splitting `app.js` (#21).
 - The web local store, settings and defaults live in `web/store.js`, a fifth step of splitting `app.js` (#21).
 - The web toast, modal and confirm dialog helpers live in `web/ui.js` (#21).
 - The web theme helpers live in `web/theme.js`, a fourth step of splitting `app.js` (#21).

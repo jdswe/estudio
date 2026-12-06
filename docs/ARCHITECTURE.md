@@ -43,9 +43,9 @@ Main `data` shapes:
 
 No build step, ES5 in a single IIFE:
 
-| Module (in `app.js`) | Responsibility |
+| Module | Responsibility |
 |---|---|
-| `Store` | local item store (localStorage `es.items`), dirty tracking |
+| `Store` (`store.js`) | local item store (localStorage `es.items`), dirty tracking, settings |
 | `Sync` | Supabase auth + push/pull |
 | `Timer` | pomodoro state machine |
 | `views.<route>` | one render function per screen, returns HTML |
@@ -85,7 +85,7 @@ Deno edge function. Receives Anthropic-style messages and tool definitions, call
 
 #### Context
 
-The web app is a static PWA hosted on GitHub Pages. It has no build step, and its service worker caches the app shell for offline use. `app.js` still owns several responsibilities—storage, sync, timer, views and actions—and is being split incrementally under issue #21. The Markdown, date/time, icon, theme, UI and local-store helpers have already been extracted;
+The web app is a static PWA hosted on GitHub Pages. It has no build step, and its service worker caches the app shell for offline use. `app.js` still owns several responsibilities—storage, sync, timer, views and actions—and is being split incrementally under issue #21. The Markdown, date/time, icon, theme, UI, store and sound helpers have already been extracted;
 
 The extracted files are currently classic scripts loaded in dependency order by `index.html`. Each uses an IIFE and, where needed, exposes a narrow API on `window`. They are responsibility-based modules, but they do **not** yet use native ES module `import`/`export` syntax.
 
