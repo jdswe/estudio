@@ -13,12 +13,6 @@
   // Version shown in Settings, read from the ?v= of this script so it never drifts.
   var APP_VERSION = (((document.querySelector('script[src*="app.js"]') || {}).src || "").match(/[?&]v=([\d.]+)/) || [, "dev"])[1];
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  function uid() {
-    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
-    var b = new Uint8Array(16); crypto.getRandomValues(b); b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
-    var h = Array.prototype.map.call(b, function (x) { return (x + 256).toString(16).slice(1); }).join("");
-    return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20);
-  }
   // Dates and times live in util.js (window.U).
   var pad = U.pad, dkey = U.dkey, hm = U.hm, parseDay = U.parseDay, addDays = U.addDays, mmss = U.mmss,
     toMin = U.toMin, fromMin = U.fromMin, dur = U.dur, fmt = U.fmt, dayName = U.dayName,
@@ -33,27 +27,8 @@
   $$("[data-icon]").forEach(function (el) { el.innerHTML = icon(el.getAttribute("data-icon")); });
 
   // ===================== almacenamiento local =====================
-  var Store = {
-    items: JSON.parse(LS.getItem("es.items") || "{}"),
-    dirty: JSON.parse(LS.getItem("es.dirty") || "{}"),
-    save: function () { LS.setItem("es.items", JSON.stringify(this.items)); LS.setItem("es.dirty", JSON.stringify(this.dirty)); },
-    list: function (kind) { var out = [], it = this.items; Object.keys(it).forEach(function (k) { if (it[k].kind === kind && !it[k].deleted) out.push(it[k]); }); return out; },
-    get: function (id) { var x = this.items[id]; return x && !x.deleted ? x : null; },
-    put: function (kind, data, id) {
-      id = id || uid();
-      this.items[id] = { id: id, kind: kind, data: data, deleted: false, updated_at: new Date().toISOString() };
-      this.dirty[id] = 1; this.save(); Sync.soon(); return this.items[id];
-    },
-    patch: function (id, ch) { var x = this.items[id]; if (!x) return; return this.put(x.kind, Object.assign({}, x.data, ch), id); },
-    remove: function (id) { var x = this.items[id]; if (!x) return; x.deleted = true; x.updated_at = new Date().toISOString(); this.dirty[id] = 1; this.save(); Sync.soon(); },
-    clear: function () { this.items = {}; this.dirty = {}; this.save(); LS.removeItem("es.lastPull"); LS.removeItem("es.timer"); LS.removeItem("es.notified"); }
-  };
-
-  var SETTINGS_ID = "00000000-0000-4000-8000-000000000001";
-  var DEFAULTS = { focus: 25, short: 5, long: 15, longEvery: 4, autoBreak: true, remindClass: 10, remindTask: 60, name: "", sound: true, goal: 8,
-    scene: "auto", petals: true, aodStyle: "paisaje", quotes: true, dayFrom: 7, dayTo: 23 };
-  function S() { var x = Store.get(SETTINGS_ID); return Object.assign({}, DEFAULTS, x ? x.data : {}); }
-  function setS(ch) { Store.put("setting", Object.assign(S(), ch), SETTINGS_ID); }
+  // The store, settings and defaults live in store.js (window.Store, S, setS, DEFAULTS).
+  var Store = window.Store, S = window.S, setS = window.setS, DEFAULTS = window.DEFAULTS;
 
   // ===================== tema =====================
   // Theme lives in theme.js (window.THEME).
@@ -174,6 +149,8 @@
       }).catch(function (e) { self.busy = false; self.setDot(self.session ? "err" : ""); console.warn("sync", e); });
     }
   };
+  // store.js triggers sync after every write.
+  window.Sync = Sync;
 
   // ===================== sonido / notificaciones =====================
   var audioCtx = null;
