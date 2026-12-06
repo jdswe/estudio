@@ -35,6 +35,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 - Auth hardening: 8-character password minimum and a documented checklist for leaked password protection, redirect allow-list, double email change confirmation and the SMTP sender (#44).
 
 ### Changed
+- The web Markdown renderer lives in its own module (`web/md.js`) as a first step of splitting `app.js` (#21).
 - Web end-to-end smoke tests with Playwright (routes at three widths, CRUD, pomodoro, Ctrl+K, XSS seeds) running in CI (#29).
 - Bit is told the name you set in the profile, and the profile field now asks how Bit should call you (#18).
 - Repository reorganized as a monorepo: `web/`, `android/`, `supabase/`, `docs/`
