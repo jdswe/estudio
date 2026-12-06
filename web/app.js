@@ -58,16 +58,9 @@
   function setS(ch) { Store.put("setting", Object.assign(S(), ch), SETTINGS_ID); }
 
   // ===================== tema =====================
-  function theme() { return LS.getItem("es.theme") || "system"; }
-  var BGS = ["plain", "grid", "dots"], ACCENTS = { violet: "#7c6cff", blue: "#3b82f6", teal: "#14b8a6", green: "#22c55e", orange: "#f97316", pink: "#ec4899" };
-  function bgName() { var b = LS.getItem("es.bg"); return BGS.indexOf(b) >= 0 ? b : "dots"; }
-  function accentName() { return LS.getItem("es.accent") || "violet"; }
-  function applyBg() {
-    var h = document.documentElement, b = bgName(); h.setAttribute("data-bg", b); h.setAttribute("data-accent", accentName());
-    var L = $("#bgLayer"); if (!L) return;
-    if (b === "landscape" && window.Scene) { var ph = Scene.phaseFor(new Date().getHours()); if (L.getAttribute("data-ph") !== ph) { L.setAttribute("data-ph", ph); L.innerHTML = '<div class="bg-scene">' + Scene.art("auto") + "</div>"; } }
-    else if (L.getAttribute("data-ph")) { L.removeAttribute("data-ph"); L.innerHTML = "<i></i><i></i><i></i>"; }
-  }
+  // Theme lives in theme.js (window.THEME).
+  var theme = THEME.theme, BGS = THEME.BGS, ACCENTS = THEME.ACCENTS, bgName = THEME.bgName,
+    accentName = THEME.accentName, applyBg = THEME.applyBg, applyTheme = THEME.applyTheme;
   // Sidebar that folds down to icons; the choice is remembered.
   function sideMini(on) {
     var h = document.documentElement; if (on === undefined) on = !h.classList.contains("side-mini");
@@ -91,13 +84,6 @@
     var order = eng ? ["inicio", "foco", "tareas", "proyectos", "notas", "calendario", "habitos"] : ["inicio", "foco", "tareas", "calendario", "proyectos", "notas", "habitos"];
     order.forEach(function (r) { var a = $('[data-route="' + r + '"]', nav); if (a) nav.appendChild(a); });
   }
-  function applyTheme() {
-    applyBg();
-    var t = theme(); if (t === "system") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-    document.documentElement.setAttribute("data-theme", t);
-    var m = $('meta[name="theme-color"]'); if (m) m.setAttribute("content", t === "light" ? "#f7f7f8" : "#09090b");
-  }
-  if (window.matchMedia) { try { matchMedia("(prefers-color-scheme: light)").addEventListener("change", applyTheme); } catch (e) { } }
 
   // ===================== cuenta y sincronización (Supabase) =====================
   var HOME_URL = location.origin + location.pathname;
