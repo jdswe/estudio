@@ -890,7 +890,7 @@
   }
   function musicUI() {
     var on = anyPlaying();
-    var b = $("#tbMusic"); if (b) { b.classList.toggle("on", on); b.innerHTML = on ? eqHTML() : icon("music"); }
+    var b = $("#tbMusic"); if (b) { b.classList.toggle("on", on); b.innerHTML = on ? eqHTML() : icon("music"); b.title = T("music"); b.setAttribute("aria-label", T("music")); b.setAttribute("aria-pressed", on ? "true" : "false"); }
     var pn = $("#musicPanel"); if (pn && panelOn) pn.innerHTML = panelHTML();
     var fp = $("#focusPlayer"); if (fp) fp.innerHTML = playerHTML(false);
     var r = $("#btnRain"); if (r) r.classList.toggle("on", Lofi.rain);
@@ -908,7 +908,7 @@
     if (Lofi.playing) Lofi.stop();
     radioIdx = i;
     fr.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + STATIONS[i][0] + '?autoplay=1&playsinline=1&enablejsapi=1" title="' + esc(STATIONS[i][2]) + '" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
-    $(".radio-t", box).textContent = STATIONS[i][1] + " · " + STATIONS[i][2]; $(".radio-eq", box).innerHTML = eqHTML(); radioBig(false);
+    $(".radio-t", box).textContent = STATIONS[i][1] + " · " + STATIONS[i][2]; box.title = STATIONS[i][1] + " · " + STATIONS[i][2]; box.setAttribute("aria-label", T("live_radio") + ": " + box.title); $(".radio-eq", box).innerHTML = eqHTML(); radioBig(false);
     box.classList.remove("hidden");
     var f = $("iframe", fr); f.addEventListener("load", function () { setTimeout(function () { radioCmd("setVolume", [Math.round(Lofi.volume * 100)]); }, 900); });
     musicUI();
@@ -918,7 +918,7 @@
     var box = $("#radio"); if (!box) return;
     if (on === undefined) on = !box.classList.contains("big");
     box.classList.toggle("big", on);
-    var b = $("#radioBig"); if (b) { b.innerHTML = icon(on ? "shrink" : "expand"); b.title = T(on ? "radio_small" : "radio_video"); }
+    var b = $("#radioBig"); if (b) { b.innerHTML = icon(on ? "shrink" : "expand"); b.title = T(on ? "radio_small" : "radio_video"); b.setAttribute("aria-label", b.title); b.setAttribute("aria-expanded", on ? "true" : "false"); }
   }
   function stopRadio() { radioIdx = -1; $("#radioFrame").innerHTML = ""; $("#radio").classList.add("hidden"); musicUI(); }
   function musicToggle() {
@@ -951,7 +951,8 @@
     $$("[data-route]").forEach(function (a) { var r = a.getAttribute("data-route"), lb = $(".lb", a); if (lb) lb.textContent = T(NAV[r]); a.setAttribute("aria-label", T(NAV[r])); });
     applyMode(); sideTitles();
     $("#navTools").textContent = T("tools"); var tbs = $("#tbSearch"); if (tbs) tbs.textContent = T("search"); $("#navMusic").textContent = T("music");
-    $("#radioClose").innerHTML = icon("x");
+    $("#radioClose").innerHTML = icon("x"); $("#radioClose").title = T("close"); $("#radioClose").setAttribute("aria-label", T("close"));
+    $("#radio").setAttribute("aria-label", T("live_radio"));
     var ses = Sync.session;
     $("#hAvatar").innerHTML = ses ? esc(initial()) : icon("user");
     $("#userCard").innerHTML = '<span class="avatar">' + (ses ? esc(initial()) : icon("user")) + '</span><span class="u"><b>' + esc(ses ? userName() || ses.user.email.split("@")[0] : T("guest_short")) + "</b><span>" + esc(ses ? ses.user.email : T("sign_in_btn")) + "</span></span>";
