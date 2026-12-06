@@ -322,17 +322,18 @@ input[type=checkbox].sw:focus{box-shadow:0 0 0 3px var(--accent-soft)}
   background:var(--text);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:550;font-size:13.5px;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:up .25s}
 .confetti{position:fixed;top:-12px;width:9px;height:9px;z-index:90;pointer-events:none;border-radius:2px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
-.radio{position:fixed;right:20px;bottom:20px;z-index:60;width:min(300px,calc(100vw - 32px));border-radius:999px;overflow:hidden;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--border);box-shadow:0 12px 32px rgba(0,0,0,.35);transition:width .2s,border-radius .2s}
-.radio-bar{display:flex;align-items:center;gap:8px;height:44px;padding:0 4px 0 14px;font-size:13px;font-weight:550}
+.radio{position:relative;flex:0 1 220px;width:min(220px,24vw);min-width:0;border-radius:999px;overflow:hidden;background:var(--surface-2);border:1px solid var(--border);box-shadow:none;transition:width .2s,border-radius .2s}
+.radio-bar{display:flex;align-items:center;gap:4px;height:36px;padding:0 3px 0 10px;font-size:13px;font-weight:550}
 .radio-eq{flex:none;display:flex}
 .radio-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .radio-bar .btn{border-radius:50%!important}
 /* Audio keeps playing while the video is tucked away. */
 #radioFrame{position:relative;height:0;overflow:hidden}
 .radio iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
-.radio.big{width:min(360px,calc(100vw - 32px));border-radius:16px}
+.radio.big{position:fixed;right:20px;bottom:20px;z-index:60;width:min(360px,calc(100vw - 32px));border-radius:16px;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 12px 32px rgba(0,0,0,.35)}
 .radio.big #radioFrame{height:auto;aspect-ratio:16/9}
-@media (max-width:900px){.radio{right:12px;left:12px;width:auto;bottom:calc(72px + var(--safe-bot,0px))}.radio.big{width:auto}}
+@media (max-width:900px){.radio{flex:0 1 132px;width:min(132px,28vw)}.radio.big{right:12px;left:12px;bottom:calc(76px + var(--safe-bot));width:auto}}
+@media (max-width:420px){.radio{flex:0 0 72px;width:72px}.radio-t{display:none}.radio-bar{justify-content:space-around;gap:2px;padding:0 3px}.radio-bar .btn{width:26px;height:26px;padding:0}}
 
 /* ---------- inicio de sesión ---------- */
 .auth{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);background:var(--bg)}
@@ -1092,7 +1093,6 @@ html[data-theme=dark] .g-val{stroke:#fff}
   .item .acts{opacity:1}
   .fab{display:grid;place-items:center;position:fixed;right:18px;bottom:calc(78px + var(--safe-bot));z-index:35;width:54px;height:54px;border-radius:16px;border:0;background:var(--accent);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.35)}
   .fab .icon{width:24px;height:24px}
-  .radio{bottom:calc(76px + var(--safe-bot));right:16px}
   .toast{bottom:calc(80px + var(--safe-bot))}
   .modal{align-items:flex-end;padding:0}
   .modal-card{border-radius:20px 20px 0 0;max-height:92vh;padding:20px 18px calc(20px + var(--safe-bot))}
