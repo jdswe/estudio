@@ -1,10 +1,24 @@
 const { test, expect } = require("@playwright/test");
 
-test("login keeps social providers disabled without an availability note", async ({ page }) => {
+const SESSION = {
+  access_token: "test-token",
+  refresh_token: "test-refresh",
+  expires_in: 3600,
+  user: { id: "00000000-0000-4000-8000-000000000009", email: "ana@example.com", user_metadata: { name: "Ana", lang: "en" } },
+};
+
+async function stubSettings(page, external) {
+  await page.route("**/auth/v1/settings", (route) => route.fulfill({ json: { external } }));
+}
+
+const provider = (page, name) => page.locator(`[data-action="oauth"][data-p="${name}"]`);
+
+test("login keeps unconfigured providers disabled without an availability note", async ({ page }) => {
+  await stubSettings(page, { google: false, github: false });
   await page.goto("/index.html");
   await expect(page.locator("#auth")).toBeVisible();
-  const google = page.locator('[data-auth-provider="google"]');
-  const github = page.locator('[data-auth-provider="github"]');
+  const google = provider(page, "google");
+  const github = provider(page, "github");
 
   await expect(google).toBeDisabled();
   await expect(github).toBeDisabled();
@@ -20,4 +34,48 @@ test("login keeps social providers disabled without an availability note", async
   await page.locator('[data-action="lang"][data-l="pt"]').click();
   await expect(github).toContainText("Em desenvolvimento");
   await expect(page.locator("#authProviderNote")).toHaveCount(0);
+});
+
+test("an enabled provider starts the OAuth flow with PKCE", async ({ page }) => {
+  await stubSettings(page, { google: true, github: false });
+  let authorize = null;
+  await page.route("**/auth/v1/authorize**", (route) => { authorize = route.request().url(); return route.abort(); });
+  await page.goto("/index.html");
+  const google = provider(page, "google");
+  await expect(google).toBeEnabled();
+  await expect(provider(page, "github")).toBeDisabled();
+
+  await google.click();
+  await expect.poll(() => authorize).not.toBeNull();
+  const u = new URL(authorize);
+  expect(u.searchParams.get("provider")).toBe("google");
+  expect(u.searchParams.get("code_challenge_method")).toBe("s256");
+  expect(u.searchParams.get("code_challenge")).toBeTruthy();
+  expect(u.searchParams.get("redirect_to")).toBe("http://127.0.0.1:4173/index.html");
+
+  await page.goto("/index.html");
+  const saved = await page.evaluate(() => JSON.parse(sessionStorage.getItem("es.oauth")));
+  expect(saved.provider).toBe("google");
+  expect(saved.verifier.length).toBeGreaterThanOrEqual(43);
+});
+
+test("an OAuth callback exchanges the code and opens the app", async ({ page }) => {
+  await stubSettings(page, { google: true, github: false });
+  await page.route(/\/auth\/v1\/token\?grant_type=pkce/, (route) => route.fulfill({ json: SESSION }));
+  await page.route("**/rest/v1/**", (route) => route.fulfill({ json: [] }));
+  await page.addInitScript(() => sessionStorage.setItem("es.oauth", JSON.stringify({ provider: "google", verifier: "v".repeat(43) })));
+
+  await page.goto("/index.html?code=abc");
+  await expect(page.locator("#app")).toBeVisible();
+  await expect(page.locator("#auth")).toBeHidden();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("es.session")).access_token)).toBe("test-token");
+  expect(new URL(page.url()).search).toBe("");
+});
+
+test("a provider error stays signed out and explains it", async ({ page }) => {
+  await stubSettings(page, { google: true, github: false });
+  await page.goto("/index.html?error=access_denied&error_description=denied");
+  await expect(page.locator("#auth")).toBeVisible();
+  await expect(page.locator("#toast")).toHaveText("Sign-in was cancelled.");
+  expect(new URL(page.url()).search).toBe("");
 });

@@ -13,6 +13,10 @@
   // Version shown in Settings, read from the ?v= of this script so it never drifts.
   var APP_VERSION = (((document.querySelector('script[src*="app.js"]') || {}).src || "").match(/[?&]v=([\d.]+)/) || [, "dev"])[1];
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function b64url(bytes) {
+    var s = ""; for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+    return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
   // Dates and times live in util.js (window.U).
   var pad = U.pad, dkey = U.dkey, hm = U.hm, parseDay = U.parseDay, addDays = U.addDays, mmss = U.mmss,
     toMin = U.toMin, fromMin = U.fromMin, dur = U.dur, fmt = U.fmt, dayName = U.dayName,
@@ -95,6 +99,48 @@
       return fetch(CFG.supabaseUrl + "/auth/v1/user", { headers: { apikey: CFG.supabaseKey, Authorization: "Bearer " + p.access_token } })
         .then(function (r) { if (!r.ok) throw new Error("bad link"); return r.json(); })
         .then(function (u) { self.keep({ access_token: p.access_token, refresh_token: p.refresh_token, expires_in: +p.expires_in || 3600, user: u }); self.lastPull = "1970-01-01T00:00:00Z"; });
+    },
+    // Which OAuth providers the Supabase project has enabled (public settings, anon key only).
+    providers: null, providersReq: null,
+    loadProviders: function () {
+      var self = this;
+      if (this.providersReq) return this.providersReq;
+      this.providersReq = fetch(CFG.supabaseUrl + "/auth/v1/settings", { headers: { apikey: CFG.supabaseKey } })
+        .then(function (r) { return r.ok ? r.json() : {}; })
+        .then(function (j) { self.providers = j.external || {}; return self.providers; })
+        .catch(function () { self.providers = {}; return self.providers; });
+      return this.providersReq;
+    },
+    // PKCE: the verifier never leaves the browser; only its SHA-256 challenge goes in the URL.
+    oauthStart: function (provider) {
+      var url = CFG.supabaseUrl + "/auth/v1/authorize?provider=" + encodeURIComponent(provider) + "&redirect_to=" + encodeURIComponent(HOME_URL);
+      if (!(window.crypto && crypto.subtle && crypto.getRandomValues && window.TextEncoder)) { location.href = url; return Promise.resolve(); }
+      var b = new Uint8Array(32); crypto.getRandomValues(b);
+      var verifier = b64url(b);
+      try { sessionStorage.setItem("es.oauth", JSON.stringify({ provider: provider, verifier: verifier })); } catch (e) { }
+      return crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)).then(function (buf) {
+        location.href = url + "&code_challenge=" + b64url(new Uint8Array(buf)) + "&code_challenge_method=s256";
+      });
+    },
+    oauthCallback: function () {
+      var self = this, q = new URLSearchParams(location.search);
+      var code = q.get("code"), errCode = q.get("error") || "", errDesc = q.get("error_description") || "";
+      if (!code && !errCode && !errDesc) return Promise.resolve(null);
+      history.replaceState(null, "", location.pathname);
+      var saved = {};
+      try { saved = JSON.parse(sessionStorage.getItem("es.oauth") || "{}"); sessionStorage.removeItem("es.oauth"); } catch (e) { }
+      if (errCode || errDesc) {
+        setTimeout(function () { toast(/access_denied|cancel/i.test(errCode + " " + errDesc) ? T("auth_cancelled") : T("auth_err"), 4500); }, 300);
+        return Promise.resolve(null);
+      }
+      if (!saved.verifier) {
+        setTimeout(function () { toast(T("auth_err"), 4500); }, 300);
+        return Promise.resolve(null);
+      }
+      return this.auth("token?grant_type=pkce", { auth_code: code, code_verifier: saved.verifier })
+        .then(function (j) { self.keep(j); self.setLang(I18N.lang); self.lastPull = "1970-01-01T00:00:00Z"; return self.run(); })
+        .then(function () { return "login"; })
+        .catch(function () { setTimeout(function () { toast(T("auth_err"), 4500); }, 300); return null; });
     },
     signOut: function () {
       if (this.session) fetch(CFG.supabaseUrl + "/auth/v1/logout", { method: "POST", headers: this.headers(true) }).catch(function () { });
@@ -365,18 +411,30 @@
     $("#auth").classList.add("hidden"); $("#auth").innerHTML = ""; $("#app").classList.remove("hidden"); appOn = true;
     syncLang(); chrome(); render(); Sync.run();
   }
+  function providerMark(p) {
+    return p === "google"
+      ? '<svg class="provider-mark" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.6-.1-3.1-.4-4.6H24v8.7h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-9 6.1-15.4Z"/><path fill="#34A853" d="M24 44c5.4 0 10-1.8 13.4-5l-6.6-5.1c-1.8 1.2-4.1 1.9-6.8 1.9-5.2 0-9.6-3.5-11.2-8.2H6v5.3C9.4 39.4 16.2 44 24 44Z"/><path fill="#FBBC05" d="M12.8 26.6c-.4-1.2-.7-2.6-.7-4s.3-2.8.7-4v-5.3H6.1C4.8 15.9 4 19.1 4 22.6s.8 6.7 2.1 9.3l5.2-4 1.5-1.3Z"/><path fill="#EA4335" d="M24 9.6c2.9 0 5.5 1 7.6 3l5.7-5.7C33.9 3.8 29.4 2 24 2 16.2 2 9.4 6.6 6.1 13.3l6.7 5.3c1.6-4.7 6-9 11.2-9Z"/></svg>'
+      : '<svg class="provider-mark github-mark" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.1 3.3 9.4 7.9 10.9.58.1.79-.25.79-.56v-2.02c-3.22.7-3.9-1.37-3.9-1.37-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.76 2.71 1.25 3.37.95.1-.74.4-1.25.73-1.54-2.57-.29-5.28-1.29-5.28-5.73 0-1.27.45-2.3 1.2-3.11-.12-.29-.52-1.47.11-3.06 0 0 .98-.31 3.2 1.19a11.2 11.2 0 0 1 5.82 0c2.22-1.5 3.2-1.19 3.2-1.19.63 1.59.23 2.77.11 3.06.75.81 1.2 1.84 1.2 3.11 0 4.45-2.72 5.44-5.3 5.73.42.36.78 1.06.78 2.14v3.18c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>';
+  }
+  function providerButton(p) {
+    return '<button type="button" class="auth-provider" data-action="oauth" data-p="' + p + '" disabled>' + providerMark(p) +
+      '<span class="provider-copy"><span class="provider-name">' + T("auth_" + p) + '</span><span class="provider-status">' + T("auth_provider_soon") + "</span></span></button>";
+  }
+  // Providers enabled in the Supabase project become real options; the rest stay disabled with a label.
+  function updateProviders() {
+    Sync.loadProviders().then(function (on) {
+      $$('[data-action="oauth"]').forEach(function (b) {
+        var ok = !!on[b.getAttribute("data-p")], st = $(".provider-status", b);
+        b.disabled = !ok;
+        if (st) { st.textContent = ok ? "" : T("auth_provider_soon"); st.hidden = ok; }
+      });
+    });
+  }
   function renderAuth(mode, notice) {
     authMode = mode; var up = mode === "up";
     var feats = [["focus", "feat_1"], ["calendar", "feat_2"], ["tasks", "feat_3"]].map(function (f) { return "<div>" + icon(f[0]) + T(f[1]) + "</div>"; }).join("");
     var langs = '<div class="seg">' + I18N.langs.map(function (l) { return '<button type="button" class="' + (I18N.lang === l[0] ? "on" : "") + '" data-action="lang" data-l="' + l[0] + '">' + l[1] + "</button>"; }).join("") + "</div>";
-    var providers = '<div class="auth-provider-grid">' +
-      '<button type="button" class="auth-provider" data-auth-provider="google" disabled>' +
-      '<svg class="provider-mark" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.6-.1-3.1-.4-4.6H24v8.7h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-9 6.1-15.4Z"/><path fill="#34A853" d="M24 44c5.4 0 10-1.8 13.4-5l-6.6-5.1c-1.8 1.2-4.1 1.9-6.8 1.9-5.2 0-9.6-3.5-11.2-8.2H6v5.3C9.4 39.4 16.2 44 24 44Z"/><path fill="#FBBC05" d="M12.8 26.6c-.4-1.2-.7-2.6-.7-4s.3-2.8.7-4v-5.3H6.1C4.8 15.9 4 19.1 4 22.6s.8 6.7 2.1 9.3l5.2-4 1.5-1.3Z"/><path fill="#EA4335" d="M24 9.6c2.9 0 5.5 1 7.6 3l5.7-5.7C33.9 3.8 29.4 2 24 2 16.2 2 9.4 6.6 6.1 13.3l6.7 5.3c1.6-4.7 6-9 11.2-9Z"/></svg>' +
-      '<span class="provider-copy"><span class="provider-name">' + T("auth_google") + '</span><span class="provider-status">' + T("auth_provider_soon") + "</span></span></button>" +
-      '<button type="button" class="auth-provider" data-auth-provider="github" disabled>' +
-      '<svg class="provider-mark github-mark" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.1 3.3 9.4 7.9 10.9.58.1.79-.25.79-.56v-2.02c-3.22.7-3.9-1.37-3.9-1.37-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.76 2.71 1.25 3.37.95.1-.74.4-1.25.73-1.54-2.57-.29-5.28-1.29-5.28-5.73 0-1.27.45-2.3 1.2-3.11-.12-.29-.52-1.47.11-3.06 0 0 .98-.31 3.2 1.19a11.2 11.2 0 0 1 5.82 0c2.22-1.5 3.2-1.19 3.2-1.19.63 1.59.23 2.77.11 3.06.75.81 1.2 1.84 1.2 3.11 0 4.45-2.72 5.44-5.3 5.73.42.36.78 1.06.78 2.14v3.18c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>' +
-      '<span class="provider-copy"><span class="provider-name">' + T("auth_github") + '</span><span class="provider-status">' + T("auth_provider_soon") + "</span></span></button></div>" +
-      '<div class="divider">' + T("or") + "</div>";
+    var providers = '<div class="auth-provider-grid">' + providerButton("google") + providerButton("github") + '</div><div class="divider">' + T("or") + "</div>";
     var body = notice ? '<div class="logo" style="width:44px;height:44px;border-radius:12px;margin-bottom:18px">' + icon("mail") + "</div><h1>" + notice.t + '</h1><p class="lead">' + notice.b + '</p><button type="button" class="btn primary lg block" data-action="auth-mode" data-m="in">' + T("back_login") + "</button>"
       : "<h1>" + T(up ? "auth_up_t" : "auth_in_t") + '</h1><p class="lead">' + T(up ? "auth_up_s" : "auth_in_s") + "</p>" +
       '<div class="seg"><button type="button" class="' + (up ? "" : "on") + '" data-action="auth-mode" data-m="in">' + T("login") + '</button><button type="button" class="' + (up ? "on" : "") + '" data-action="auth-mode" data-m="up">' + T("signup") + "</button></div>" + providers +
@@ -391,6 +449,7 @@
       "<div><h2>" + T("brand_head") + "</h2><p>" + T("brand_tag") + '</p><div class="feats">' + feats + "</div></div>" +
       '<div class="auth-preview">' + botSVG("happy") + '<div><div class="t" id="authClock">' + hm(new Date()) + '</div><div class="small" style="opacity:.7">' + T("auth_prev") + "</div></div></div></section>" +
       '<section class="auth-side"><div class="auth-top">' + langs + '</div><form class="auth-form" id="authForm" novalidate><div class="auth-mbrand"><span class="logo">' + icon("logo") + "</span>Estudio</div>" + body + "</form></section>";
+    updateProviders();
   }
   function doAuth() {
     var em = ($("#authEmail").value || "").trim(), pw = $("#authPw").value, nm = $("#authName") ? $("#authName").value.trim() : "", btn = $("#authSubmit");
@@ -406,12 +465,15 @@
     p.catch(function (err) { btn.disabled = false; toast(/invalid login/i.test(err.message) ? T("t_bad_login") : /not confirmed/i.test(err.message) ? T("t_confirm_first") : err.message, 4500); });
   }
   function enterApp() { LS.removeItem("es.guest"); showApp(); }
-  function readAuthRedirect() { // el enlace del correo vuelve con #access_token=...
-    var h = location.hash.slice(1); if (!/access_token=|error_description=/.test(h)) return Promise.resolve(null);
-    var p = {}; h.split("&").forEach(function (kv) { var i = kv.indexOf("="); p[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent((kv.slice(i + 1) || "").replace(/\+/g, " ")); });
-    history.replaceState(null, "", location.pathname + "#inicio");
-    if (p.error_description) { setTimeout(function () { toast(p.error_description, 5000); }, 300); return Promise.resolve(null); }
-    return Sync.fromRedirect(p).then(function () { return p.type || "login"; }).catch(function () { return null; });
+  function readAuthRedirect() { // OAuth vuelve con ?code=; el enlace del correo, con #access_token=...
+    return Sync.oauthCallback().then(function (type) {
+      if (type) return type;
+      var h = location.hash.slice(1); if (!/access_token=|error_description=/.test(h)) return null;
+      var p = {}; h.split("&").forEach(function (kv) { var i = kv.indexOf("="); p[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent((kv.slice(i + 1) || "").replace(/\+/g, " ")); });
+      history.replaceState(null, "", location.pathname + "#inicio");
+      if (p.error_description) { setTimeout(function () { toast(p.error_description, 5000); }, 300); return null; }
+      return Sync.fromRedirect(p).then(function () { return p.type || "login"; }).catch(function () { return null; });
+    });
   }
   function newPasswordForm() {
     openModal("<h2>" + T("new_pw_t") + '</h2><label class="f">' + T("password") + '</label><input id="npw" type="password" minlength="8" autocomplete="new-password">' +
@@ -1762,6 +1824,13 @@
     switch (a) {
       // cuenta
       case "auth-mode": renderAuth(el.getAttribute("data-m")); break;
+      case "oauth":
+        if (el.disabled) break;
+        var prov = el.getAttribute("data-p"), pst = $(".provider-status", el);
+        el.disabled = true;
+        if (pst) { pst.hidden = false; pst.textContent = T("auth_connecting"); }
+        Sync.oauthStart(prov).catch(function () { el.disabled = false; if (pst) pst.hidden = true; toast(T("auth_err")); });
+        break;
       case "pw-toggle": var pi = $("#authPw"); pi.type = pi.type === "password" ? "text" : "password"; el.textContent = T(pi.type === "password" ? "show" : "hide"); break;
       case "forgot":
         var fe = ($("#authEmail").value || "").trim(); if (!fe) { toast(T("need_email")); $("#authEmail").focus(); return; }
