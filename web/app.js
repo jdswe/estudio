@@ -418,7 +418,7 @@
     $("#landing").classList.remove("hidden"); renderLanding();
   }
   function langSeg() {
-    return '<div class="seg">' + I18N.langs.map(function (l) { return '<button type="button" class="' + (I18N.lang === l[0] ? "on" : "") + '" data-action="lang" data-l="' + l[0] + '">' + l[1] + "</button>"; }).join("") + "</div>";
+    return '<div class="seg">' + I18N.langs.map(function (l) { return '<button type="button" class="' + (I18N.lang === l[0] ? "on" : "") + '" aria-pressed="' + (I18N.lang === l[0]) + '" data-action="lang" data-l="' + l[0] + '">' + l[1] + "</button>"; }).join("") + "</div>";
   }
   // Public page for signed-out visitors; Android and signed-in web users never see it.
   function renderLanding() {
@@ -462,11 +462,11 @@
   function renderAuth(mode, notice) {
     authMode = mode; var up = mode === "up";
     var feats = [["focus", "feat_1"], ["calendar", "feat_2"], ["tasks", "feat_3"]].map(function (f) { return "<div>" + icon(f[0]) + T(f[1]) + "</div>"; }).join("");
-    var langs = '<div class="seg">' + I18N.langs.map(function (l) { return '<button type="button" class="' + (I18N.lang === l[0] ? "on" : "") + '" data-action="lang" data-l="' + l[0] + '">' + l[1] + "</button>"; }).join("") + "</div>";
+    var langs = '<div class="seg">' + I18N.langs.map(function (l) { return '<button type="button" class="' + (I18N.lang === l[0] ? "on" : "") + '" aria-pressed="' + (I18N.lang === l[0]) + '" data-action="lang" data-l="' + l[0] + '">' + l[1] + "</button>"; }).join("") + "</div>";
     var providers = '<div class="auth-provider-grid">' + providerButton("google") + providerButton("github") + '</div><div class="divider">' + T("or") + "</div>";
     var body = notice ? '<div class="logo" style="width:44px;height:44px;border-radius:12px;margin-bottom:18px">' + icon("mail") + "</div><h1>" + notice.t + '</h1><p class="lead">' + notice.b + '</p><button type="button" class="btn primary lg block" data-action="auth-mode" data-m="in">' + T("back_login") + "</button>"
       : "<h1>" + T(up ? "auth_up_t" : "auth_in_t") + '</h1><p class="lead">' + T(up ? "auth_up_s" : "auth_in_s") + "</p>" +
-      '<div class="seg"><button type="button" class="' + (up ? "" : "on") + '" data-action="auth-mode" data-m="in">' + T("login") + '</button><button type="button" class="' + (up ? "on" : "") + '" data-action="auth-mode" data-m="up">' + T("signup") + "</button></div>" + providers +
+      '<div class="seg"><button type="button" class="' + (up ? "" : "on") + '" aria-pressed="' + !up + '" data-action="auth-mode" data-m="in">' + T("login") + '</button><button type="button" class="' + (up ? "on" : "") + '" aria-pressed="' + up + '" data-action="auth-mode" data-m="up">' + T("signup") + "</button></div>" + providers +
       (up ? '<label class="f" for="authName">' + T("your_name") + '</label><div class="input-ic">' + icon("user") + '<input id="authName" autocomplete="name" maxlength="40"></div>' : "") +
       '<label class="f" for="authEmail">' + T("email") + '</label><div class="input-ic">' + icon("mail") + '<input id="authEmail" type="email" autocomplete="email" inputmode="email" placeholder="' + T("email_ph") + '"></div>' +
       '<label class="f" for="authPw">' + T("password") + '</label><div class="pw-wrap input-ic">' + icon("lock") + '<input id="authPw" type="password" minlength="8" autocomplete="' + (up ? "new-password" : "current-password") + '"><button type="button" data-action="pw-toggle">' + T("show") + "</button></div>" +

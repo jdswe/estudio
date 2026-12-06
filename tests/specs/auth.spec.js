@@ -30,6 +30,7 @@ test("a signed-out visitor sees the public landing first", async ({ page }) => {
 
   await page.locator('#landing [data-action="lang"][data-l="es"]').click();
   await expect(page.locator(".landing-copy h1")).toContainText("Estudia con foco");
+  await expect(page.locator('#landing [data-action="lang"][data-l="es"]')).toHaveAttribute("aria-pressed", "true");
 
   await head.locator('[data-action="landing-auth"][data-m="up"]').click();
   await expect(page.locator("#auth")).toBeVisible();
