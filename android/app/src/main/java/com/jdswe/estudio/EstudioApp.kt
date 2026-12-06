@@ -2,6 +2,7 @@ package com.jdswe.estudio
 
 import android.app.Application
 import android.content.Context
+import android.content.Intent
 import com.jdswe.estudio.data.BitChatStore
 import com.jdswe.estudio.data.FocusController
 import com.jdswe.estudio.data.audio.LofiPlayer
@@ -21,6 +22,24 @@ class AppContainer(app: Application) {
     val focus = FocusController(app, repository, app.getSharedPreferences("focus", Context.MODE_PRIVATE), scope)
     val lofi = LofiPlayer(app.getSharedPreferences("lofi", Context.MODE_PRIVATE))
     val bitChat = BitChatStore(app.getSharedPreferences("bit", Context.MODE_PRIVATE))
+    private val signOutCoordinator = SignOutCoordinator(repository::signOut) {
+        focus.reset()
+        lofi.pause()
+        app.stopService(Intent(app, LofiService::class.java))
+    }
+
+    suspend fun signOut(): Boolean = signOutCoordinator.signOut()
+}
+
+internal class SignOutCoordinator(
+    private val performSignOut: suspend () -> Boolean,
+    private val stopBackgroundWork: () -> Unit,
+) {
+    suspend fun signOut(): Boolean {
+        if (!performSignOut()) return false
+        stopBackgroundWork()
+        return true
+    }
 }
 
 class EstudioApp : Application() {
