@@ -908,17 +908,10 @@
     if (Lofi.playing) Lofi.stop();
     radioIdx = i;
     fr.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + STATIONS[i][0] + '?autoplay=1&playsinline=1&enablejsapi=1" title="' + esc(STATIONS[i][2]) + '" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
-    $(".radio-t", box).textContent = STATIONS[i][1] + " · " + STATIONS[i][2]; box.title = STATIONS[i][1] + " · " + STATIONS[i][2]; box.setAttribute("aria-label", T("live_radio") + ": " + box.title); $(".radio-eq", box).innerHTML = eqHTML(); radioBig(false);
+    $(".radio-t", box).textContent = STATIONS[i][1] + " · " + STATIONS[i][2]; box.title = STATIONS[i][1] + " · " + STATIONS[i][2]; box.setAttribute("aria-label", T("live_radio") + ": " + box.title); $(".radio-eq", box).innerHTML = eqHTML();
     box.classList.remove("hidden");
     var f = $("iframe", fr); f.addEventListener("load", function () { setTimeout(function () { radioCmd("setVolume", [Math.round(Lofi.volume * 100)]); }, 900); });
     musicUI();
-  }
-  // The live stream plays in a compact bar; the video only shows when expanded.
-  function radioBig(on) {
-    var box = $("#radio"); if (!box) return;
-    if (on === undefined) on = !box.classList.contains("big");
-    box.classList.toggle("big", on);
-    var b = $("#radioBig"); if (b) { b.innerHTML = icon(on ? "shrink" : "expand"); b.title = T(on ? "radio_small" : "radio_video"); b.setAttribute("aria-label", b.title); b.setAttribute("aria-expanded", on ? "true" : "false"); }
   }
   function stopRadio() { radioIdx = -1; $("#radioFrame").innerHTML = ""; $("#radio").classList.add("hidden"); musicUI(); }
   function musicToggle() {
@@ -1826,7 +1819,6 @@
       case "m-radio": playRadio(+el.getAttribute("data-i")); break;
       case "rain": Lofi.setRain(!Lofi.rain); musicUI(); break;
       case "radio": stopRadio(); break;
-      case "radio-big": radioBig(); break;
       case "tip-x": LS.setItem("es.tip." + el.getAttribute("data-k"), "1"); var tp = el.closest(".tip"); if (tp) tp.remove(); break;
       case "lang": I18N.set(el.getAttribute("data-l")); if (appOn) { setS({ lang: I18N.lang }); Sync.setLang(I18N.lang); chrome(); render(); } else renderAuth(authMode); break;
       case "theme": LS.setItem("es.theme", el.getAttribute("data-t")); applyTheme(); render(); break;

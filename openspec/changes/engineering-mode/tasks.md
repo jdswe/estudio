@@ -1,0 +1,19 @@
+- [ ] Audit the current Student/Engineer setting, including the missing Android selector, diagram templates and formats, note/board data, database kind constraint, sync mapping, Android Files and web CSP.
+- [ ] Choose and document the capability matrix for each language and diagram format; distinguish edit, preview, run and export.
+- [ ] Evaluate editor/rendering libraries for license, accessibility, offline operation, CSP, size, synchronization and Android/mobile support.
+- [ ] Define shared document metadata and backward-compatibility tests; retain existing `note`, `diagram` and `board` kinds unless a reviewed migration is necessary.
+- [ ] Design the cross-platform Engineering workspace, category navigation, empty states and mobile editing limits; use Android Account as the interaction reference, track overall parity in #87, and localize all UI in EN/ES/PT.
+- [ ] Add a Student/Engineer selector to Android Account preferences backed by the shared `setting.mode` field; preserve other settings, default to Student, sync changes, and use the selected mode in Bit's context.
+- [ ] Add Engineering categories and templates for algorithms/flow, software modeling, data modeling and UI/UX without moving or duplicating existing documents.
+- [ ] Improve Mermaid source editing, validation, preview and export; preserve unsupported source constructs and provide readable fallbacks.
+- [ ] Add visual editing for the explicitly supported diagram subset and tests proving source/visual round trips preserve content.
+- [ ] Add algorithm tracing with user-visible inputs, intermediate states, results and errors; do not execute arbitrary code as part of tracing.
+- [ ] Add user-supplied SQL/schema import and documented SQL export; validate locally and never connect to a database.
+- [ ] Integrate existing Excalidraw boards and decide, based on evaluation, whether draw.io import/export can be supported safely and losslessly.
+- [ ] Add a code document editor for Java, Python, C#, HTML, CSS, JavaScript and SQL with syntax highlighting, starter examples and correct source export extensions.
+- [ ] Add explicit per-language capability labels and disable unsupported preview/run actions.
+- [ ] Specify, threat-model and test the isolation boundary, execution limits, cancellation and output handling before enabling any runner.
+- [ ] Implement sandboxed HTML/CSS/JavaScript preview and only the additional isolated runtimes approved by the security evaluation.
+- [ ] Add Android workspace, preview and editing behavior with explicit mobile constraints; preserve source and metadata when saving.
+- [ ] Test cross-client sync, offline open/edit/export, malformed imports, unknown fields, accessibility, localization and narrow phone layouts.
+- [ ] Run focused web and Android tests, lint/build checks, and verify no account data or network access is available to untrusted execution.
