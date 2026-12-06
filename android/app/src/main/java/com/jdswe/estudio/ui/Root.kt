@@ -69,7 +69,13 @@ private enum class Tab(val route: String, @StringRes val label: Int, val icon: I
 
 /** Shows the login until there is a session, then the tabs. */
 @Composable
-fun EstudioRoot(repo: Repository, focus: FocusController, theme: ThemeChoice = ThemeChoice.System, onTheme: (ThemeChoice) -> Unit = {}) {
+fun EstudioRoot(
+    repo: Repository,
+    focus: FocusController,
+    theme: ThemeChoice = ThemeChoice.System,
+    onTheme: (ThemeChoice) -> Unit = {},
+    onSignOut: suspend () -> Boolean,
+) {
     val session by repo.session.collectAsState(initial = LOADING)
     val auth: AuthViewModel = viewModel(factory = viewModelFactory { initializer { AuthViewModel(repo) } })
     val form by auth.state.collectAsState()
@@ -79,7 +85,7 @@ fun EstudioRoot(repo: Repository, focus: FocusController, theme: ThemeChoice = T
             when {
                 session == LOADING -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                 session == null || form.busy -> LoginScreen(auth, signedIn = session != null)
-                else -> MainScreen(viewModel(factory = viewModelFactory { initializer { MainViewModel(repo) } }), repo, focus, theme, onTheme)
+                else -> MainScreen(viewModel(factory = viewModelFactory { initializer { MainViewModel(repo, onSignOut) } }), repo, focus, theme, onTheme)
             }
         }
         if (welcome) WelcomeOverlay { welcome = false }
