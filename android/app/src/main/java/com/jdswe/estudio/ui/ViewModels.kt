@@ -126,7 +126,8 @@ class AuthViewModel(private val repo: Repository) : ViewModel() {
 }
 
 /** Everything the signed-in screens read, plus the write actions they need. */
-class MainViewModel(private val repo: Repository) : ViewModel() {    private fun <T> stateOf(flow: kotlinx.coroutines.flow.Flow<T>, initial: T): StateFlow<T> =
+class MainViewModel(private val repo: Repository, private val signOutAction: suspend () -> Boolean) : ViewModel() {
+    private fun <T> stateOf(flow: Flow<T>, initial: T): StateFlow<T> =
         flow.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), initial)
 
     val classes = stateOf(repo.observe("class").map { rows -> rows.mapNotNull { it.toWeeklyClass() } }, emptyList())
@@ -190,7 +191,7 @@ class MainViewModel(private val repo: Repository) : ViewModel() {    private fun
     val signOutBlocked = _signOutBlocked.asStateFlow()
 
     fun signOut() = viewModelScope.launch {
-        _signOutBlocked.value = !repo.signOut()
+        _signOutBlocked.value = !signOutAction()
     }
 }
 

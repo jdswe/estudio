@@ -43,10 +43,11 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         themeChoice = ThemeChoice.fromTag(getSharedPreferences("appearance", MODE_PRIVATE).getString("theme", null))
-        val repo = (application as EstudioApp).container.repository
+        val container = (application as EstudioApp).container
+        val repo = container.repository
         setContent {
             EstudioTheme(dark = themeChoice.isDark(isSystemInDarkTheme())) {
-                EstudioRoot(repo, (application as EstudioApp).container.focus, themeChoice, ::changeTheme)
+                EstudioRoot(repo, container.focus, themeChoice, ::changeTheme, container::signOut)
             }
         }
     }
