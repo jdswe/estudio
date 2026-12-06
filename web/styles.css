@@ -339,8 +339,8 @@ input[type=checkbox].sw:focus{box-shadow:0 0 0 3px var(--accent-soft)}
 .feats div{display:flex;align-items:center;gap:12px;color:rgba(255,255,255,.86);font-weight:500}
 .feats .icon{width:34px;height:34px;padding:8px;border-radius:10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14)}
 .auth-preview{display:flex;gap:12px;align-items:center;padding:14px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(10px);max-width:360px}
-.auth-preview .t{font-size:30px;font-weight:300;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
-.auth-preview .bot{width:56px;height:56px}
+.auth-preview .t{font-size:30px;font-weight:300;letter-spacing:-.04em;font-variant-numeric:tabular-nums;animation:glow 5s ease-in-out infinite}
+.auth-preview .bot{width:56px;height:56px;animation:float 6s ease-in-out infinite}
 .auth-side{display:flex;flex-direction:column;padding:28px 32px}
 .auth-top{display:flex;justify-content:flex-end;gap:8px}
 .auth-form{width:100%;max-width:380px;margin:auto}
