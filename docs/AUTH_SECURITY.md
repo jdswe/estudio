@@ -49,11 +49,16 @@ Disabled providers stay visible but labelled as unavailable.
    ID and secret there. They are never committed to this repo.
 4. Add the app origins to **Authentication → URL Configuration** (Site URL and redirect
    allow-list): `https://jdswe.github.io/estudio/` and `http://localhost:3000/**` for
-   development. The web app redirects back to the page that started the flow.
+   development. The web app redirects back to the page that started the flow. For Android,
+   also allow `estudio://login-callback` (the scheme handled by `MainActivity`).
 
 The web flow uses PKCE: the verifier stays in `sessionStorage`, only its SHA-256 challenge
 travels in the authorize URL, and the callback exchanges the code for the session. Never log
 the code, the verifier or the resulting tokens.
+
+The Android flow uses PKCE too: the verifier is stored in the encrypted `SessionStore`, the
+browser returns through the `estudio://login-callback` deep link and the verifier is deleted
+as soon as the code is exchanged. The verifier is what makes a spoofed callback useless.
 
 ## Security checklist (hosted project)
 

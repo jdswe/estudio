@@ -1,5 +1,6 @@
 package com.jdswe.estudio.data
 
+import com.jdswe.estudio.data.auth.Pkce
 import com.jdswe.estudio.data.auth.Session
 import com.jdswe.estudio.data.auth.SessionStore
 import com.jdswe.estudio.data.local.ItemDao
@@ -92,6 +93,21 @@ class Repository(
     }
 
     suspend fun recover(email: String) = api.recover(email.trim())
+
+    /** Builds the provider URL and keeps the PKCE verifier on this device for the callback. */
+    suspend fun startOAuth(provider: String): String {
+        val verifier = Pkce.verifier()
+        sessions.saveOAuthVerifier(verifier)
+        return api.oauthUrl(provider, OAUTH_REDIRECT, Pkce.challenge(verifier))
+    }
+
+    /** Exchanges the deep-link code for a session; the verifier is single use. */
+    suspend fun completeOAuth(code: String) = mutex.withLock {
+        val verifier = sessions.takeOAuthVerifier() ?: throw IllegalStateException("Missing OAuth verifier")
+        acceptSession(api.exchangeOAuthCode(code, verifier))
+    }
+
+    suspend fun enabledProviders(): Set<String> = runCatching { api.oauthProviders() }.getOrDefault(emptySet())
 
     private suspend fun acceptSession(auth: AuthResponse) {
         val owner = sessions.pendingOwner()
@@ -327,6 +343,9 @@ class Repository(
     private fun parse(s: String): JsonObject = runCatching { json.parseToJsonElement(s).jsonObject }.getOrDefault(JsonObject(emptyMap()))
 
     companion object {
+        /** Must match the intent-filter in AndroidManifest.xml and the Supabase allow-list. */
+        const val OAUTH_REDIRECT = "estudio://login-callback"
+
         fun now(): String = Instant.now().toString()
 
         /** Postgres may send `+00:00` offsets; [Instant.parse] needs a `Z`. */

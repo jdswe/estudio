@@ -39,6 +39,7 @@ class SessionStore(private val context: Context) {
     private val sessionKey = stringPreferencesKey("session")
     private val pendingOwnerKey = stringPreferencesKey("pending_owner")
     private val lastPullKey = stringPreferencesKey("last_pull")
+    private val oauthKey = stringPreferencesKey("oauth_verifier")
     private val json = Json { ignoreUnknownKeys = true }
 
     val session: Flow<Session?> = context.store.data.map { prefs ->
@@ -68,6 +69,17 @@ class SessionStore(private val context: Context) {
 
     suspend fun setLastPull(value: String) {
         context.store.edit { it[lastPullKey] = value }
+    }
+
+    suspend fun saveOAuthVerifier(value: String) {
+        context.store.edit { it[oauthKey] = value }
+    }
+
+    /** Single use: reading the verifier removes it, so a replayed callback cannot reuse it. */
+    suspend fun takeOAuthVerifier(): String? {
+        var value: String? = null
+        context.store.edit { prefs -> value = prefs[oauthKey]; prefs.remove(oauthKey) }
+        return value
     }
 
     suspend fun clear() {

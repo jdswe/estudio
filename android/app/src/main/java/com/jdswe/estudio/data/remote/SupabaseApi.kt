@@ -15,11 +15,13 @@ import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
+import io.ktor.http.encodeURLParameter
 import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.JsonObject
@@ -113,6 +115,26 @@ class SupabaseApi(
             setBody(mapOf("email" to email))
         }.ensureOk()
     }
+
+    /** Providers enabled in the Supabase project (public settings endpoint, anon key only). */
+    suspend fun oauthProviders(): Set<String> {
+        val body = http.get("$baseUrl/auth/v1/settings") { keys() }.ensureOk().bodyAsText()
+        val external = runCatching { json.parseToJsonElement(body).jsonObject["external"]?.jsonObject }.getOrNull()
+            ?: return emptySet()
+        return external.filterValues { it.jsonPrimitive.booleanOrNull == true }.keys
+    }
+
+    fun oauthUrl(provider: String, redirectTo: String, challenge: String): String =
+        "$baseUrl/auth/v1/authorize?provider=${provider.encodeURLParameter()}" +
+            "&redirect_to=${redirectTo.encodeURLParameter()}" +
+            "&code_challenge=${challenge.encodeURLParameter()}&code_challenge_method=s256"
+
+    suspend fun exchangeOAuthCode(code: String, verifier: String): AuthResponse =
+        http.post("$baseUrl/auth/v1/token") {
+            keys(); parameter("grant_type", "pkce")
+            contentType(ContentType.Application.Json)
+            setBody(mapOf("auth_code" to code, "code_verifier" to verifier))
+        }.ensureOk().let { json.decodeFromString(AuthResponse.serializer(), it.bodyAsText()) }
 
     suspend fun refresh(refreshToken: String): AuthResponse =
         http.post("$baseUrl/auth/v1/token") {

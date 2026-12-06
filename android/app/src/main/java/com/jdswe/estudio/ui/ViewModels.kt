@@ -125,6 +125,29 @@ class AuthViewModel(private val repo: Repository) : ViewModel() {
             }
         }
     }
+
+    /** Handles the deep-link result: cancel stays silent, any other failure shows the generic error. */
+    fun oauthCallback(code: String?, error: String?) {
+        if (_state.value.busy) return
+        if (error != null) {
+            val cancelled = error.contains("access_denied", true) || error.contains("cancel", true)
+            _state.value = _state.value.copy(error = if (cancelled) null else AuthError.Unknown)
+            return
+        }
+        if (code == null) return
+        _state.value = _state.value.copy(busy = true, error = null)
+        viewModelScope.launch {
+            try {
+                repo.completeOAuth(code)
+                kotlinx.coroutines.delay(700)
+                _state.value = _state.value.copy(busy = false)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _state.value = _state.value.copy(busy = false, error = AuthError.Unknown)
+            }
+        }
+    }
 }
 
 /** Everything the signed-in screens read, plus the write actions they need. */
