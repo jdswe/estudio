@@ -5,6 +5,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 ## [Unreleased]
 
 ### Added
+- Web visitors without a session see a public landing page with Sign in and Create account, while returning users go straight to the app (#96).
 - Web OAuth sign-in with Google and GitHub through Supabase (PKCE), with provider availability detection and localized callback errors (#96).
 - Live-radio controls stay beside the profile in the web top bar instead of floating over the workspace (#97).
 - Android Files: Markdown notes render as previews, diagrams and notebooks get local visual previews, and editable source stays available without changing the shared item schema (#95).

@@ -131,16 +131,16 @@
       try { saved = JSON.parse(sessionStorage.getItem("es.oauth") || "{}"); sessionStorage.removeItem("es.oauth"); } catch (e) { }
       if (errCode || errDesc) {
         setTimeout(function () { toast(/access_denied|cancel/i.test(errCode + " " + errDesc) ? T("auth_cancelled") : T("auth_err"), 4500); }, 300);
-        return Promise.resolve(null);
+        return Promise.resolve("error");
       }
       if (!saved.verifier) {
         setTimeout(function () { toast(T("auth_err"), 4500); }, 300);
-        return Promise.resolve(null);
+        return Promise.resolve("error");
       }
       return this.auth("token?grant_type=pkce", { auth_code: code, code_verifier: saved.verifier })
         .then(function (j) { self.keep(j); self.setLang(I18N.lang); self.lastPull = "1970-01-01T00:00:00Z"; return self.run(); })
         .then(function () { return "login"; })
-        .catch(function () { setTimeout(function () { toast(T("auth_err"), 4500); }, 300); return null; });
+        .catch(function () { setTimeout(function () { toast(T("auth_err"), 4500); }, 300); return "error"; });
     },
     signOut: function () {
       if (this.session) fetch(CFG.supabaseUrl + "/auth/v1/logout", { method: "POST", headers: this.headers(true) }).catch(function () { });
@@ -405,11 +405,40 @@
   // ===================== pantalla de inicio de sesión =====================
   var authMode = "in", appOn = false;
   function showAuth(mode) {
-    appOn = false; $("#app").classList.add("hidden"); $("#auth").classList.remove("hidden"); renderAuth(mode || authMode);
+    appOn = false; $("#landing").classList.add("hidden"); $("#app").classList.add("hidden"); $("#auth").classList.remove("hidden"); renderAuth(mode || authMode);
   }
   function showApp() {
+    $("#landing").classList.add("hidden"); $("#landing").innerHTML = "";
     $("#auth").classList.add("hidden"); $("#auth").innerHTML = ""; $("#app").classList.remove("hidden"); appOn = true;
     syncLang(); chrome(); render(); Sync.run();
+  }
+  function showLanding() {
+    appOn = false;
+    $("#app").classList.add("hidden"); $("#auth").classList.add("hidden"); $("#auth").innerHTML = "";
+    $("#landing").classList.remove("hidden"); renderLanding();
+  }
+  function langSeg() {
+    return '<div class="seg">' + I18N.langs.map(function (l) { return '<button type="button" class="' + (I18N.lang === l[0] ? "on" : "") + '" data-action="lang" data-l="' + l[0] + '">' + l[1] + "</button>"; }).join("") + "</div>";
+  }
+  // Public page for signed-out visitors; Android and signed-in web users never see it.
+  function renderLanding() {
+    var feats = [["focus", "feat_1"], ["calendar", "feat_2"], ["tasks", "feat_3"]].map(function (f) {
+      return "<div>" + icon(f[0]) + "<span>" + T(f[1]) + "</span></div>";
+    }).join("");
+    $("#landing").innerHTML =
+      '<header class="landing-head"><span class="brand"><span class="logo">' + icon("logo") + "</span>Estudio</span>" +
+      '<div class="landing-actions">' + langSeg() +
+      '<button type="button" class="btn" data-action="landing-auth" data-m="in">' + T("login") + "</button>" +
+      '<button type="button" class="btn primary" data-action="landing-auth" data-m="up">' + T("signup") + "</button></div></header>" +
+      '<main class="landing-hero"><section class="landing-copy">' +
+      "<h1>" + T("brand_head") + "</h1><p class=\"landing-sub\">" + T("brand_tag") + "</p>" +
+      '<div class="landing-cta"><button type="button" class="btn primary lg" data-action="landing-auth" data-m="up">' + T("signup") + icon("arrow") + "</button>" +
+      '<button type="button" class="btn lg" data-action="landing-auth" data-m="in">' + T("login") + "</button></div>" +
+      '<div class="landing-feats">' + feats + "</div>" +
+      '<button type="button" class="linkbtn landing-guest" data-action="guest">' + T("offline") + "</button>" +
+      "</section><section class=\"landing-art\" aria-hidden=\"true\">" + botSVG("happy") +
+      '<div class="landing-card"><span class="landing-ring">25:00</span><div><b>' + T("focus") + "</b><span>" + T("auth_prev") + "</span></div></div>" +
+      "</section></main>";
   }
   function providerMark(p) {
     return p === "google"
@@ -471,8 +500,8 @@
       var h = location.hash.slice(1); if (!/access_token=|error_description=/.test(h)) return null;
       var p = {}; h.split("&").forEach(function (kv) { var i = kv.indexOf("="); p[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent((kv.slice(i + 1) || "").replace(/\+/g, " ")); });
       history.replaceState(null, "", location.pathname + "#inicio");
-      if (p.error_description) { setTimeout(function () { toast(p.error_description, 5000); }, 300); return null; }
-      return Sync.fromRedirect(p).then(function () { return p.type || "login"; }).catch(function () { return null; });
+      if (p.error_description) { setTimeout(function () { toast(/access_denied|cancel/i.test(p.error_description) ? T("auth_cancelled") : T("auth_err"), 4500); }, 300); return "error"; }
+      return Sync.fromRedirect(p).then(function () { return p.type || "login"; }).catch(function () { return "error"; });
     });
   }
   function newPasswordForm() {
@@ -1823,6 +1852,7 @@
     if (studyAction(a, el, id) || bitAction(a, el) || inkAction(a, el) || cmdAction(a, el)) return;
     switch (a) {
       // cuenta
+      case "landing-auth": showAuth(el.getAttribute("data-m") || "in"); break;
       case "auth-mode": renderAuth(el.getAttribute("data-m")); break;
       case "oauth":
         if (el.disabled) break;
@@ -1856,7 +1886,7 @@
       case "radio-stop": stopRadio(); break;
       case "rain": Lofi.setRain(!Lofi.rain); musicUI(); break;
       case "tip-x": LS.setItem("es.tip." + el.getAttribute("data-k"), "1"); var tp = el.closest(".tip"); if (tp) tp.remove(); break;
-      case "lang": I18N.set(el.getAttribute("data-l")); if (appOn) { setS({ lang: I18N.lang }); Sync.setLang(I18N.lang); chrome(); render(); } else renderAuth(authMode); break;
+      case "lang": I18N.set(el.getAttribute("data-l")); if (appOn) { setS({ lang: I18N.lang }); Sync.setLang(I18N.lang); chrome(); render(); } else if (!$("#landing").classList.contains("hidden")) renderLanding(); else renderAuth(authMode); break;
       case "theme": LS.setItem("es.theme", el.getAttribute("data-t")); applyTheme(); render(); break;
       case "set-sec": setSec = el.getAttribute("data-s"); LS.setItem("es.setsec", setSec); render(); break;
       case "set-mode": setS({ mode: el.getAttribute("data-m") }); applyMode(); render(); toast(T("mode_set", { m: T("mode_" + el.getAttribute("data-m")) })); break;
@@ -1982,6 +2012,7 @@
       showApp();
       if (type === "recovery") newPasswordForm();
       else if (type === "signup" || type === "magiclink") toast(T("confirmed"), 3500);
-    } else showAuth("in");
+    } else if (type) showAuth("in");
+    else showLanding();
   });
 })();

@@ -13,10 +13,32 @@ async function stubSettings(page, external) {
 
 const provider = (page, name) => page.locator(`[data-action="oauth"][data-p="${name}"]`);
 
+async function openAuth(page) {
+  await page.goto("/index.html");
+  await page.locator('.landing-head [data-action="landing-auth"][data-m="in"]').click();
+  await expect(page.locator("#auth")).toBeVisible();
+}
+
+test("a signed-out visitor sees the public landing first", async ({ page }) => {
+  await page.goto("/index.html");
+  await expect(page.locator("#landing")).toBeVisible();
+  await expect(page.locator("#auth")).toBeHidden();
+  const head = page.locator(".landing-head");
+  await expect(head.locator('[data-action="landing-auth"][data-m="in"]')).toBeVisible();
+  await expect(head.locator('[data-action="landing-auth"][data-m="up"]')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+  await page.locator('#landing [data-action="lang"][data-l="es"]').click();
+  await expect(page.locator(".landing-copy h1")).toContainText("Estudia con foco");
+
+  await head.locator('[data-action="landing-auth"][data-m="up"]').click();
+  await expect(page.locator("#auth")).toBeVisible();
+  await expect(page.locator("#authName")).toBeVisible();
+});
+
 test("login keeps unconfigured providers disabled without an availability note", async ({ page }) => {
   await stubSettings(page, { google: false, github: false });
-  await page.goto("/index.html");
-  await expect(page.locator("#auth")).toBeVisible();
+  await openAuth(page);
   const google = provider(page, "google");
   const github = provider(page, "github");
 
@@ -27,11 +49,11 @@ test("login keeps unconfigured providers disabled without an availability note",
   await expect(page.locator(".auth-foot")).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
-  await page.locator('[data-action="lang"][data-l="es"]').click();
+  await page.locator('#auth [data-action="lang"][data-l="es"]').click();
   await expect(google).toContainText("En desarrollo");
   await expect(page.locator("#authProviderNote")).toHaveCount(0);
 
-  await page.locator('[data-action="lang"][data-l="pt"]').click();
+  await page.locator('#auth [data-action="lang"][data-l="pt"]').click();
   await expect(github).toContainText("Em desenvolvimento");
   await expect(page.locator("#authProviderNote")).toHaveCount(0);
 });
@@ -40,7 +62,7 @@ test("an enabled provider starts the OAuth flow with PKCE", async ({ page }) => 
   await stubSettings(page, { google: true, github: false });
   let authorize = null;
   await page.route("**/auth/v1/authorize**", (route) => { authorize = route.request().url(); return route.abort(); });
-  await page.goto("/index.html");
+  await openAuth(page);
   const google = provider(page, "google");
   await expect(google).toBeEnabled();
   await expect(provider(page, "github")).toBeDisabled();
