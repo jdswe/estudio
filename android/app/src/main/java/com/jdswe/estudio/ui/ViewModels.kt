@@ -224,7 +224,7 @@ class CalendarViewModel(repo: Repository) : ViewModel() {
 /** Bit chat: the same `bit` Edge Function as the web, with its tool calls applied on the device. */
 class BitViewModel(private val repo: Repository, private val store: BitChatStore) : ViewModel() {
     private fun <T> stateOf(flow: Flow<T>, initial: T): StateFlow<T> =
-        flow.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), initial)
+        flow.stateIn(viewModelScope, SharingStarted.Eagerly, initial)
 
     private val _messages = MutableStateFlow(store.load())
     val messages = _messages.asStateFlow()
@@ -268,12 +268,26 @@ class BitViewModel(private val repo: Repository, private val store: BitChatStore
         return out.toString()
     }
 
+    private fun refreshContext() {
+        val content = history.firstOrNull()?.get("content") as? JsonArray ?: return
+        val first = content.firstOrNull() as? JsonObject ?: return
+        if (first["type"]?.jsonPrimitive?.contentOrNull != "text") return
+        history[0] = buildJsonObject {
+            put("role", "user")
+            put("content", buildJsonArray {
+                add(buildJsonObject { put("type", "text"); put("text", context()) })
+                content.drop(1).forEach { add(it) }
+            })
+        }
+    }
+
     fun send(text: String) {
         val t = text.trim()
         if (t.isEmpty() || _busy.value) return
         viewModelScope.launch {
             _busy.value = true; _error.value = null
             try {
+                refreshContext()
                 history += buildJsonObject {
                     put("role", "user")
                     put("content", buildJsonArray {
