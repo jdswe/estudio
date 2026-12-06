@@ -35,6 +35,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 - Auth hardening: 8-character password minimum and a documented checklist for leaked password protection, redirect allow-list, double email change confirmation and the SMTP sender (#44).
 
 ### Changed
+- Documented the framework-free modular JavaScript decision, including web state, hash routing and testing strategy (#80).
 - Removed the dead AI provider switcher (`ai-swap`, `set-ai`, `es.ai`); Bit always uses Groq (#39).
 - The web theme helpers live in `web/theme.js`, a fourth step of splitting `app.js` (#21).
 - The web icon set lives in `web/icons.js`, a third step of splitting `app.js` (#21).

@@ -51,4 +51,4 @@ docs/       Architecture and screenshots
 
 **Stack:** JavaScript · Kotlin · Supabase (Postgres, Auth, RLS) · Groq · GitHub Actions
 
-[Architecture](docs/ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+[Architecture](docs/ARCHITECTURE.md) · [Web architecture decision](docs/ARCHITECTURE.md#web-client-architecture-decision) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
