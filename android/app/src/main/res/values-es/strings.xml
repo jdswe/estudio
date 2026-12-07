@@ -153,6 +153,8 @@
     <string name="bit_hint">Escríbele a Bit…</string>
     <string name="bit_send">Enviar</string>
     <string name="bit_intro_short">Planea tu día, organiza tu programa del curso o escribe una nota.</string>
+    <string name="welcome_title">Hola, soy Bit</string>
+    <string name="welcome_subtitle">Tu compañero de estudio</string>
     <string name="bit_hello">¡Hola! Soy Bit. Cuéntame qué tienes que hacer y lo pongo en tus tareas, calendario o notas.</string>
     <string name="bit_new">Nuevo chat</string>
     <string name="bit_err">Bit no pudo responder ahora. Intenta de nuevo.</string>

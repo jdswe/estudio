@@ -45,3 +45,26 @@ test("live radio keeps a single music control in the top bar", async ({ page }) 
   await page.click('[data-action="radio-stop"]');
   await expect(page.locator("#tbMusic")).not.toHaveClass(/(?:^|\s)on(?:\s|$)/);
 });
+
+test("Bit welcome keeps its greeting and reveals the selected background", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.clock.install();
+  await page.addInitScript(() => localStorage.setItem("es.bg", "grid"));
+  await page.goto("/index.html");
+
+  const welcome = page.locator(".welcome");
+  await expect(welcome).toBeVisible();
+  await expect(welcome.locator(".welcome-title")).toContainText("Bit");
+  await expect(welcome.locator(".bot")).toHaveClass(/happy/);
+  await expect(welcome.locator(".wave-arm")).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-bg", "grid");
+  expect(await page.locator(".bg-layer").evaluate((el) => getComputedStyle(el).display)).toBe("block");
+  expect(await welcome.evaluate((el) => getComputedStyle(el).backgroundImage)).toContain("linear-gradient");
+
+  await page.keyboard.press("Enter");
+  await page.clock.fastForward(350);
+  await expect(welcome).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator(".welcome")).toHaveCount(0);
+  expect(errors, errors.join("\n")).toEqual([]);
+});
