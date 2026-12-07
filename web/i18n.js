@@ -225,6 +225,15 @@
   D.pt.legal_terms_b = "O Estudio é um app de estudos oferecido como está, sem garantia. Use de forma legal, mantenha seus próprios backups e não dependa dele para provas ou prazos legais. A música lofi é gerada no dispositivo; o rádio ao vivo e os links externos pertencem aos seus donos.";
   D.pt.legal_cookies = "Cookies";
   D.pt.legal_cookies_b = "O Estudio não usa cookies de publicidade ou rastreamento. Sua sessão e configurações ficam no armazenamento local do navegador, e o service worker guarda o app para funcionar offline. Ao limpar os dados do site, eles são removidos.";
+  D.en.made_in = "Made with ♥ in Colombia";
+  D.es.made_in = "Hecho con ♥ en Colombia";
+  D.pt.made_in = "Feito com ♥ na Colômbia";
+  D.en.footer_app = "App";
+  D.es.footer_app = "App";
+  D.pt.footer_app = "App";
+  D.en.footer_legal = "Legal";
+  D.es.footer_legal = "Legal";
+  D.pt.footer_legal = "Legal";
   var lang = localStorage.getItem("es.lang") || "en";
   if (!D[lang]) lang = "en";
   window.I18N = {

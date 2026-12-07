@@ -439,10 +439,15 @@
       "</section><section class=\"landing-art\" aria-hidden=\"true\">" + botSVG("happy") +
       '<div class="landing-card"><span class="landing-ring">25:00</span><div><b>' + T("focus") + "</b><span>" + T("auth_prev") + "</span></div></div>" +
       "</section></main>" +
-      '<footer class="landing-foot"><span class="landing-copy">© ' + new Date().getFullYear() + " Estudio</span>" +
-      '<div class="landing-foot-links">' +
-      ["privacy", "terms", "cookies"].map(function (k) { return '<button type="button" class="linkbtn" data-action="legal" data-k="' + k + '">' + T("legal_" + k) + "</button>"; }).join("") +
-      '<a class="linkbtn" href="https://github.com/jdswe/estudio" target="_blank" rel="noopener">GitHub</a></div></footer>';
+      '<footer class="landing-foot">' +
+      '<div class="landing-foot-brand"><span class="brand"><span class="logo">' + icon("logo") + "</span>Estudio</span></div>" +
+      '<div class="landing-foot-col"><b>' + T("footer_app") + "</b>" +
+      '<button type="button" class="linkbtn" data-action="landing-auth" data-m="in">' + T("login") + "</button>" +
+      '<button type="button" class="linkbtn" data-action="landing-auth" data-m="up">' + T("signup") + "</button>" +
+      '<button type="button" class="linkbtn" data-action="guest">' + T("offline") + "</button></div>" +
+      '<div class="landing-foot-col"><b>' + T("footer_legal") + "</b>" +
+      ["privacy", "terms", "cookies"].map(function (k) { return '<button type="button" class="linkbtn" data-action="legal" data-k="' + k + '">' + T("legal_" + k) + "</button>"; }).join("") + "</div>" +
+      '<div class="landing-foot-bottom"><span>© ' + new Date().getFullYear() + " Estudio</span><span>" + T("made_in") + "</span></div></footer>";
   }
   function providerMark(p) {
     return p === "google"
