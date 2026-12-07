@@ -51,6 +51,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 - Auth hardening: 8-character password minimum and a documented checklist for leaked password protection, redirect allow-list, double email change confirmation and the SMTP sender (#44).
 
 ### Changed
+- The web Supabase account and sync layer lives in `web/sync.js`, a seventh step of splitting `app.js` (#21).
 - The web landing uses the same violet, blue and pink glow as the sign-in panel, so it no longer looks flat in dark mode (#96).
 - Web: the public landing has a footer with privacy, terms and cookies notes, a tidier header and a scrollable sign-in screen with a link back to the landing (#96).
 - Android now stops lofi playback and resets the focus timer after a successful sign-out (#89).
