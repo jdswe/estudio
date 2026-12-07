@@ -27,7 +27,7 @@ for (const route of ROUTES) {
   });
 }
 
-test("live radio controls stay in the top bar on every viewport", async ({ page }) => {
+test("live radio keeps a single music control in the top bar", async ({ page }) => {
   await page.route("https://www.youtube-nocookie.com/**", (route) => route.abort());
   await seed(page);
   await open(page, "inicio");
@@ -36,13 +36,12 @@ test("live radio controls stay in the top bar on every viewport", async ({ page 
   await expect(page.locator("#tbMusic")).toHaveClass(/(?:^|\s)on(?:\s|$)/);
   await page.locator('[data-action="m-radio"]').first().click();
 
-  const radio = page.locator("#radio");
-  await expect(radio).toBeVisible();
-  await expect(page.locator(".h-right #radio")).toHaveCount(1);
-  expect(await radio.evaluate((el) => getComputedStyle(el).position)).toBe("relative");
+  // One control only: the usual equalizer, without the duplicated station pill.
+  await expect(page.locator(".h-right #tbMusic")).toHaveCount(1);
+  await expect(page.locator(".h-right .radio, .h-right .radio-bar, .h-right .radio-t")).toHaveCount(0);
+  await expect(page.locator("#tbMusic")).toHaveClass(/(?:^|\s)on(?:\s|$)/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
 
-  await page.click("#radioClose");
-  await expect(radio).toBeHidden();
+  await page.click('[data-action="radio-stop"]');
   await expect(page.locator("#tbMusic")).not.toHaveClass(/(?:^|\s)on(?:\s|$)/);
 });

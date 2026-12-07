@@ -885,7 +885,7 @@
     return '<div class="mp-head"><b>' + T("music") + '</b><button class="btn ghost icon-only small" data-action="music-panel">' + icon("x") + "</button></div>" +
       playerHTML(true) +
       '<div class="mp-sec">' + T("bit_tracks") + ' <span class="muted">· offline</span></div><div class="m-list">' + tr + "</div>" +
-      '<div class="mp-sec">' + T("live_radio") + ' <span class="muted">· YouTube</span></div><div class="m-list">' + st + "</div>" +
+      '<div class="mp-sec">' + T("live_radio") + ' <span class="muted">· YouTube</span>' + (radioIdx >= 0 ? '<button class="btn ghost small" data-action="radio-stop" style="margin-left:auto">' + icon("x") + T("radio_stop") + '</button>' : '') + '</div><div class="m-list">' + st + "</div>" +
       '<button class="btn ghost block' + (Lofi.rain ? " on" : "") + '" data-action="rain" style="margin-top:12px">' + icon("rain") + T("rain") + "</button>";
   }
   function musicUI() {
@@ -904,16 +904,14 @@
   }
   function radioCmd(func, args) { var f = $("#radioFrame iframe"); if (f) try { f.contentWindow.postMessage(JSON.stringify({ event: "command", func: func, args: args || [] }), "*"); } catch (e) { } }
   function playRadio(i) {
-    var box = $("#radio"), fr = $("#radioFrame");
+    var fr = $("#radioFrame");
     if (Lofi.playing) Lofi.stop();
     radioIdx = i;
     fr.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + STATIONS[i][0] + '?autoplay=1&playsinline=1&enablejsapi=1" title="' + esc(STATIONS[i][2]) + '" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
-    $(".radio-t", box).textContent = STATIONS[i][1] + " · " + STATIONS[i][2]; box.title = STATIONS[i][1] + " · " + STATIONS[i][2]; box.setAttribute("aria-label", T("live_radio") + ": " + box.title); $(".radio-eq", box).innerHTML = eqHTML();
-    box.classList.remove("hidden");
     var f = $("iframe", fr); f.addEventListener("load", function () { setTimeout(function () { radioCmd("setVolume", [Math.round(Lofi.volume * 100)]); }, 900); });
     musicUI();
   }
-  function stopRadio() { radioIdx = -1; $("#radioFrame").innerHTML = ""; $("#radio").classList.add("hidden"); musicUI(); }
+  function stopRadio() { radioIdx = -1; $("#radioFrame").innerHTML = ""; musicUI(); }
   function musicToggle() {
     if (radioIdx >= 0) { stopRadio(); return; }
     Lofi.toggle(); musicUI();
@@ -944,8 +942,6 @@
     $$("[data-route]").forEach(function (a) { var r = a.getAttribute("data-route"), lb = $(".lb", a); if (lb) lb.textContent = T(NAV[r]); a.setAttribute("aria-label", T(NAV[r])); });
     applyMode(); sideTitles();
     $("#navTools").textContent = T("tools"); var tbs = $("#tbSearch"); if (tbs) tbs.textContent = T("search"); $("#navMusic").textContent = T("music");
-    $("#radioClose").innerHTML = icon("x"); $("#radioClose").title = T("close"); $("#radioClose").setAttribute("aria-label", T("close"));
-    $("#radio").setAttribute("aria-label", T("live_radio"));
     var ses = Sync.session;
     $("#hAvatar").innerHTML = ses ? esc(initial()) : icon("user");
     $("#userCard").innerHTML = '<span class="avatar">' + (ses ? esc(initial()) : icon("user")) + '</span><span class="u"><b>' + esc(ses ? userName() || ses.user.email.split("@")[0] : T("guest_short")) + "</b><span>" + esc(ses ? ses.user.email : T("sign_in_btn")) + "</span></span>";
@@ -1816,9 +1812,9 @@
       case "m-prev": musicStep(-1); break;
       case "m-next": musicStep(1); break;
       case "m-track": if (radioIdx >= 0) stopRadio(); Lofi.setTrack(+el.getAttribute("data-i")); if (!Lofi.playing) Lofi.play(); saveMusic(); musicUI(); break;
-      case "m-radio": playRadio(+el.getAttribute("data-i")); break;
+      case "m-radio": if (radioIdx === +el.getAttribute("data-i")) stopRadio(); else playRadio(+el.getAttribute("data-i")); break;
+      case "radio-stop": stopRadio(); break;
       case "rain": Lofi.setRain(!Lofi.rain); musicUI(); break;
-      case "radio": stopRadio(); break;
       case "tip-x": LS.setItem("es.tip." + el.getAttribute("data-k"), "1"); var tp = el.closest(".tip"); if (tp) tp.remove(); break;
       case "lang": I18N.set(el.getAttribute("data-l")); if (appOn) { setS({ lang: I18N.lang }); Sync.setLang(I18N.lang); chrome(); render(); } else renderAuth(authMode); break;
       case "theme": LS.setItem("es.theme", el.getAttribute("data-t")); applyTheme(); render(); break;
