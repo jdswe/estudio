@@ -63,6 +63,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 
 ### Changed
 - Android Account preferences use the app palette for the selected option and a soft icon tile instead of the default gray segmented buttons (#87).
+- The web Google Calendar links and the .ics export live in `web/ics.js`, an eleventh step of splitting `app.js` (#21).
 - The web Bit mascot, its moods, welcome and pointer gaze live in `web/bit.js`, a tenth step of splitting `app.js` (#21).
 - The web music player and panel live in `web/music.js`, a ninth step of splitting `app.js` (#21), and the shared HTML escaper moved to `web/util.js`.
 - The web pomodoro timer lives in `web/timer.js`, an eighth step of splitting `app.js` (#21).
