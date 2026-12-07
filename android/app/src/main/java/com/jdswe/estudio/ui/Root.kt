@@ -3,15 +3,22 @@ package com.jdswe.estudio.ui
 import androidx.annotation.StringRes
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Home
@@ -36,9 +43,17 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -96,20 +111,85 @@ fun EstudioRoot(
 @Composable
 private fun WelcomeOverlay(onDone: () -> Unit) {
     val context = LocalContext.current
+    val focusRequester = remember { FocusRequester() }
+    val accent = MaterialTheme.colorScheme.primary
+    val background = MaterialTheme.colorScheme.background
+    val surface = MaterialTheme.colorScheme.surface
+    val outline = MaterialTheme.colorScheme.outlineVariant
     val reduced = remember {
         android.provider.Settings.Global.getFloat(
             context.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f,
         ) == 0f
     }
-    LaunchedEffect(Unit) { delay(if (reduced) 800 else 1600); onDone() }
+    LaunchedEffect(focusRequester) {
+        focusRequester.requestFocus()
+        delay(if (reduced) 800 else 1600)
+        onDone()
+    }
     Box(
-        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).clickable { onDone() },
+        Modifier.fillMaxSize()
+            .background(Brush.radialGradient(listOf(accent.copy(alpha = 0.18f), background)))
+            .clickable { onDone() }
+            .onPreviewKeyEvent { event ->
+                if (event.type == KeyEventType.KeyDown) {
+                    onDone()
+                    true
+                } else {
+                    false
+                }
+            }
+            .focusRequester(focusRequester)
+            .focusable(),
         contentAlignment = Alignment.Center,
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Bit(BitMood.Happy, Modifier.size(140.dp))
+        WelcomeDots(accent)
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 24.dp).widthIn(max = 380.dp)
+                .clip(RoundedCornerShape(32.dp))
+                .background(surface.copy(alpha = 0.82f))
+                .border(1.dp, outline.copy(alpha = 0.75f), RoundedCornerShape(32.dp))
+                .padding(horizontal = 24.dp, vertical = 30.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(Modifier.size(184.dp), contentAlignment = Alignment.Center) {
+                Box(
+                    Modifier.size(176.dp)
+                        .background(Brush.radialGradient(listOf(accent.copy(alpha = 0.22f), Color.Transparent)), CircleShape),
+                )
+                Bit(BitMood.Happy, Modifier.size(156.dp), waving = !reduced)
+            }
             Spacer(Modifier.height(12.dp))
-            Text("Estudio", fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+            Text(
+                stringResource(R.string.welcome_title),
+                fontSize = 27.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = (-0.7).sp,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                stringResource(R.string.welcome_subtitle),
+                fontSize = 14.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun WelcomeDots(color: Color) {
+    val dotColor = color.copy(alpha = 0.13f)
+    Canvas(Modifier.fillMaxSize()) {
+        val spacing = 26.dp.toPx()
+        val radius = 1.2.dp.toPx()
+        var y = spacing / 2f
+        while (y < size.height) {
+            var x = spacing / 2f
+            while (x < size.width) {
+                drawCircle(dotColor, radius, Offset(x, y))
+                x += spacing
+            }
+            y += spacing
         }
     }
 }

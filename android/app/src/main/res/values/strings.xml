@@ -154,6 +154,8 @@
     <string name="bit_hint">Message Bit…</string>
     <string name="bit_send">Send</string>
     <string name="bit_intro_short">Plan your day, organize a syllabus or write a note.</string>
+    <string name="welcome_title">Hi, I’m Bit</string>
+    <string name="welcome_subtitle">Your calm study companion</string>
     <string name="bit_hello">Hi! I\'m Bit. Tell me what you have to do and I\'ll put it in your tasks, calendar or notes.</string>
     <string name="bit_new">New chat</string>
     <string name="bit_err">Bit couldn\'t answer right now. Try again.</string>

@@ -179,6 +179,7 @@
       '<path class="mouth-normal" d="M52 68 q8 5 16 0" fill="none" stroke="#c4b5fd" stroke-width="3" stroke-linecap="round"/><path class="mouth-happy" d="M50 66 q10 10 20 0 z" fill="#f0abfc"/>' +
       '<g class="headset"><path d="M14 58 q0 -46 46 -46 q46 0 46 46" fill="none" stroke="#e4e4e7" stroke-width="4"/><rect x="8" y="50" width="12" height="22" rx="5" fill="#e4e4e7"/><rect x="100" y="50" width="12" height="22" rx="5" fill="#e4e4e7"/></g>' +
       '<rect x="8" y="52" width="8" height="16" rx="4" fill="#5b4fd6"/><rect x="104" y="52" width="8" height="16" rx="4" fill="#5b4fd6"/></g>' +
+      '<g class="wave-arm"><path d="M96 78 Q103 77 108 70" fill="none" stroke="#7c6cff" stroke-width="4" stroke-linecap="round"/><circle cx="112" cy="65" r="6" fill="#f0abfc"/></g>' +
       '<g class="zzz" fill="#8a96ab" font-size="14" font-weight="700"><text x="96" y="20">z</text><text x="106" y="10">z</text></g></svg>';
   }
   // Short Bit greeting on the first load of a session; tap or any key skips it.
@@ -189,7 +190,8 @@
     var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
     var el = document.createElement("div");
     el.className = "welcome";
-    el.innerHTML = '<div class="welcome-in">' + botSVG("happy") + '<div class="welcome-name">Estudio</div></div>';
+    el.setAttribute("role", "status");
+    el.innerHTML = '<div class="welcome-in">' + botSVG("happy") + '<div class="welcome-title">' + T("welcome") + '</div></div>';
     document.body.appendChild(el);
     var closed = false;
     function close() {
@@ -209,7 +211,7 @@
     var h = new Date().getHours(); return h >= 23 || h < 6 ? "sleep" : "";
   }
   function celebrate() { botMood = "happy"; refreshBots(); clearTimeout(celebrate._t); celebrate._t = setTimeout(function () { botMood = null; refreshBots(); }, 2600); }
-  function refreshBots() { var st = currentBotState(); $$(".bot").forEach(function (b) { b.setAttribute("class", "bot " + st); }); }
+  function refreshBots() { var st = currentBotState(); $$(".bot").forEach(function (b) { if (b.closest && b.closest(".welcome")) return; b.setAttribute("class", "bot " + st); }); }
   function greeting() { var h = new Date().getHours(); return T(h < 12 ? "bit_gm" : h < 19 ? "bit_ga" : "bit_ge"); }
   function userName() { return S().name || (Sync.session && Sync.session.user.name) || ""; }
   function firstName() { return (userName() || "").trim().split(/\s+/)[0] || ""; }

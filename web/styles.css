@@ -367,7 +367,7 @@ input[type=checkbox].sw:focus{box-shadow:0 0 0 3px var(--accent-soft)}
 .bot .body{animation:float 3.6s ease-in-out infinite;transform-origin:50% 60%}
 .bot .eye{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}
 .bot .antenna-tip{animation:glow 1.8s ease-in-out infinite}
-.bot .mouth-happy,.bot .eyes-happy,.bot .eyes-sleep,.bot .zzz,.bot .eyes-focus,.bot .headset{display:none}
+.bot .mouth-happy,.bot .eyes-happy,.bot .eyes-sleep,.bot .zzz,.bot .eyes-focus,.bot .headset,.bot .wave-arm{display:none}
 .bot.happy .body{animation:jump .6s ease 3}
 .bot.happy .eyes-normal,.bot.happy .mouth-normal{display:none}.bot.happy .eyes-happy,.bot.happy .mouth-happy{display:inline}
 .bot.focus .eyes-normal{display:none}.bot.focus .eyes-focus,.bot.focus .headset{display:inline}
@@ -1120,9 +1120,19 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;bor
 .page-head h1{letter-spacing:-.02em}
 
 /* Bit greeting on the first load of a session */
-.welcome{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:var(--bg);cursor:pointer;animation:viewIn .3s ease}
+.welcome{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background-color:color-mix(in srgb,var(--bg) 88%,transparent);background-image:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 58%);cursor:pointer;animation:viewIn .3s ease}
+.welcome:before{content:"";position:absolute;inset:15% 24%;border-radius:50%;background:radial-gradient(ellipse,color-mix(in srgb,var(--accent) 18%,transparent),transparent 70%);filter:blur(28px);pointer-events:none;animation:welcome-glow 2.4s ease-in-out infinite alternate}
+html[data-bg=grid] .welcome{background-image:linear-gradient(var(--grid-c) 1px,transparent 1px),linear-gradient(90deg,var(--grid-c) 1px,transparent 1px),linear-gradient(var(--grid-c2) 1px,transparent 1px),linear-gradient(90deg,var(--grid-c2) 1px,transparent 1px),radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 58%);background-size:120px 120px,120px 120px,24px 24px,24px 24px,auto}
+html[data-bg=dots] .welcome{background-image:radial-gradient(var(--grid-c) 1.4px,transparent 1.6px),radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 58%);background-size:22px 22px,auto}
 .welcome.out{opacity:0;transition:opacity .35s ease}
-.welcome-in{display:flex;flex-direction:column;align-items:center;gap:12px;pointer-events:none}
-.welcome .bot{width:140px;height:140px}
-.welcome-name{font-size:18px;font-weight:650;letter-spacing:-.02em}
-@media (prefers-reduced-motion: reduce){.welcome .bot .body,.welcome .bot .eye,.welcome .bot .antenna-tip{animation:none}}
+.welcome-in{position:relative;z-index:1;box-sizing:border-box;width:min(360px,calc(100vw - 32px));display:flex;flex-direction:column;align-items:center;gap:14px;padding:38px 26px 34px;border:1px solid color-mix(in srgb,var(--accent) 25%,var(--border));border-radius:30px;background:color-mix(in srgb,var(--surface) 90%,transparent);box-shadow:0 24px 80px color-mix(in srgb,var(--accent) 14%,transparent),0 16px 40px rgba(0,0,0,.2);-webkit-backdrop-filter:blur(16px) saturate(1.15);backdrop-filter:blur(16px) saturate(1.15);pointer-events:none;animation:welcome-pop .45s cubic-bezier(.2,.8,.2,1) both}
+.welcome .bot{width:152px;height:152px;filter:drop-shadow(0 14px 22px color-mix(in srgb,var(--accent) 25%,transparent))}
+.welcome .bot.happy .body{animation:welcome-bob .95s ease-in-out 2;transform-origin:60px 60px}
+.welcome .bot.happy .wave-arm{display:inline;transform-box:view-box;transform-origin:98px 78px;animation:welcome-wave .38s ease-in-out 4}
+.welcome-title{max-width:290px;color:var(--text);font-size:clamp(22px,5vw,28px);font-weight:650;line-height:1.25;letter-spacing:-.04em;text-align:center}
+.welcome-title b{color:var(--accent);font-weight:750}
+@keyframes welcome-pop{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes welcome-bob{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-8px) rotate(-3deg)}65%{transform:translateY(-3px) rotate(2deg)}}
+@keyframes welcome-wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-18deg)}}
+@keyframes welcome-glow{from{transform:scale(.92);opacity:.45}to{transform:scale(1.05);opacity:.85}}
+@media (prefers-reduced-motion: reduce){.welcome:before,.welcome-in,.welcome .bot .body,.welcome .bot .eye,.welcome .bot .antenna-tip,.welcome .bot .wave-arm{animation:none}}

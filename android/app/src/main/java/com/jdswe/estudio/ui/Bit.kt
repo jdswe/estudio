@@ -8,13 +8,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 
 internal enum class BitMood { Idle, Happy, Worried }
 
 /** Uses the same 120-unit viewport and silhouette as botSVG on the web. */
 @Composable
-internal fun Bit(mood: BitMood, modifier: Modifier = Modifier) {
+internal fun Bit(mood: BitMood, modifier: Modifier = Modifier, waving: Boolean = false) {
     val cycle = rememberInfiniteTransition(label = "Bit")
     val eyeHeight by cycle.animateFloat(
         initialValue = 14f, targetValue = 14f,
@@ -25,6 +26,12 @@ internal fun Bit(mood: BitMood, modifier: Modifier = Modifier) {
             2f at 3020
             14f at 3130
         }), label = "blink",
+    )
+    val waveAngle by cycle.animateFloat(
+        initialValue = if (waving) -18f else 0f,
+        targetValue = if (waving) 18f else 0f,
+        animationSpec = infiniteRepeatable(tween(360, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "wave",
     )
     val violet = Color(0xFF7C6CFF)
     val lilac = Color(0xFFC4B5FD)
@@ -60,6 +67,10 @@ internal fun Bit(mood: BitMood, modifier: Modifier = Modifier) {
             drawArc(Color(0xFFE4E4E7), 180f, 180f, false, topLeft = Offset(14f, 12f), size = Size(92f, 92f), style = Stroke(4f))
             for (x in listOf(8f, 100f)) drawRoundRect(Color(0xFFE4E4E7), Offset(x, 50f), Size(12f, 22f), CornerRadius(5f))
             for (x in listOf(8f, 104f)) drawRoundRect(Color(0xFF5B4FD6), Offset(x, 52f), Size(8f, 16f), CornerRadius(4f))
+            if (waving) rotate(waveAngle, pivot = Offset(98f, 78f)) {
+                drawLine(violet, Offset(97f, 80f), Offset(108f, 72f), 4f, StrokeCap.Round)
+                drawCircle(pink, 6f, Offset(112f, 66f))
+            }
         }
     }
 }
