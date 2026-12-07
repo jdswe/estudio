@@ -1,8 +1,11 @@
 package com.jdswe.estudio.ui
 
 import androidx.annotation.StringRes
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -248,10 +251,10 @@ private fun MainScreen(vm: MainViewModel, repo: Repository, focus: FocusControll
             // screen drawn on top of Home and looks like a stuck screen (#47).
             NavHost(
                 nav, startDestination = Tab.Home.route, modifier = Modifier.padding(pad).consumeWindowInsets(pad),
-                enterTransition = { EnterTransition.None },
-                exitTransition = { ExitTransition.None },
-                popEnterTransition = { EnterTransition.None },
-                popExitTransition = { ExitTransition.None },
+                enterTransition = { fadeIn(tween(180)) + slideInHorizontally(tween(220)) { it / 10 } },
+                exitTransition = { fadeOut(tween(140)) },
+                popEnterTransition = { fadeIn(tween(180)) },
+                popExitTransition = { fadeOut(tween(140)) + slideOutHorizontally(tween(220)) { it / 10 } },
             ) {
                 composable(Tab.Home.route) { HomeScreen(vm, onOpenTasks = { nav.navigate(Tab.Tasks.route) }, onOpenHabits = { nav.navigate(Tab.Habits.route) }, onOpenCalendar = { nav.navigate("calendar") }, onOpenBit = { nav.navigate("bit") }, onOpenFiles = { nav.navigate("files") }, onOpenProjects = { nav.navigate("projects") }) }
                 composable(Tab.Tasks.route) { TasksScreen(vm) }

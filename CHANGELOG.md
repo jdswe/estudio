@@ -5,6 +5,8 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 ## [Unreleased]
 
 ### Added
+- Bit follows the pointer with its eyes across the app, and stays still when the system asks for reduced motion (#87).
+- Android lofi tracks keep their own character: swing timing, a per-track piano cutoff and a short echo, closer to the web player (#52).
 - Android sign-in shows Google and GitHub with their logos when Supabase enables them, and a localized coming-soon label otherwise (#96).
 - Android OAuth callbacks: the `estudio://login-callback` deep link exchanges the code with the PKCE verifier kept on the device (#96).
 - Web visitors without a session see a public landing page with Sign in and Create account, while returning users go straight to the app (#96).
@@ -27,6 +29,8 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 - Android CI: unit tests, lint (warnings as errors) and a debug APK on every PR
 
 ### Fixed
+- The note editor keeps what you typed even if the screen re-renders before the debounced save fires (#101).
+- Android sign-in no longer shows Google and GitHub twice: the decorative disabled cards and their note are gone, leaving the working provider buttons (#96).
 - The whiteboard keeps a visible cursor when it is driven by a pen instead of letting the canvas hide it (#55).
 - Android lofi sounds cleaner: a quieter mix that no longer saturates, a gentler piano tone, filtered snare and hats, and a kick that sweeps its pitch, closer to the web player (#52).
 - Android's Bit uses the same mouth curve as the web mascot (#87).
@@ -52,6 +56,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 - Auth hardening: 8-character password minimum and a documented checklist for leaked password protection, redirect allow-list, double email change confirmation and the SMTP sender (#44).
 
 ### Changed
+- Android tab switches fade and slide softly instead of jumping instantly (#87).
 - The web Supabase account and sync layer lives in `web/sync.js`, a seventh step of splitting `app.js` (#21).
 - The web landing uses the same violet, blue and pink glow as the sign-in panel, so it no longer looks flat in dark mode (#96).
 - Web: the public landing has a footer with privacy, terms and cookies notes, a tidier header and a scrollable sign-in screen with a link back to the landing (#96).

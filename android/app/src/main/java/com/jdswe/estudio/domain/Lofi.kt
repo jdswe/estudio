@@ -83,6 +83,9 @@ class LofiSynth(private val sampleRate: Int = 44100) {
     private var brown = 0.0
     private var click = 0.0
     private var masterLP = 0.0
+    private var pianoLP = 0.0
+    private val echo = DoubleArray(44100)
+    private var echoPos = 0
     private var seed = 12345L
 
     /** Deterministic noise so tests are stable. */
@@ -120,6 +123,8 @@ class LofiSynth(private val sampleRate: Int = 44100) {
         if (s % 4 == 2 && noise() > track.brightness - 0.2) {
             note(Kind.Piano, track.scale[(step / 4) % track.scale.size], 0.04, 0.99996, 0.25, 2.0)
         }
+        // Swing: the on-beat 16th is longer, the off-beat shorter, like the web player.
+        samplesToStep = (stepSamples * if (s % 2 == 0) 1.18 else 0.82).toInt()
         step++
     }
 
@@ -154,16 +159,28 @@ class LofiSynth(private val sampleRate: Int = 44100) {
     /** Fills [out] with the next samples. Returns how many were written. */
     fun render(out: ShortArray): Int {
         val cutoff = 0.3 + track.brightness * 0.4
+        // Brighter tracks open the piano more, darker ones muffle it: each track keeps its character.
+        val pianoCut = 0.06 + track.brightness * 0.22
         for (i in out.indices) {
-            if (samplesToStep <= 0) { nextStep(); samplesToStep = stepSamples }
+            if (samplesToStep <= 0) nextStep()
             samplesToStep--
-            var s = 0.0
+            var mel = 0.0
+            var perc = 0.0
             var j = 0
             while (j < voices.size) {
                 val v = voices[j]
-                s += voiceSample(v)
+                val x = voiceSample(v)
+                if (v.kind == Kind.Piano || v.kind == Kind.Bass) mel += x else perc += x
                 if (v.amp < 0.0008) voices.removeAt(j) else j++
             }
+            // A short echo on the melodic bus gives the space the web has.
+            pianoLP += pianoCut * (mel - pianoLP)
+            val delayLen = (stepSamples * 3).coerceIn(1, echo.size - 1)
+            val read = echoPos % delayLen
+            val delayed = echo[read]
+            echo[read] = pianoLP + delayed * 0.3
+            echoPos = (echoPos + 1) % delayLen
+            var s = pianoLP + delayed * 0.18 + perc
             // Vinyl: brown noise bed plus a click now and then.
             brown = (brown + 0.02 * noise()) / 1.02
             s += brown * 0.18
