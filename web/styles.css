@@ -341,7 +341,9 @@ input[type=checkbox].sw:focus{box-shadow:0 0 0 3px var(--accent-soft)}
 .auth-preview{display:flex;gap:12px;align-items:center;padding:14px;border-radius:16px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px);max-width:360px}
 .auth-preview .t{font-size:30px;font-weight:300;letter-spacing:-.04em;font-variant-numeric:tabular-nums;animation:glow 5s ease-in-out infinite}
 .auth-preview .bot{width:56px;height:56px;animation:float 6s ease-in-out infinite;filter:drop-shadow(0 10px 22px rgba(124,108,255,.35))}
-.auth-preview .bot .headset{display:inline}
+.auth-preview .landing-live{font-size:11.5px;color:rgba(255,255,255,.6)}
+.auth-preview .landing-live em{max-width:170px}
+.auth-preview .lwave{right:-14px;top:34%}
 .auth-side{display:flex;flex-direction:column;padding:28px 32px;height:100vh;height:100dvh;overflow-y:auto;overscroll-behavior:contain}
 .auth-top{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 .auth-top .back-home{margin-right:auto;color:var(--text-2)}
@@ -414,7 +416,7 @@ html[data-theme=light] .landing{background:radial-gradient(38rem 32rem at 8% 4%,
 .landing-art{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;min-height:320px}
 .landing-bot{position:relative;display:grid;place-items:center}
 .lwave{position:absolute;right:-6px;top:36%;display:none;align-items:flex-end;gap:3px;height:18px}
-.landing-art.music .lwave{display:flex}
+.landing-art.music .lwave,.auth-preview.music .lwave{display:flex}
 .lwave i{width:3px;height:6px;border-radius:2px;background:var(--accent);animation:eq 1s ease-in-out infinite}
 .lwave i:nth-child(2){animation-delay:.2s}
 .lwave i:nth-child(3){animation-delay:.4s}
@@ -462,7 +464,7 @@ html[data-theme=light] .landing{background:radial-gradient(38rem 32rem at 8% 4%,
 .bot .body{animation:float 3.6s ease-in-out infinite;transform-origin:50% 60%}
 .bot .eye{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}
 .bot .antenna-tip{animation:glow 1.8s ease-in-out infinite}
-.bot .mouth-happy,.bot .eyes-happy,.bot .eyes-sleep,.bot .zzz,.bot .eyes-focus,.bot .headset,.bot .wave-arm{display:none}
+.bot .mouth-happy,.bot .eyes-happy,.bot .eyes-sleep,.bot .zzz,.bot .eyes-focus,.bot .wave-arm{display:none}
 .bot.happy .body{animation:jump .6s ease 3}
 .bot.happy .eyes-normal,.bot.happy .mouth-normal{display:none}.bot.happy .eyes-happy,.bot.happy .mouth-happy{display:inline}
 .bot.focus .eyes-normal{display:none}.bot.focus .eyes-focus,.bot.focus .headset{display:inline}

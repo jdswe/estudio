@@ -211,13 +211,15 @@
   }
 
   // ===================== mascota "Bit" =====================
+  var botSeq = 0;
   function botSVG(state) {
+    var gid = "bitg" + (++botSeq);
     return '<svg class="bot ' + (state || "") + '" viewBox="0 0 120 120" aria-hidden="true">' +
-      '<defs><linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c4b5fd"/><stop offset=".55" stop-color="#7c6cff"/><stop offset="1" stop-color="#f0abfc"/></linearGradient></defs>' +
+      '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c4b5fd"/><stop offset=".55" stop-color="#7c6cff"/><stop offset="1" stop-color="#f0abfc"/></linearGradient></defs>' +
       '<ellipse cx="60" cy="112" rx="28" ry="4" fill="#000" opacity=".25"/><g class="body">' +
       '<line x1="60" y1="22" x2="60" y2="11" stroke="#7c6cff" stroke-width="3" stroke-linecap="round"/>' +
       '<circle class="antenna-tip" cx="60" cy="8" r="5" fill="#f0abfc"/>' +
-      '<rect x="16" y="22" width="88" height="72" rx="26" fill="url(#bg1)"/><rect x="26" y="33" width="68" height="48" rx="16" fill="#12101f"/>' +
+      '<rect x="16" y="22" width="88" height="72" rx="26" fill="url(#' + gid + ')"/><rect x="26" y="33" width="68" height="48" rx="16" fill="#12101f"/>' +
       '<g class="eyes-normal"><rect class="eye" x="40" y="47" width="10" height="14" rx="5" fill="#ede9fe"/><rect class="eye" x="70" y="47" width="10" height="14" rx="5" fill="#ede9fe"/></g>' +
       '<g class="eyes-happy" fill="none" stroke="#86efac" stroke-width="4" stroke-linecap="round"><path d="M39 57 l6 -7 l6 7"/><path d="M69 57 l6 -7 l6 7"/></g>' +
       '<g class="eyes-focus" stroke="#ede9fe" stroke-width="4" stroke-linecap="round"><line x1="38" y1="54" x2="52" y2="52"/><line x1="68" y1="52" x2="82" y2="54"/></g>' +
@@ -451,14 +453,15 @@
       '<div class="landing-foot-col"><b>' + T("footer_legal") + "</b>" +
       ["privacy", "terms", "cookies"].map(function (k) { return '<button type="button" class="linkbtn" data-action="legal" data-k="' + k + '">' + T("legal_" + k) + "</button>"; }).join("") + "</div>" +
       '<div class="landing-foot-bottom"><span>© ' + new Date().getFullYear() + " Estudio</span><span>" + T("made_in") + "</span></div></footer>";
-    landingLive();
+    startBitShow(".landing-art");
   }
   // A short live preview: Bit cycles through activities and types the caption like a chat.
   var landingTimer = null;
   function stopLandingLive() { clearInterval(landingTimer); landingTimer = null; }
-  function landingLive() {
+  function startBitShow(sel, keepMood) {
     stopLandingLive();
-    if (!$(".landing-art")) return;
+    var root = $(sel);
+    if (!root) return;
     var acts = [
       ["focus", "25:00", "focus", "landing_live_1"],
       ["happy", "12:30", "note", "landing_live_2"],
@@ -468,11 +471,13 @@
     var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
     function paint() {
       var a = acts[i++ % acts.length];
-      var bot = $(".landing-art .bot"), ring = $(".landing-ring"), act = $(".landing-act"), live = $(".landing-live");
+      var bot = $(".bot", root), ring = $(".landing-ring", root), act = $(".landing-act", root), live = $(".landing-live", root);
       if (!bot || !live) { stopLandingLive(); return; }
       var em = $("em", live), txt = T(a[3]);
-      bot.setAttribute("class", "bot " + a[0]);
-      $(".landing-art").classList.toggle("music", a[0] === "focus");
+      if (!keepMood) {
+        bot.setAttribute("class", "bot " + a[0]);
+        root.classList.toggle("music", a[0] === "focus");
+      }
       if (ring) ring.textContent = a[1];
       if (act) act.textContent = T(a[2]);
       live.classList.remove("done");
@@ -526,9 +531,10 @@
     $("#auth").innerHTML =
       '<section class="auth-art"><div class="brand"><span class="logo">' + icon("logo") + "</span>Estudio</div>" +
       "<div><h2>" + T("brand_head") + "</h2><p>" + T("brand_tag") + '</p><div class="feats">' + feats + "</div></div>" +
-      '<div class="auth-preview">' + botSVG("happy") + '<div><div class="t" id="authClock">' + hm(new Date()) + '</div><div class="small" style="opacity:.7">' + T("auth_prev") + "</div></div></div></section>" +
+      '<div class="auth-preview music"><div class="landing-bot">' + botSVG("focus") + '<span class="lwave"><i></i><i></i><i></i></span></div><div class="landing-chat"><div class="t" id="authClock">' + hm(new Date()) + '</div><span class="landing-live"><i class="tdot"></i><i class="tdot"></i><i class="tdot"></i><em></em></span></div></div></section>' +
       '<section class="auth-side"><div class="auth-top"><button type="button" class="btn ghost small back-home" data-action="show-landing">' + icon("left") + T("back_home") + "</button>" + langs + '</div><form class="auth-form" id="authForm" novalidate><div class="auth-mbrand"><span class="logo">' + icon("logo") + "</span>Estudio</div>" + body + "</form></section>";
     updateProviders();
+    startBitShow(".auth-preview", true);
   }
   function doAuth() {
     var em = ($("#authEmail").value || "").trim(), pw = $("#authPw").value, nm = $("#authName") ? $("#authName").value.trim() : "", btn = $("#authSubmit");
