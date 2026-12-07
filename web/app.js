@@ -1309,10 +1309,12 @@
     var cv = e.target.closest && e.target.closest(".ink-page canvas"); if (!cv || !Ink.pages) return;
     if (e.pointerType === "pen" && !Ink.penSeen) { Ink.penSeen = true; document.body.classList.add("ink-pen"); }
     if (Ink.penSeen && e.pointerType === "touch") return; // palm rejection: with a stylus, fingers scroll
-    if (e.button > 0) return;
-    e.preventDefault(); cv.setPointerCapture && cv.setPointerCapture(e.pointerId);
+    // The eraser end of a pen reports button 5 (buttons bit 32), not the primary button.
+    var penErase = e.pointerType === "pen" && (e.button === 5 || (e.buttons & 32) === 32);
+    if (e.button > 0 && !penErase) return;
+    e.preventDefault(); try { cv.setPointerCapture && cv.setPointerCapture(e.pointerId); } catch (err) { }
     var pi = +cv.parentNode.getAttribute("data-p"), pt = inkPoint(e, cv);
-    if (Ink.tool === "eraser") { Ink.cur = { er: true, pi: pi, cv: cv, id: e.pointerId }; inkErase(pi, pt); return; }
+    if (penErase || Ink.tool === "eraser") { Ink.cur = { er: true, pi: pi, cv: cv, id: e.pointerId }; inkErase(pi, pt); return; }
     Ink.cur = { pi: pi, cv: cv, id: e.pointerId, st: { t: Ink.tool, c: Ink.tool === "hl" && Ink.color === INK_COLORS[0] ? "#facc15" : Ink.color, w: Ink.size, p: pt.slice() } };
     inkStroke(cv.getContext("2d"), Ink.cur.st, cv._k);
   }, { passive: false });
