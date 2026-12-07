@@ -405,9 +405,11 @@
   // ===================== pantalla de inicio de sesión =====================
   var authMode = "in", appOn = false;
   function showAuth(mode) {
+    stopLandingLive();
     appOn = false; $("#landing").classList.add("hidden"); $("#app").classList.add("hidden"); $("#auth").classList.remove("hidden"); renderAuth(mode || authMode);
   }
   function showApp() {
+    stopLandingLive();
     $("#landing").classList.add("hidden"); $("#landing").innerHTML = "";
     $("#auth").classList.add("hidden"); $("#auth").innerHTML = ""; $("#app").classList.remove("hidden"); appOn = true;
     syncLang(); chrome(); render(); Sync.run();
@@ -437,7 +439,7 @@
       '<button type="button" class="btn ghost landing-guest" data-action="guest">' + T("offline") + "</button>" +
       '<div class="landing-feats">' + feats + "</div>" +
       "</section><section class=\"landing-art\" aria-hidden=\"true\">" + botSVG("happy") +
-      '<div class="landing-card"><span class="landing-ring">25:00</span><div><b>' + T("focus") + "</b><span>" + T("auth_prev") + "</span></div></div>" +
+      '<div class="landing-card"><span class="landing-ring">25:00</span><div class="landing-chat"><b class="landing-act">' + T("focus") + '</b><span class="landing-live"><i class="tdot"></i><i class="tdot"></i><i class="tdot"></i><em></em></span></div></div>' +
       "</section></main>" +
       '<footer class="landing-foot">' +
       '<div class="landing-foot-brand"><span class="brand"><span class="logo">' + icon("logo") + "</span>Estudio</span></div>" +
@@ -448,6 +450,43 @@
       '<div class="landing-foot-col"><b>' + T("footer_legal") + "</b>" +
       ["privacy", "terms", "cookies"].map(function (k) { return '<button type="button" class="linkbtn" data-action="legal" data-k="' + k + '">' + T("legal_" + k) + "</button>"; }).join("") + "</div>" +
       '<div class="landing-foot-bottom"><span>© ' + new Date().getFullYear() + " Estudio</span><span>" + T("made_in") + "</span></div></footer>";
+    landingLive();
+  }
+  // A short live preview: Bit cycles through activities and types the caption like a chat.
+  var landingTimer = null;
+  function stopLandingLive() { clearInterval(landingTimer); landingTimer = null; }
+  function landingLive() {
+    stopLandingLive();
+    if (!$(".landing-art")) return;
+    var acts = [
+      ["focus", "25:00", "focus", "landing_live_1"],
+      ["happy", "12:30", "note", "landing_live_2"],
+      ["", "08:00", "tasks", "landing_live_3"],
+      ["happy", "05:00", "short_break", "landing_live_4"]
+    ], i = 0;
+    var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function paint() {
+      var a = acts[i++ % acts.length];
+      var bot = $(".landing-art .bot"), ring = $(".landing-ring"), act = $(".landing-act"), live = $(".landing-live");
+      if (!bot || !live) { stopLandingLive(); return; }
+      var em = $("em", live), txt = T(a[3]);
+      bot.setAttribute("class", "bot " + a[0]);
+      if (ring) ring.textContent = a[1];
+      if (act) act.textContent = T(a[2]);
+      live.classList.remove("done");
+      clearTimeout(live._wait); clearInterval(live._t);
+      em.textContent = "";
+      if (reduced) { em.textContent = txt; live.classList.add("done"); return; }
+      live._wait = setTimeout(function () {
+        var n = 0;
+        live._t = setInterval(function () {
+          em.textContent = txt.slice(0, ++n);
+          if (n >= txt.length) { clearInterval(live._t); live.classList.add("done"); }
+        }, 26);
+      }, 600);
+    }
+    paint();
+    landingTimer = setInterval(paint, reduced ? 5200 : 4800);
   }
   function providerMark(p) {
     return p === "google"
