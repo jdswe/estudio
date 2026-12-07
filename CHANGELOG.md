@@ -32,6 +32,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 
 ### Fixed
 - Android sign-in no longer draws the Google and GitHub buttons over the "Welcome back" title: the provider row moved inside the form column (#96).
+- Android lofi is warmer and less harsh: softer piano harmonics, quieter drums, a stronger master low-pass and a sub-bass cut, with a brightness regression test (#52).
 - Android's sign-in screen is more compact: the hero no longer repeats the feature list, so the form is not pushed off screen (#87).
 - The note editor keeps what you typed even if the screen re-renders before the debounced save fires (#101).
 - Android sign-in no longer shows Google and GitHub twice: the decorative disabled cards and their note are gone, leaving the working provider buttons (#96).
