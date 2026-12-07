@@ -5,6 +5,10 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 ## [Unreleased]
 
 ### Added
+- Android sign-in shows Google and GitHub with their logos when Supabase enables them, and a localized coming-soon label otherwise (#96).
+- Android OAuth callbacks: the `estudio://login-callback` deep link exchanges the code with the PKCE verifier kept on the device (#96).
+- Web visitors without a session see a public landing page with Sign in and Create account, while returning users go straight to the app (#96).
+- Web OAuth sign-in with Google and GitHub through Supabase (PKCE), with provider availability detection and localized callback errors (#96).
 - Live-radio controls stay beside the profile in the web top bar instead of floating over the workspace (#97).
 - Android Files: Markdown notes render as previews, diagrams and notebooks get local visual previews, and editable source stays available without changing the shared item schema (#95).
 - Android Account has a language switcher (EN / ES / PT), like the theme one (#72).
@@ -52,6 +56,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 - Android screens now share a static, low-contrast grid and violet glow; the lofi synth's noise is centered and chord/bass notes sustain more naturally (#87).
 - Android bottom navigation now sits transparently over the shared backdrop, with the active purple indicator matching the app palette (#87).
 - Android opens directly on a compact, responsive sign-in screen with a softened gradient, clearer language and account selectors, and more legible form controls; Google and GitHub are clearly marked unavailable until OAuth is configured (#87, #96).
+- Web sign-in has a compact, branded responsive card and disabled Google/GitHub options with clear development labels; the explanatory availability note is removed (#96).
 - Removed the dead AI provider switcher (`ai-swap`, `set-ai`, `es.ai`); Bit always uses Groq (#39).
 - The web sound effects and notifications live in `web/sound.js`, a sixth step of splitting `app.js` (#21).
 - The web local store, settings and defaults live in `web/store.js`, a fifth step of splitting `app.js` (#21).

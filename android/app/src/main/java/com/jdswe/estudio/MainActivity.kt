@@ -1,6 +1,7 @@
 package com.jdswe.estudio
 
 import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
 import java.util.Locale
 import android.os.Bundle
@@ -13,11 +14,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.edit
 import com.jdswe.estudio.ui.EstudioRoot
+import com.jdswe.estudio.ui.OAuthCallback
 import com.jdswe.estudio.ui.theme.EstudioTheme
 import com.jdswe.estudio.ui.theme.ThemeChoice
 
 class MainActivity : ComponentActivity() {
     private var themeChoice by mutableStateOf(ThemeChoice.System)
+    private var oauth by mutableStateOf<OAuthCallback?>(null)
 
     override fun attachBaseContext(newBase: Context) {
         val lang = newBase.getSharedPreferences("appearance", MODE_PRIVATE).getString("language", null)
@@ -43,12 +46,30 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         themeChoice = ThemeChoice.fromTag(getSharedPreferences("appearance", MODE_PRIVATE).getString("theme", null))
+        oauth = parseOAuth(intent)
         val container = (application as EstudioApp).container
         val repo = container.repository
         setContent {
             EstudioTheme(dark = themeChoice.isDark(isSystemInDarkTheme())) {
-                EstudioRoot(repo, container.focus, themeChoice, ::changeTheme, container::signOut)
+                EstudioRoot(repo, container.focus, themeChoice, ::changeTheme, container::signOut, oauth) { oauth = null }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        oauth = parseOAuth(intent)
+    }
+
+    /** The OAuth callback is a deep link; the code is consumed once and never kept in the Intent. */
+    private fun parseOAuth(intent: Intent?): OAuthCallback? {
+        val data = intent?.data ?: return null
+        if (data.scheme != "estudio" || data.host != "login-callback") return null
+        intent.data = null
+        return OAuthCallback(
+            code = data.getQueryParameter("code"),
+            error = data.getQueryParameter("error_description") ?: data.getQueryParameter("error"),
+        )
     }
 }

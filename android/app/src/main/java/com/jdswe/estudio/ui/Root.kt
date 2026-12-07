@@ -84,6 +84,9 @@ private enum class Tab(val route: String, @StringRes val label: Int, val icon: I
     Account("account", R.string.nav_account, Icons.Outlined.Person),
 }
 
+/** Deep-link payload from the OAuth provider; [error] is already a human message or code. */
+data class OAuthCallback(val code: String? = null, val error: String? = null)
+
 /** Shows the login until there is a session, then the tabs. */
 @Composable
 fun EstudioRoot(
@@ -92,11 +95,16 @@ fun EstudioRoot(
     theme: ThemeChoice = ThemeChoice.System,
     onTheme: (ThemeChoice) -> Unit = {},
     onSignOut: suspend () -> Boolean,
+    oauth: OAuthCallback? = null,
+    onOAuthDone: () -> Unit = {},
 ) {
     val session by repo.session.collectAsState(initial = LOADING)
     val auth: AuthViewModel = viewModel(factory = viewModelFactory { initializer { AuthViewModel(repo) } })
     val form by auth.state.collectAsState()
     var welcome by rememberSaveable { mutableStateOf(true) }
+    LaunchedEffect(oauth) {
+        if (oauth != null) { auth.oauthCallback(oauth.code, oauth.error); onOAuthDone() }
+    }
     Box(Modifier.fillMaxSize()) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             when {

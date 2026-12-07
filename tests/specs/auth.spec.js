@@ -1,0 +1,104 @@
+const { test, expect } = require("@playwright/test");
+
+const SESSION = {
+  access_token: "test-token",
+  refresh_token: "test-refresh",
+  expires_in: 3600,
+  user: { id: "00000000-0000-4000-8000-000000000009", email: "ana@example.com", user_metadata: { name: "Ana", lang: "en" } },
+};
+
+async function stubSettings(page, external) {
+  await page.route("**/auth/v1/settings", (route) => route.fulfill({ json: { external } }));
+}
+
+const provider = (page, name) => page.locator(`[data-action="oauth"][data-p="${name}"]`);
+
+async function openAuth(page) {
+  await page.goto("/index.html");
+  await page.locator('.landing-head [data-action="landing-auth"][data-m="in"]').click();
+  await expect(page.locator("#auth")).toBeVisible();
+}
+
+test("a signed-out visitor sees the public landing first", async ({ page }) => {
+  await page.goto("/index.html");
+  await expect(page.locator("#landing")).toBeVisible();
+  await expect(page.locator("#auth")).toBeHidden();
+  const head = page.locator(".landing-head");
+  await expect(head.locator('[data-action="landing-auth"][data-m="in"]')).toBeVisible();
+  await expect(head.locator('[data-action="landing-auth"][data-m="up"]')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+  await page.locator('#landing [data-action="lang"][data-l="es"]').click();
+  await expect(page.locator(".landing-copy h1")).toContainText("Estudia con foco");
+  await expect(page.locator('#landing [data-action="lang"][data-l="es"]')).toHaveAttribute("aria-pressed", "true");
+
+  await head.locator('[data-action="landing-auth"][data-m="up"]').click();
+  await expect(page.locator("#auth")).toBeVisible();
+  await expect(page.locator("#authName")).toBeVisible();
+});
+
+test("login keeps unconfigured providers disabled without an availability note", async ({ page }) => {
+  await stubSettings(page, { google: false, github: false });
+  await openAuth(page);
+  const google = provider(page, "google");
+  const github = provider(page, "github");
+
+  await expect(google).toBeDisabled();
+  await expect(github).toBeDisabled();
+  await expect(google).toContainText("In development");
+  await expect(page.locator("#authProviderNote")).toHaveCount(0);
+  await expect(page.locator(".auth-foot")).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+  await page.locator('#auth [data-action="lang"][data-l="es"]').click();
+  await expect(google).toContainText("En desarrollo");
+  await expect(page.locator("#authProviderNote")).toHaveCount(0);
+
+  await page.locator('#auth [data-action="lang"][data-l="pt"]').click();
+  await expect(github).toContainText("Em desenvolvimento");
+  await expect(page.locator("#authProviderNote")).toHaveCount(0);
+});
+
+test("an enabled provider starts the OAuth flow with PKCE", async ({ page }) => {
+  await stubSettings(page, { google: true, github: false });
+  let authorize = null;
+  await page.route("**/auth/v1/authorize**", (route) => { authorize = route.request().url(); return route.abort(); });
+  await openAuth(page);
+  const google = provider(page, "google");
+  await expect(google).toBeEnabled();
+  await expect(provider(page, "github")).toBeDisabled();
+
+  await google.click();
+  await expect.poll(() => authorize).not.toBeNull();
+  const u = new URL(authorize);
+  expect(u.searchParams.get("provider")).toBe("google");
+  expect(u.searchParams.get("code_challenge_method")).toBe("s256");
+  expect(u.searchParams.get("code_challenge")).toBeTruthy();
+  expect(u.searchParams.get("redirect_to")).toBe("http://127.0.0.1:4173/index.html");
+
+  await page.goto("/index.html");
+  const saved = await page.evaluate(() => JSON.parse(sessionStorage.getItem("es.oauth")));
+  expect(saved.provider).toBe("google");
+  expect(saved.verifier.length).toBeGreaterThanOrEqual(43);
+});
+
+test("an OAuth callback exchanges the code and opens the app", async ({ page }) => {
+  await stubSettings(page, { google: true, github: false });
+  await page.route(/\/auth\/v1\/token\?grant_type=pkce/, (route) => route.fulfill({ json: SESSION }));
+  await page.route("**/rest/v1/**", (route) => route.fulfill({ json: [] }));
+  await page.addInitScript(() => sessionStorage.setItem("es.oauth", JSON.stringify({ provider: "google", verifier: "v".repeat(43) })));
+
+  await page.goto("/index.html?code=abc");
+  await expect(page.locator("#app")).toBeVisible();
+  await expect(page.locator("#auth")).toBeHidden();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("es.session")).access_token)).toBe("test-token");
+  expect(new URL(page.url()).search).toBe("");
+});
+
+test("a provider error stays signed out and explains it", async ({ page }) => {
+  await stubSettings(page, { google: true, github: false });
+  await page.goto("/index.html?error=access_denied&error_description=denied");
+  await expect(page.locator("#auth")).toBeVisible();
+  await expect(page.locator("#toast")).toHaveText("Sign-in was cancelled.");
+  expect(new URL(page.url()).search).toBe("");
+});

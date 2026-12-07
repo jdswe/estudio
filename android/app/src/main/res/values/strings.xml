@@ -110,6 +110,7 @@
     <string name="auth_hide">Hide password</string>
     <string name="auth_wait">Too many requests. Try again later.</string>
     <string name="auth_confirm_first">Confirm your email before signing in.</string>
+    <string name="auth_provider_error">Could not complete sign-in with the provider. Try again.</string>
     <string name="theme_set">Theme</string>
     <string name="theme_system">System</string>
     <string name="theme_light">Light</string>

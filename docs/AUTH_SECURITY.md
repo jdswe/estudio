@@ -37,6 +37,29 @@ With the Supabase CLI linked to the project, `supabase config push` can push the
 `config.toml`. Check it in a staging project first: the CLI version must support email
 templates in `config.toml`.
 
+## OAuth providers (Google / GitHub)
+
+The web app asks Supabase which providers are enabled (`GET /auth/v1/settings`, public anon
+key) and only turns a provider button into an active option when the dashboard has it on.
+Disabled providers stay visible but labelled as unavailable.
+
+1. In Google Cloud Console / GitHub Developer Settings, create an OAuth client.
+2. Use `https://<project-ref>.supabase.co/auth/v1/callback` as the authorized redirect URI.
+3. In Supabase → **Authentication → Providers**, enable Google / GitHub and paste the client
+   ID and secret there. They are never committed to this repo.
+4. Add the app origins to **Authentication → URL Configuration** (Site URL and redirect
+   allow-list): `https://jdswe.github.io/estudio/` and `http://localhost:3000/**` for
+   development. The web app redirects back to the page that started the flow. For Android,
+   also allow `estudio://login-callback` (the scheme handled by `MainActivity`).
+
+The web flow uses PKCE: the verifier stays in `sessionStorage`, only its SHA-256 challenge
+travels in the authorize URL, and the callback exchanges the code for the session. Never log
+the code, the verifier or the resulting tokens.
+
+The Android flow uses PKCE too: the verifier is stored in the encrypted `SessionStore`, the
+browser returns through the `estudio://login-callback` deep link and the verifier is deleted
+as soon as the code is exchanged. The verifier is what makes a spoofed callback useless.
+
 ## Security checklist (hosted project)
 
 - [ ] **Password policy**: minimum length 8, and *leaked password protection*
