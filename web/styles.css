@@ -911,7 +911,6 @@ body.doc-full .n-preview.md{margin:0 auto}
 .ink-pages{flex:1;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:18px;padding:18px 12px 40px;background:var(--bg-2)}
 .ink-page{position:relative;flex:none;background-color:#fffdf8;border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.28),0 0 0 1px rgba(0,0,0,.06);--u:32px}
 .ink-page canvas{position:absolute;inset:0;touch-action:none;cursor:crosshair}
-body.ink-pen .ink-page canvas{touch-action:pan-x pan-y}
 body.ink-erasing .ink-page canvas{cursor:cell}
 .ink-page.paper-lined{background-image:linear-gradient(90deg,transparent calc(var(--u) * 2.5 - 1px),rgba(220,60,60,.35) calc(var(--u) * 2.5 - 1px),rgba(220,60,60,.35) calc(var(--u) * 2.5),transparent calc(var(--u) * 2.5)),repeating-linear-gradient(180deg,transparent 0,transparent calc(var(--u) - 1px),rgba(70,110,200,.28) calc(var(--u) - 1px),rgba(70,110,200,.28) var(--u));background-position:0 0,0 calc(var(--u) * 2)}
 .ink-page.paper-grid{background-image:linear-gradient(rgba(70,110,200,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(70,110,200,.22) 1px,transparent 1px);background-size:var(--u) var(--u)}
