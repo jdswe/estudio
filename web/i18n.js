@@ -246,6 +246,9 @@
   D.pt.landing_live_2 = "Escrevendo sua nota de estudo…";
   D.pt.landing_live_3 = "Organizando sua semana…";
   D.pt.landing_live_4 = "Descanso de 5 minutos";
+  D.en.rights = "All rights reserved";
+  D.es.rights = "Todos los derechos reservados";
+  D.pt.rights = "Todos os direitos reservados";
   var lang = localStorage.getItem("es.lang") || "en";
   if (!D[lang]) lang = "en";
   window.I18N = {

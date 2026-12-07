@@ -338,9 +338,12 @@ input[type=checkbox].sw:focus{box-shadow:0 0 0 3px var(--accent-soft)}
 .feats{display:flex;flex-direction:column;gap:12px;margin-top:30px}
 .feats div{display:flex;align-items:center;gap:12px;color:rgba(255,255,255,.86);font-weight:500}
 .feats .icon{width:34px;height:34px;padding:8px;border-radius:10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14)}
-.auth-preview{display:flex;gap:12px;align-items:center;padding:14px;border-radius:16px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px);max-width:360px}
+.auth-preview{display:flex;gap:16px;align-items:center;padding:14px;border-radius:16px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px);max-width:360px}
 .auth-preview .t{font-size:30px;font-weight:300;letter-spacing:-.04em;font-variant-numeric:tabular-nums;animation:glow 5s ease-in-out infinite}
 .auth-preview .bot{width:56px;height:56px;animation:float 6s ease-in-out infinite;filter:drop-shadow(0 10px 22px rgba(124,108,255,.35))}
+.auth-preview .landing-live{font-size:11.5px;color:rgba(255,255,255,.6)}
+.auth-preview .landing-live em{max-width:170px}
+.auth-preview .lwave{right:auto;left:50%;top:auto;bottom:-5px;transform:translateX(-50%)}
 .auth-side{display:flex;flex-direction:column;padding:28px 32px;height:100vh;height:100dvh;overflow-y:auto;overscroll-behavior:contain}
 .auth-top{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 .auth-top .back-home{margin-right:auto;color:var(--text-2)}
@@ -394,7 +397,8 @@ input[type=checkbox].sw:focus{box-shadow:0 0 0 3px var(--accent-soft)}
 }
 
 /* ---------- landing ---------- */
-.landing{position:relative;isolation:isolate;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:20px clamp(16px,5vw,64px) 22px;overflow-x:hidden;background:radial-gradient(38rem 32rem at 8% 4%,rgba(124,108,255,.18),transparent 70%),radial-gradient(30rem 26rem at 94% 88%,rgba(240,171,252,.1),transparent 72%),var(--bg)}
+.landing{position:relative;isolation:isolate;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:20px clamp(16px,5vw,64px) 22px;overflow-x:hidden;background:radial-gradient(38rem 32rem at 8% 4%,rgba(124,108,255,.24),transparent 70%),radial-gradient(26rem 22rem at 92% 8%,rgba(56,189,248,.13),transparent 72%),radial-gradient(30rem 26rem at 94% 88%,rgba(240,171,252,.15),transparent 72%),var(--bg)}
+html[data-theme=light] .landing{background:radial-gradient(38rem 32rem at 8% 4%,rgba(124,108,255,.12),transparent 70%),radial-gradient(26rem 22rem at 92% 8%,rgba(56,189,248,.08),transparent 72%),radial-gradient(30rem 26rem at 94% 88%,rgba(240,171,252,.1),transparent 72%),var(--bg)}
 .landing::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse at center,#000 20%,transparent 80%);-webkit-mask-image:radial-gradient(ellipse at center,#000 20%,transparent 80%)}
 .landing-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;width:100%;max-width:1120px;margin:0 auto}
 .landing-head .brand{padding:0;font-size:17px}
@@ -410,6 +414,12 @@ input[type=checkbox].sw:focus{box-shadow:0 0 0 3px var(--accent-soft)}
 .landing-guest{align-self:flex-start;margin-top:12px;color:var(--text-3);font-size:13px;border-color:transparent}
 .landing-guest:hover{color:var(--text);background:var(--hover)}
 .landing-art{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;min-height:320px}
+.landing-bot{position:relative;display:grid;place-items:center}
+.lwave{position:absolute;right:-6px;top:36%;display:none;align-items:flex-end;gap:3px;height:18px}
+.landing-art.music .lwave,.auth-preview.music .lwave{display:flex}
+.lwave i{width:3px;height:6px;border-radius:2px;background:var(--accent);animation:eq 1s ease-in-out infinite}
+.lwave i:nth-child(2){animation-delay:.2s}
+.lwave i:nth-child(3){animation-delay:.4s}
 .landing-art .bot{width:clamp(120px,16vw,168px);height:auto;animation:float 6s ease-in-out infinite;filter:drop-shadow(0 24px 44px rgba(124,108,255,.28))}
 .landing-card{display:flex;align-items:center;gap:14px;padding:14px 18px;border:1px solid var(--border);border-radius:16px;background:color-mix(in srgb,var(--surface) 88%,transparent);box-shadow:0 18px 50px rgba(0,0,0,.2);backdrop-filter:blur(12px)}
 .landing-card b{display:block;font-size:14px}
@@ -427,8 +437,9 @@ input[type=checkbox].sw:focus{box-shadow:0 0 0 3px var(--accent-soft)}
 .landing-foot-brand .brand{padding:0;font-size:15px}
 .landing-foot-col{display:flex;flex-direction:column;align-items:flex-start;gap:7px}
 .landing-foot-col>b{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:650;color:var(--text-3)}
-.landing-foot .linkbtn{color:var(--text-3);font-size:12px;text-align:left}
-.landing-foot .linkbtn:hover{color:var(--text);text-decoration:none}
+.landing-foot .linkbtn{color:var(--text-2);font-size:12px;border-radius:6px}
+.landing-foot .linkbtn:hover{color:var(--accent);text-decoration:none}
+.landing-foot .linkbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .landing-foot-bottom{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px 18px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--border);font-size:11.5px}
 .legal-body{max-height:52vh;overflow-y:auto;color:var(--text-2);font-size:13.5px;line-height:1.65}
 @media (max-width:900px){
@@ -454,7 +465,7 @@ input[type=checkbox].sw:focus{box-shadow:0 0 0 3px var(--accent-soft)}
 .bot .body{animation:float 3.6s ease-in-out infinite;transform-origin:50% 60%}
 .bot .eye{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}
 .bot .antenna-tip{animation:glow 1.8s ease-in-out infinite}
-.bot .mouth-happy,.bot .eyes-happy,.bot .eyes-sleep,.bot .zzz,.bot .eyes-focus,.bot .headset,.bot .wave-arm{display:none}
+.bot .mouth-happy,.bot .eyes-happy,.bot .eyes-sleep,.bot .zzz,.bot .eyes-focus,.bot .wave-arm{display:none}
 .bot.happy .body{animation:jump .6s ease 3}
 .bot.happy .eyes-normal,.bot.happy .mouth-normal{display:none}.bot.happy .eyes-happy,.bot.happy .mouth-happy{display:inline}
 .bot.focus .eyes-normal{display:none}.bot.focus .eyes-focus,.bot.focus .headset{display:inline}
