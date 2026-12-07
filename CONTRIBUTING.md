@@ -2,6 +2,8 @@
 
 ## Workflow
 
+The full branching model (main, dev, feature branches, releases and hotfixes) is in **[docs/GIT-WORKFLOW.md](docs/GIT-WORKFLOW.md)**.
+
 1. **Issue first.** Every change has an issue: a *user story* for new functionality or a *bug report*. Use the templates.
 2. **Board.** The issue goes to the project board: `Backlog → Ready → In progress → In review → Done`.
 3. **Branch** from `main`:
@@ -17,7 +19,7 @@
    - Types: `feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `chore`, `ci`, `build`, `style`.
    - Scopes: `web`, `android`, `bit`, `backend`, `ui`, `i18n`, `auth`, `sync`.
    - Breaking change: `feat(sync)!: …` plus a `BREAKING CHANGE:` footer.
-5. **Pull request** into `main` using the template, with `Closes #<issue>`. CI must pass.
+5. **Pull request** into `dev` (release PRs go `dev` → `main`) using the template, with `Closes #<issue>`. CI must pass.
 6. **Keep the branch linear.** Rebase onto `main` instead of merging it:
    `git fetch origin && git rebase origin/main`. A `git merge main` inside a feature branch
    creates a merge commit that breaks the graph; `git pull` must use `--rebase`.
