@@ -27,6 +27,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 - Android CI: unit tests, lint (warnings as errors) and a debug APK on every PR
 
 ### Fixed
+- The whiteboard keeps a visible cursor when it is driven by a pen instead of letting the canvas hide it (#55).
 - Android lofi sounds cleaner: a quieter mix that no longer saturates, a gentler piano tone, filtered snare and hats, and a kick that sweeps its pitch, closer to the web player (#52).
 - Android's Bit uses the same mouth curve as the web mascot (#87).
 - Pen input on the web works like the mouse: a failed pointer capture no longer aborts the stroke, the canvas keeps `touch-action: none` so a pen drag is not stolen as a scroll, and the eraser end of the pen erases (#55).

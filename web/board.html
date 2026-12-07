@@ -8,7 +8,21 @@
 <style>
   html, body, #root { margin: 0; height: 100%; background: transparent; }
   .boot { height: 100%; display: grid; place-items: center; font: 14px system-ui, sans-serif; color: #8a8a96; }
+  /* Some pen drivers leave the Excalidraw canvas without a cursor; keep one visible while the pen is in use. */
+  html.pen-input .excalidraw canvas { cursor: default !important; }
 </style>
+<script>
+  (function () {
+    var d = document.documentElement;
+    document.addEventListener("pointermove", function (e) {
+      if (e.pointerType === "pen") d.classList.add("pen-input");
+      else if (e.pointerType === "mouse") d.classList.remove("pen-input");
+    }, { passive: true });
+    document.addEventListener("pointerdown", function (e) {
+      d.classList.toggle("pen-input", e.pointerType === "pen");
+    }, { passive: true });
+  })();
+</script>
 <script>window.EXCALIDRAW_ASSET_PATH = "https://esm.sh/@excalidraw/excalidraw@0.17.6/dist/";</script>
 <script type="importmap">
 { "imports": {
