@@ -191,10 +191,13 @@
     <string name="files_new">New note</string>
     <string name="files_empty">Empty. Create a note with +.</string>
     <string name="files_body_hint">Write in Markdown…</string>
+    <string name="files_source_hint">Edit source…</string>
     <string name="files_doc">Document</string>
     <string name="files_board_web">Whiteboards are drawn on the web.</string>
+    <string name="files_notebook_invalid">Notebook pages must be a valid JSON array.</string>
     <string name="root_folder">All files</string>
     <string name="edit">Edit</string>
+    <string name="preview">Preview</string>
     <string name="projects_title">Projects</string>
     <string name="new_project">New project</string>
     <string name="project_name">Name</string>
