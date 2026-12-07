@@ -29,6 +29,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 - Web and Android note previews no longer repeat the file name as the first Markdown heading (#101).
 - Web welcome now keeps the selected grid or dot background visible and prevents the greeting from inheriting Bit's idle state (#46).
 - Android screens no longer apply a second status-bar inset on top of the app scaffold, restoring usable vertical space (#87).
+- Android Bit now uses the synced preferred name in context and refreshes it during ongoing chats (#91).
 - Android stays vertical on phones, whatever the device orientation is (#68).
 - Android: the predictive-back preview is disabled so switching tabs and going back never draws two screens at once (#57).
 - Password label now says 8 characters, matching the validation (#49).
