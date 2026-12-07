@@ -148,7 +148,10 @@ fun DiagramPreview(type: String, source: String) {
         }
         return
     }
-    val labels = remember(diagram) { diagram.nodes.associate { it.id to it.label } }
+    val startEnd = stringResource(R.string.files_diagram_start_end)
+    val labels = remember(diagram, startEnd) { diagram.nodes.associate { it.id to if (it.id == "[*]") startEnd else it.label } }
+    val linked = remember(diagram) { diagram.links.flatMap { listOf(it.from, it.to) }.toSet() }
+    val standalone = diagram.nodes.filter { it.id !in linked }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(type.replaceFirstChar { it.uppercase() }, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
         diagram.links.forEach { link ->
@@ -167,6 +170,7 @@ fun DiagramPreview(type: String, source: String) {
                 DiagramNodeCard(labels[link.to] ?: link.to, Modifier.weight(1f))
             }
         }
+        standalone.forEach { node -> DiagramNodeCard(labels[node.id] ?: node.id) }
     }
 }
 
