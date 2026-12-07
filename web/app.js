@@ -12,9 +12,8 @@
 
   // Version shown in Settings, read from the ?v= of this script so it never drifts.
   var APP_VERSION = (((document.querySelector('script[src*="app.js"]') || {}).src || "").match(/[?&]v=([\d.]+)/) || [, "dev"])[1];
-  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   // Dates and times live in util.js (window.U).
-  var pad = U.pad, dkey = U.dkey, hm = U.hm, parseDay = U.parseDay, addDays = U.addDays, mmss = U.mmss,
+  var esc = U.esc, pad = U.pad, dkey = U.dkey, hm = U.hm, parseDay = U.parseDay, addDays = U.addDays, mmss = U.mmss,
     toMin = U.toMin, fromMin = U.fromMin, dur = U.dur, fmt = U.fmt, dayName = U.dayName,
     longDate = U.longDate, cap = U.cap, relDay = U.relDay;
 
@@ -839,114 +838,11 @@
   }
 
   // ===================== música =====================
-  var STATIONS = [
-    ["rFZHOHl-L8A", "Lofi Girl", "lofi hip hop"], ["5yx6BWlEVcY", "Chillhop", "jazzy lofi"], ["7NOSDKb0HlU", "Chillhop", "lofi beats"],
-    ["N0snMcR6aaA", "Lofi Girl", "relaxing piano"], ["jXAEIWcGXwE", "Lofi Girl", "classical"], ["4xDzrJKXOOY", "Lofi Girl", "synthwave"],
-    ["JD-kMIpDfnY", "Lofi Girl", "sleep & chill"], ["4t4AQ15yj1M", "Lofi Girl", "christmas lofi"]
-  ];
-  var radioIdx = -1, panelOn = false;
-  function musicPrefs() { try { return JSON.parse(LS.getItem("es.music") || "{}"); } catch (e) { return {}; } }
-  function saveMusic() { LS.setItem("es.music", JSON.stringify({ vol: Lofi.volume, track: Lofi.track })); }
-  (function () { var m = musicPrefs(); if (typeof m.vol === "number") Lofi.setVolume(m.vol); if (typeof m.track === "number") Lofi.setTrack(m.track); })();
-  function nowPlaying() {
-    if (radioIdx >= 0) return { t: STATIONS[radioIdx][2], s: STATIONS[radioIdx][1] + " · " + T("live") };
-    return { t: Lofi.tracks[Lofi.track], s: "Bit's lofi · " + (Lofi.track + 1) + "/" + Lofi.tracks.length };
-  }
-  function anyPlaying() { return Lofi.playing || radioIdx >= 0; }
-  function eqHTML() { return '<span class="eq on"><i></i><i></i><i></i><i></i></span>'; }
-  function playerHTML(big) {
-    var np = nowPlaying(), on = anyPlaying();
-    return '<div class="player' + (big ? " big" : "") + '"><div class="cover' + (on ? " on" : "") + '">' + (on ? eqHTML() : icon("music")) + '</div>' +
-      '<div class="np"><b>' + esc(np.t) + "</b><span>" + esc(np.s) + "</span></div>" +
-      '<div class="pctl"><button class="btn ghost icon-only small" data-action="m-prev" title="Previous">' + icon("left") + "</button>" +
-      '<button class="btn icon-only play-btn" data-action="m-play" title="Play / pause">' + icon(on ? "pause" : "play") + "</button>" +
-      '<button class="btn ghost icon-only small" data-action="m-next" title="Next">' + icon("right") + "</button></div></div>" +
-      '<div class="vol-row">' + icon("volume") + '<input type="range" min="0" max="1" step="0.02" value="' + Lofi.volume + '" data-action="vol" aria-label="' + T("vol") + '"><span class="vol-n" data-voln>' + Math.round(Lofi.volume * 100) + "</span></div>";
-  }
-  function panelHTML() {
-    var tr = Lofi.tracks.map(function (n, i) { var on = radioIdx < 0 && Lofi.track === i; return '<button class="m-item' + (on ? " on" : "") + '" data-action="m-track" data-i="' + i + '">' + (on && Lofi.playing ? eqHTML() : '<span class="m-n">' + (i + 1) + "</span>") + "<span>" + esc(n) + "</span></button>"; }).join("");
-    var st = STATIONS.map(function (x, i) { var on = radioIdx === i; return '<button class="m-item' + (on ? " on" : "") + '" data-action="m-radio" data-i="' + i + '">' + (on ? eqHTML() : icon("radio")) + "<span>" + esc(x[2]) + "<small>" + esc(x[1]) + "</small></span></button>"; }).join("");
-    var sp;
-    if (!window.SPOTIFY || !SPOTIFY.configured()) sp = '<div class="mp-sec">Spotify</div><p class="sp-note">' + T("sp_not_configured") + "</p>";
-    else if (!SPOTIFY.tokens()) sp = '<div class="mp-sec">Spotify</div><button class="btn ghost block" data-action="sp-connect">' + icon("music") + T("sp_connect") + "</button>";
-    else sp = '<div class="mp-sec">Spotify</div><div class="sp-block"><span class="sp-now" id="spNow">' + T("loading") + '</span><div class="sp-ctrl">' +
-      '<button class="btn ghost small icon-only" data-action="sp-prev" aria-label="' + T("sp_prev") + '" title="' + T("sp_prev") + '">' + icon("left") + "</button>" +
-      '<button class="btn primary small icon-only" data-action="sp-toggle" id="spToggle" aria-label="play">' + icon("play") + "</button>" +
-      '<button class="btn ghost small icon-only" data-action="sp-next" aria-label="' + T("sp_next") + '" title="' + T("sp_next") + '">' + icon("skip") + "</button>" +
-      '<button class="btn ghost small" data-action="sp-disconnect">' + T("sp_disconnect") + "</button></div></div>";
-    return '<div class="mp-head"><b>' + T("music") + '</b><button class="btn ghost icon-only small" data-action="music-panel">' + icon("x") + "</button></div>" +
-      playerHTML(true) +
-      sp +
-      '<div class="mp-sec">' + T("bit_tracks") + ' <span class="muted">· offline</span></div><div class="m-list">' + tr + "</div>" +
-      '<div class="mp-sec">' + T("live_radio") + ' <span class="muted">· YouTube</span>' + (radioIdx >= 0 ? '<button class="btn ghost small" data-action="radio-stop" style="margin-left:auto">' + icon("x") + T("radio_stop") + '</button>' : '') + "</div><div class=\"m-list\">" + st + "</div>" +
-      '<button class="btn ghost block' + (Lofi.rain ? " on" : "") + '" data-action="rain" style="margin-top:12px">' + icon("rain") + T("rain") + "</button>";
-  }
-  // Spotify: read the current player once the panel exists, then keep the controls honest.
-  var spState = null;
-  function spRefresh() {
-    if (!window.SPOTIFY || !SPOTIFY.tokens()) return;
-    SPOTIFY.player().then(function (p) {
-      spState = p && p.item ? p : null;
-      var now = $("#spNow"); if (!now) return;
-      if (!spState) now.textContent = T("sp_no_device");
-      else now.textContent = spState.item.name + " · " + (spState.item.artists || []).map(function (a) { return a.name; }).join(", ");
-      var b = $("#spToggle"); if (b) { b.innerHTML = icon(spState && spState.is_playing ? "pause" : "play"); b.setAttribute("aria-label", spState && spState.is_playing ? "pause" : "play"); }
-    }).catch(function (e) {
-      var now = $("#spNow"); if (!now) return;
-      now.textContent = e.message === "rate" ? T("sp_rate") : e.message === "no_session" ? T("sp_no_session") : T("sp_error");
-    });
-  }
-  function spCmd(a) {
-    SPOTIFY.control(a).then(function () { setTimeout(spRefresh, 350); }).catch(function (e) {
-      toast(e.message === "rate" ? T("sp_rate") : /device/i.test(e.message) ? T("sp_no_device") : T("sp_error"), 4000);
-    });
-  }
-  function musicUI() {
-    var on = anyPlaying();
-    var b = $("#tbMusic"); if (b) { b.classList.toggle("on", on); b.innerHTML = on ? eqHTML() : icon("music"); b.title = T("music"); b.setAttribute("aria-label", T("music")); b.setAttribute("aria-pressed", on ? "true" : "false"); }
-    var pn = $("#musicPanel"); if (pn && panelOn) { pn.innerHTML = panelHTML(); spRefresh(); }
-    var fp = $("#focusPlayer"); if (fp) fp.innerHTML = playerHTML(false);
-    var r = $("#btnRain"); if (r) r.classList.toggle("on", Lofi.rain);
-  }
-  function togglePanel(force) {
-    panelOn = force === undefined ? !panelOn : force;
-    var pn = $("#musicPanel");
-    if (!pn) { pn = document.createElement("div"); pn.id = "musicPanel"; pn.className = "mpanel hidden"; document.body.appendChild(pn); }
-    pn.classList.toggle("hidden", !panelOn);
-    if (panelOn) { pn.innerHTML = panelHTML(); spRefresh(); }
-  }
-  function radioCmd(func, args) { var f = $("#radioFrame iframe"); if (f) try { f.contentWindow.postMessage(JSON.stringify({ event: "command", func: func, args: args || [] }), "*"); } catch (e) { } }
-  function playRadio(i) {
-    var fr = $("#radioFrame");
-    if (Lofi.playing) Lofi.stop();
-    radioIdx = i;
-    fr.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + STATIONS[i][0] + '?autoplay=1&playsinline=1&enablejsapi=1" title="' + esc(STATIONS[i][2]) + '" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
-    var f = $("iframe", fr); f.addEventListener("load", function () { setTimeout(function () { radioCmd("setVolume", [Math.round(Lofi.volume * 100)]); }, 900); });
-    musicUI();
-  }
-  function stopRadio() { radioIdx = -1; $("#radioFrame").innerHTML = ""; musicUI(); }
-  function musicToggle() {
-    if (radioIdx >= 0) { stopRadio(); return; }
-    Lofi.toggle(); musicUI();
-  }
-  function musicStep(d) {
-    if (radioIdx >= 0) { playRadio((radioIdx + d + STATIONS.length) % STATIONS.length); return; }
-    Lofi.setTrack(Lofi.track + d); if (!Lofi.playing) Lofi.play(); saveMusic(); musicUI();
-  }
-  function setVol(v) {
-    Lofi.setVolume(v); radioCmd("setVolume", [Math.round(v * 100)]); saveMusic();
-    $$("[data-voln]").forEach(function (n) { n.textContent = Math.round(v * 100); });
-    $$('input[data-action="vol"]').forEach(function (n) { if (+n.value !== v) n.value = v; });
-  }
-  function toggleFullscreen() {
-    var d = document, el = d.documentElement;
-    try {
-      if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
-      else if (el.requestFullscreen) el.requestFullscreen({ navigationUI: "hide" }).catch(function () { toast(T("t_fs_install")); });
-      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-      else toast(T("t_fs_ios"));
-    } catch (e) { toast(T("t_fs_na")); }
-  }
+  // The music player and panel live in music.js (window.MUSIC).
+  var MUSIC = window.MUSIC;
+  var musicUI = MUSIC.musicUI, togglePanel = MUSIC.togglePanel, musicToggle = MUSIC.musicToggle,
+    musicStep = MUSIC.musicStep, setVol = MUSIC.setVol, playerHTML = MUSIC.playerHTML, stopRadio = MUSIC.stopRadio;
+  MUSIC.hooks.onRender = render;
 
   // ===================== render =====================
   var NAV = { inicio: "nav_home", foco: "nav_focus", tareas: "nav_tasks", calendario: "nav_cal", proyectos: "nav_projects", notas: "nav_notes", pizarra: "nav_board", habitos: "nav_habits", ajustes: "nav_settings", mas: "nav_more" };
@@ -1799,7 +1695,7 @@
   document.addEventListener("submit", function (e) { if (e.target.id === "authForm") { e.preventDefault(); doAuth(); } });
   document.addEventListener("click", function (e) {
     unlockAudio();
-    if (panelOn && !e.target.closest("#musicPanel") && !e.target.closest('[data-action="music-panel"]')) togglePanel(false);
+    if (MUSIC.isOpen() && !e.target.closest("#musicPanel") && !e.target.closest('[data-action="music-panel"]')) togglePanel(false);
     var el = e.target.closest("[data-action]"); if (!el) return;
     var a = el.getAttribute("data-action"), id = el.getAttribute("data-id");
     if (a === "aod-exit") { aodExit(); return; }
@@ -1839,14 +1735,14 @@
       case "m-play": musicToggle(); break;
       case "m-prev": musicStep(-1); break;
       case "m-next": musicStep(1); break;
-      case "m-track": if (radioIdx >= 0) stopRadio(); Lofi.setTrack(+el.getAttribute("data-i")); if (!Lofi.playing) Lofi.play(); saveMusic(); musicUI(); break;
-      case "m-radio": if (radioIdx === +el.getAttribute("data-i")) stopRadio(); else playRadio(+el.getAttribute("data-i")); break;
+      case "m-track": MUSIC.pick(+el.getAttribute("data-i")); break;
+      case "m-radio": MUSIC.station(+el.getAttribute("data-i")); break;
       case "radio-stop": stopRadio(); break;
       case "sp-connect": SPOTIFY.connect().catch(function (e) { toast(e.message === "not_configured" ? T("sp_not_configured") : T("sp_error"), 4000); }); break;
-      case "sp-disconnect": SPOTIFY.disconnect(); spState = null; musicUI(); break;
-      case "sp-toggle": spCmd(spState && spState.is_playing ? "pause" : "play"); break;
-      case "sp-prev": spCmd("prev"); break;
-      case "sp-next": spCmd("next"); break;
+      case "sp-disconnect": MUSIC.spotifyOff(); break;
+      case "sp-toggle": MUSIC.spotifyToggle(); break;
+      case "sp-prev": MUSIC.spotifyStep("prev"); break;
+      case "sp-next": MUSIC.spotifyStep("next"); break;
       case "rain": Lofi.setRain(!Lofi.rain); musicUI(); break;
       case "tip-x": LS.setItem("es.tip." + el.getAttribute("data-k"), "1"); var tp = el.closest(".tip"); if (tp) tp.remove(); break;
       case "lang": I18N.set(el.getAttribute("data-l")); if (appOn) { setS({ lang: I18N.lang }); Sync.setLang(I18N.lang); chrome(); render(); } else if (!$("#landing").classList.contains("hidden")) renderLanding(); else renderAuth(authMode); break;
