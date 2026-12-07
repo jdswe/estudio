@@ -13,10 +13,6 @@
   // Version shown in Settings, read from the ?v= of this script so it never drifts.
   var APP_VERSION = (((document.querySelector('script[src*="app.js"]') || {}).src || "").match(/[?&]v=([\d.]+)/) || [, "dev"])[1];
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  function b64url(bytes) {
-    var s = ""; for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
-    return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-  }
   // Dates and times live in util.js (window.U).
   var pad = U.pad, dkey = U.dkey, hm = U.hm, parseDay = U.parseDay, addDays = U.addDays, mmss = U.mmss,
     toMin = U.toMin, fromMin = U.fromMin, dur = U.dur, fmt = U.fmt, dayName = U.dayName,
@@ -63,140 +59,10 @@
   }
 
   // ===================== cuenta y sincronización (Supabase) =====================
-  var HOME_URL = location.origin + location.pathname;
-  var Sync = {
-    session: JSON.parse(LS.getItem("es.session") || "null"),
-    lastPull: LS.getItem("es.lastPull") || "1970-01-01T00:00:00Z",
-    busy: false, timer: null,
-    setDot: function (st) { var d = $("#syncDot"); if (d) d.className = "sync-dot " + (st || ""); },
-    headers: function (auth) { var h = { apikey: CFG.supabaseKey, "Content-Type": "application/json" }; if (auth && this.session) h.Authorization = "Bearer " + this.session.access_token; return h; },
-    auth: function (path, body, method) {
-      return fetch(CFG.supabaseUrl + "/auth/v1/" + path, { method: method || "POST", headers: this.headers(method === "PUT"), body: JSON.stringify(body) })
-        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.msg || j.error_description || j.message || "Error " + r.status); return j; }); });
-    },
-    keep: function (j) {
-      var meta = (j.user && j.user.user_metadata) || {};
-      this.session = { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + (j.expires_in || 3600) * 1000, user: { id: j.user.id, email: j.user.email, name: meta.name || "", metadata: meta } };
-      LS.setItem("es.session", JSON.stringify(this.session));
-    },
-    signUp: function (email, pw, name) {
-      var self = this;
-      return this.auth("signup?redirect_to=" + encodeURIComponent(HOME_URL), { email: email, password: pw, data: { name: name || "", lang: I18N.lang } })
-        .then(function (j) { if (j.access_token) { self.keep(j); return "in"; } return "confirm"; });
-    },
-    signIn: function (email, pw) { var self = this; return this.auth("token?grant_type=password", { email: email, password: pw }).then(function (j) { self.keep(j); self.setLang(I18N.lang); self.lastPull = "1970-01-01T00:00:00Z"; return self.run(); }); },
-    recover: function (email) { return this.auth("recover?redirect_to=" + encodeURIComponent(HOME_URL), { email: email }); },
-    setPassword: function (pw) { return this.auth("user", { password: pw }, "PUT"); },
-    // Keeps user_metadata.lang in sync so the emails can answer in the user's language.
-    setLang: function (lang) {
-      if (!this.session) return;
-      var meta = Object.assign({}, this.session.user.metadata || {}, { lang: lang });
-      this.session.user.metadata = meta; LS.setItem("es.session", JSON.stringify(this.session));
-      this.auth("user", { data: meta }, "PUT").catch(function () { });
-    },
-    fromRedirect: function (p) { // tokens que llegan en el enlace del correo
-      var self = this;
-      return fetch(CFG.supabaseUrl + "/auth/v1/user", { headers: { apikey: CFG.supabaseKey, Authorization: "Bearer " + p.access_token } })
-        .then(function (r) { if (!r.ok) throw new Error("bad link"); return r.json(); })
-        .then(function (u) { self.keep({ access_token: p.access_token, refresh_token: p.refresh_token, expires_in: +p.expires_in || 3600, user: u }); self.lastPull = "1970-01-01T00:00:00Z"; });
-    },
-    // Which OAuth providers the Supabase project has enabled (public settings, anon key only).
-    providers: null, providersReq: null,
-    loadProviders: function () {
-      var self = this;
-      if (this.providersReq) return this.providersReq;
-      this.providersReq = fetch(CFG.supabaseUrl + "/auth/v1/settings", { headers: { apikey: CFG.supabaseKey } })
-        .then(function (r) { return r.ok ? r.json() : {}; })
-        .then(function (j) { self.providers = j.external || {}; return self.providers; })
-        .catch(function () { self.providers = {}; return self.providers; });
-      return this.providersReq;
-    },
-    // PKCE: the verifier never leaves the browser; only its SHA-256 challenge goes in the URL.
-    oauthStart: function (provider) {
-      var url = CFG.supabaseUrl + "/auth/v1/authorize?provider=" + encodeURIComponent(provider) + "&redirect_to=" + encodeURIComponent(HOME_URL);
-      if (!(window.crypto && crypto.subtle && crypto.getRandomValues && window.TextEncoder)) { location.href = url; return Promise.resolve(); }
-      var b = new Uint8Array(32); crypto.getRandomValues(b);
-      var verifier = b64url(b);
-      try { sessionStorage.setItem("es.oauth", JSON.stringify({ provider: provider, verifier: verifier })); } catch (e) { }
-      return crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)).then(function (buf) {
-        location.href = url + "&code_challenge=" + b64url(new Uint8Array(buf)) + "&code_challenge_method=s256";
-      });
-    },
-    oauthCallback: function () {
-      var self = this, q = new URLSearchParams(location.search);
-      var code = q.get("code"), errCode = q.get("error") || "", errDesc = q.get("error_description") || "";
-      if (!code && !errCode && !errDesc) return Promise.resolve(null);
-      history.replaceState(null, "", location.pathname);
-      var saved = {};
-      try { saved = JSON.parse(sessionStorage.getItem("es.oauth") || "{}"); sessionStorage.removeItem("es.oauth"); } catch (e) { }
-      if (errCode || errDesc) {
-        setTimeout(function () { toast(/access_denied|cancel/i.test(errCode + " " + errDesc) ? T("auth_cancelled") : T("auth_err"), 4500); }, 300);
-        return Promise.resolve("error");
-      }
-      if (!saved.verifier) {
-        setTimeout(function () { toast(T("auth_err"), 4500); }, 300);
-        return Promise.resolve("error");
-      }
-      return this.auth("token?grant_type=pkce", { auth_code: code, code_verifier: saved.verifier })
-        .then(function (j) { self.keep(j); self.setLang(I18N.lang); self.lastPull = "1970-01-01T00:00:00Z"; return self.run(); })
-        .then(function () { return "login"; })
-        .catch(function () { setTimeout(function () { toast(T("auth_err"), 4500); }, 300); return "error"; });
-    },
-    signOut: function () {
-      if (this.session) fetch(CFG.supabaseUrl + "/auth/v1/logout", { method: "POST", headers: this.headers(true) }).catch(function () { });
-      this.session = null; LS.removeItem("es.session"); this.lastPull = "1970-01-01T00:00:00Z"; this.setDot("");
-    },
-    refresh: function () {
-      var self = this;
-      if (!this.session) return Promise.reject(new Error("no session"));
-      if (this.session.expires_at - Date.now() > 60000) return Promise.resolve();
-      return this.auth("token?grant_type=refresh_token", { refresh_token: this.session.refresh_token }).then(function (j) { self.keep(j); })
-        .catch(function (e) { if (/invalid|not found|revoked/i.test(e.message)) { self.signOut(); showAuth(); } throw e; });
-    },
-    // Once per account and device: queue local items the server does not have.
-    // Items marked clean against an older backend would otherwise never upload.
-    reconcile: function (uidv) {
-      var key = "es.reconciled." + uidv;
-      if (LS.getItem(key)) return Promise.resolve();
-      return fetch(CFG.supabaseUrl + "/rest/v1/items?select=id&limit=100000", { headers: this.headers(true) })
-        .then(function (r) { if (!r.ok) return r.text().then(function (t) { throw new Error(t); }); return r.json(); })
-        .then(function (rows) {
-          var have = {}; rows.forEach(function (r) { have[r.id] = 1; });
-          Object.keys(Store.items).forEach(function (id) { if (!have[id]) Store.dirty[id] = 1; });
-          Store.save(); LS.setItem(key, "1");
-        });
-    },
-    soon: function () { var self = this; clearTimeout(this.timer); this.timer = setTimeout(function () { self.run(); }, 1500); },
-    run: function () {
-      var self = this;
-      if (!this.session || !CFG.supabaseUrl || this.busy || !navigator.onLine) return Promise.resolve();
-      this.busy = true; this.setDot("busy");
-      var uidv = this.session.user.id;
-      return this.refresh().then(function () { return self.reconcile(uidv); }).then(function () {
-        var ids = Object.keys(Store.dirty); if (!ids.length) return;
-        var rows = ids.map(function (id) { var x = Store.items[id]; return { id: id, user_id: uidv, kind: x.kind, data: x.data, deleted: !!x.deleted, updated_at: x.updated_at }; });
-        var h = self.headers(true); h.Prefer = "resolution=merge-duplicates,return=minimal";
-        return fetch(CFG.supabaseUrl + "/rest/v1/items?on_conflict=user_id,id", { method: "POST", headers: h, body: JSON.stringify(rows) })
-          .then(function (r) { if (!r.ok) return r.text().then(function (t) { throw new Error(t); }); ids.forEach(function (id) { delete Store.dirty[id]; }); Store.save(); });
-      }).then(function () {
-        var since = new Date(new Date(self.lastPull).getTime() - 600000).toISOString();
-        return fetch(CFG.supabaseUrl + "/rest/v1/items?select=*&updated_at=gt." + encodeURIComponent(since) + "&order=updated_at.asc&limit=5000", { headers: self.headers(true) })
-          .then(function (r) { if (!r.ok) return r.text().then(function (t) { throw new Error(t); }); return r.json(); });
-      }).then(function (rows) {
-        var changed = false, max = self.lastPull;
-        rows.forEach(function (r) {
-          var l = Store.items[r.id];
-          if (!Store.dirty[r.id] && (!l || new Date(r.updated_at) > new Date(l.updated_at))) { Store.items[r.id] = { id: r.id, kind: r.kind, data: r.data, deleted: r.deleted, updated_at: r.updated_at }; changed = true; }
-          if (r.updated_at > max) max = r.updated_at;
-        });
-        self.lastPull = max; LS.setItem("es.lastPull", max); Store.save();
-        self.busy = false; self.setDot("ok");
-        if (changed && appOn) { syncLang(); chrome(); render(); }
-      }).catch(function (e) { self.busy = false; self.setDot(self.session ? "err" : ""); console.warn("sync", e); });
-    }
-  };
-  // store.js triggers sync after every write.
-  window.Sync = Sync;
+  // The Supabase layer lives in sync.js (window.Sync).
+  var Sync = window.Sync;
+  Sync.hooks.onSignedOut = function () { showAuth(); };
+  Sync.hooks.onDataChanged = function () { if (appOn) { syncLang(); chrome(); render(); } };
 
   // ===================== sonido / notificaciones =====================
   // Sound and notifications live in sound.js (window.SOUND).
