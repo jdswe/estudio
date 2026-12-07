@@ -88,9 +88,6 @@
     <string name="deadlines">Deadlines</string>
     <string name="no_deadlines">No pending deadlines</string>
     <string name="auth_head">Study with focus. Never miss a deadline.</string>
-    <string name="auth_feature_focus">Focus</string>
-    <string name="auth_feature_calendar">Calendar</string>
-    <string name="auth_feature_tasks">Tasks</string>
     <string name="auth_google">Google</string>
     <string name="auth_github">GitHub</string>
     <string name="auth_provider_soon">In development</string>

@@ -434,13 +434,16 @@
   }
   function enterApp() { LS.removeItem("es.guest"); showApp(); }
   function readAuthRedirect() { // OAuth vuelve con ?code=; el enlace del correo, con #access_token=...
-    return Sync.oauthCallback().then(function (type) {
-      if (type) return type;
-      var h = location.hash.slice(1); if (!/access_token=|error_description=/.test(h)) return null;
-      var p = {}; h.split("&").forEach(function (kv) { var i = kv.indexOf("="); p[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent((kv.slice(i + 1) || "").replace(/\+/g, " ")); });
-      history.replaceState(null, "", location.pathname + "#inicio");
-      if (p.error_description) { setTimeout(function () { toast(/access_denied|cancel/i.test(p.error_description) ? T("auth_cancelled") : T("auth_err"), 4500); }, 300); return "error"; }
-      return Sync.fromRedirect(p).then(function () { return p.type || "login"; }).catch(function () { return "error"; });
+    return SPOTIFY.callback().then(function (handled) {
+      if (handled) return "login";
+      return Sync.oauthCallback().then(function (type) {
+        if (type) return type;
+        var h = location.hash.slice(1); if (!/access_token=|error_description=/.test(h)) return null;
+        var p = {}; h.split("&").forEach(function (kv) { var i = kv.indexOf("="); p[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent((kv.slice(i + 1) || "").replace(/\+/g, " ")); });
+        history.replaceState(null, "", location.pathname + "#inicio");
+        if (p.error_description) { setTimeout(function () { toast(/access_denied|cancel/i.test(p.error_description) ? T("auth_cancelled") : T("auth_err"), 4500); }, 300); return "error"; }
+        return Sync.fromRedirect(p).then(function () { return p.type || "login"; }).catch(function () { return "error"; });
+      });
     });
   }
   function newPasswordForm() {
@@ -883,16 +886,45 @@
   function panelHTML() {
     var tr = Lofi.tracks.map(function (n, i) { var on = radioIdx < 0 && Lofi.track === i; return '<button class="m-item' + (on ? " on" : "") + '" data-action="m-track" data-i="' + i + '">' + (on && Lofi.playing ? eqHTML() : '<span class="m-n">' + (i + 1) + "</span>") + "<span>" + esc(n) + "</span></button>"; }).join("");
     var st = STATIONS.map(function (x, i) { var on = radioIdx === i; return '<button class="m-item' + (on ? " on" : "") + '" data-action="m-radio" data-i="' + i + '">' + (on ? eqHTML() : icon("radio")) + "<span>" + esc(x[2]) + "<small>" + esc(x[1]) + "</small></span></button>"; }).join("");
+    var sp;
+    if (!window.SPOTIFY || !SPOTIFY.configured()) sp = '<div class="mp-sec">Spotify</div><p class="sp-note">' + T("sp_not_configured") + "</p>";
+    else if (!SPOTIFY.tokens()) sp = '<div class="mp-sec">Spotify</div><button class="btn ghost block" data-action="sp-connect">' + icon("music") + T("sp_connect") + "</button>";
+    else sp = '<div class="mp-sec">Spotify</div><div class="sp-block"><span class="sp-now" id="spNow">' + T("loading") + '</span><div class="sp-ctrl">' +
+      '<button class="btn ghost small icon-only" data-action="sp-prev" aria-label="' + T("sp_prev") + '" title="' + T("sp_prev") + '">' + icon("left") + "</button>" +
+      '<button class="btn primary small icon-only" data-action="sp-toggle" id="spToggle" aria-label="play">' + icon("play") + "</button>" +
+      '<button class="btn ghost small icon-only" data-action="sp-next" aria-label="' + T("sp_next") + '" title="' + T("sp_next") + '">' + icon("skip") + "</button>" +
+      '<button class="btn ghost small" data-action="sp-disconnect">' + T("sp_disconnect") + "</button></div></div>";
     return '<div class="mp-head"><b>' + T("music") + '</b><button class="btn ghost icon-only small" data-action="music-panel">' + icon("x") + "</button></div>" +
       playerHTML(true) +
+      sp +
       '<div class="mp-sec">' + T("bit_tracks") + ' <span class="muted">· offline</span></div><div class="m-list">' + tr + "</div>" +
-      '<div class="mp-sec">' + T("live_radio") + ' <span class="muted">· YouTube</span>' + (radioIdx >= 0 ? '<button class="btn ghost small" data-action="radio-stop" style="margin-left:auto">' + icon("x") + T("radio_stop") + '</button>' : '') + '</div><div class="m-list">' + st + "</div>" +
+      '<div class="mp-sec">' + T("live_radio") + ' <span class="muted">· YouTube</span>' + (radioIdx >= 0 ? '<button class="btn ghost small" data-action="radio-stop" style="margin-left:auto">' + icon("x") + T("radio_stop") + '</button>' : '') + "</div><div class=\"m-list\">" + st + "</div>" +
       '<button class="btn ghost block' + (Lofi.rain ? " on" : "") + '" data-action="rain" style="margin-top:12px">' + icon("rain") + T("rain") + "</button>";
+  }
+  // Spotify: read the current player once the panel exists, then keep the controls honest.
+  var spState = null;
+  function spRefresh() {
+    if (!window.SPOTIFY || !SPOTIFY.tokens()) return;
+    SPOTIFY.player().then(function (p) {
+      spState = p && p.item ? p : null;
+      var now = $("#spNow"); if (!now) return;
+      if (!spState) now.textContent = T("sp_no_device");
+      else now.textContent = spState.item.name + " · " + (spState.item.artists || []).map(function (a) { return a.name; }).join(", ");
+      var b = $("#spToggle"); if (b) { b.innerHTML = icon(spState && spState.is_playing ? "pause" : "play"); b.setAttribute("aria-label", spState && spState.is_playing ? "pause" : "play"); }
+    }).catch(function (e) {
+      var now = $("#spNow"); if (!now) return;
+      now.textContent = e.message === "rate" ? T("sp_rate") : e.message === "no_session" ? T("sp_no_session") : T("sp_error");
+    });
+  }
+  function spCmd(a) {
+    SPOTIFY.control(a).then(function () { setTimeout(spRefresh, 350); }).catch(function (e) {
+      toast(e.message === "rate" ? T("sp_rate") : /device/i.test(e.message) ? T("sp_no_device") : T("sp_error"), 4000);
+    });
   }
   function musicUI() {
     var on = anyPlaying();
     var b = $("#tbMusic"); if (b) { b.classList.toggle("on", on); b.innerHTML = on ? eqHTML() : icon("music"); b.title = T("music"); b.setAttribute("aria-label", T("music")); b.setAttribute("aria-pressed", on ? "true" : "false"); }
-    var pn = $("#musicPanel"); if (pn && panelOn) pn.innerHTML = panelHTML();
+    var pn = $("#musicPanel"); if (pn && panelOn) { pn.innerHTML = panelHTML(); spRefresh(); }
     var fp = $("#focusPlayer"); if (fp) fp.innerHTML = playerHTML(false);
     var r = $("#btnRain"); if (r) r.classList.toggle("on", Lofi.rain);
   }
@@ -901,7 +933,7 @@
     var pn = $("#musicPanel");
     if (!pn) { pn = document.createElement("div"); pn.id = "musicPanel"; pn.className = "mpanel hidden"; document.body.appendChild(pn); }
     pn.classList.toggle("hidden", !panelOn);
-    if (panelOn) pn.innerHTML = panelHTML();
+    if (panelOn) { pn.innerHTML = panelHTML(); spRefresh(); }
   }
   function radioCmd(func, args) { var f = $("#radioFrame iframe"); if (f) try { f.contentWindow.postMessage(JSON.stringify({ event: "command", func: func, args: args || [] }), "*"); } catch (e) { } }
   function playRadio(i) {
@@ -1830,6 +1862,11 @@
       case "m-track": if (radioIdx >= 0) stopRadio(); Lofi.setTrack(+el.getAttribute("data-i")); if (!Lofi.playing) Lofi.play(); saveMusic(); musicUI(); break;
       case "m-radio": if (radioIdx === +el.getAttribute("data-i")) stopRadio(); else playRadio(+el.getAttribute("data-i")); break;
       case "radio-stop": stopRadio(); break;
+      case "sp-connect": SPOTIFY.connect().catch(function (e) { toast(e.message === "not_configured" ? T("sp_not_configured") : T("sp_error"), 4000); }); break;
+      case "sp-disconnect": SPOTIFY.disconnect(); spState = null; musicUI(); break;
+      case "sp-toggle": spCmd(spState && spState.is_playing ? "pause" : "play"); break;
+      case "sp-prev": spCmd("prev"); break;
+      case "sp-next": spCmd("next"); break;
       case "rain": Lofi.setRain(!Lofi.rain); musicUI(); break;
       case "tip-x": LS.setItem("es.tip." + el.getAttribute("data-k"), "1"); var tp = el.closest(".tip"); if (tp) tp.remove(); break;
       case "lang": I18N.set(el.getAttribute("data-l")); if (appOn) { setS({ lang: I18N.lang }); Sync.setLang(I18N.lang); chrome(); render(); } else if (!$("#landing").classList.contains("hidden")) renderLanding(); else renderAuth(authMode); break;

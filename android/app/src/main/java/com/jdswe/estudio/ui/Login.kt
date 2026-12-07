@@ -436,32 +436,7 @@ private fun AuthHero(mood: BitMood, language: String, enabled: Boolean, onLangua
                     Bit(mood, Modifier.size(50.dp))
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                FeaturePill(Icons.Outlined.AccessTime, R.string.auth_feature_focus, Modifier.weight(1f))
-                FeaturePill(Icons.Outlined.CalendarToday, R.string.auth_feature_calendar, Modifier.weight(1f))
-                FeaturePill(Icons.Outlined.CheckCircle, R.string.auth_feature_tasks, Modifier.weight(1f))
-            }
         }
     }
 }
 
-@Composable
-private fun FeaturePill(icon: ImageVector, label: Int, modifier: Modifier = Modifier) {
-    Row(
-        modifier.clip(RoundedCornerShape(12.dp))
-            .background(Color.White.copy(alpha = 0.12f))
-            .padding(horizontal = 6.dp, vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(5.dp),
-    ) {
-        Icon(icon, null, Modifier.size(12.dp), tint = Color(0xFFE0D7FF))
-        Text(
-            stringResource(label),
-            color = Color.White,
-            fontSize = 9.sp,
-            fontWeight = FontWeight.Medium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
-}
