@@ -28,6 +28,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 - Android CI: unit tests, lint (warnings as errors) and a debug APK on every PR
 
 ### Fixed
+- The note editor keeps what you typed even if the screen re-renders before the debounced save fires (#101).
 - Android sign-in no longer shows Google and GitHub twice: the decorative disabled cards and their note are gone, leaving the working provider buttons (#96).
 - The whiteboard keeps a visible cursor when it is driven by a pen instead of letting the canvas hide it (#55).
 - Android lofi sounds cleaner: a quieter mix that no longer saturates, a gentler piano tone, filtered snare and hats, and a kick that sweeps its pitch, closer to the web player (#52).

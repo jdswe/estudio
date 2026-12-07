@@ -1111,10 +1111,13 @@
   var noteTimer = null;
   function saveNoteSoon() {
     clearTimeout(noteTimer);
+    // Capture what was typed now: a re-render before the timer fires would reset the fields.
+    var t = $("#noteTitle"), b = $("#noteBody");
+    var title = t ? t.value : null, body = b ? b.value : null;
     noteTimer = setTimeout(function () {
       var n = Store.get(noteSel); if (!n) return;
-      var t = $("#noteTitle"), b = $("#noteBody");
-      Store.put(n.kind, Object.assign({}, n.data, { title: t ? t.value : n.data.title, body: b ? mdStrip(b.value, t ? t.value : n.data.title) : n.data.body }), n.id);
+      var nextTitle = title == null ? n.data.title : title;
+      Store.put(n.kind, Object.assign({}, n.data, { title: nextTitle, body: body == null ? n.data.body : mdStrip(body, nextTitle) }), n.id);
       var sv = $("#noteSaved"); if (sv) sv.textContent = T("saved");
     }, 450);
   }
