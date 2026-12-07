@@ -54,17 +54,19 @@
       closeList();
       return out.join("").replace(/(<div class="gap"><\/div>){2,}/g, '<div class="gap"></div>');
     }
-    function mdNote(body, title) {
+    function titleKey(value) {
+      return String(value || "").replace(/\.md$/i, "").trim().replace(/\s+/g, " ").toLowerCase();
+    }
+    // The title lives in the file name; drop a first heading that only repeats it.
+    function stripTitle(body, title) {
       var ls = String(body || "").replace(/\r/g, "").split("\n"), k = 0; while (k < ls.length && !ls[k].trim()) k++;
       var m = ls[k] && ls[k].match(/^\s{0,3}#{1,2}\s+(.+?)(?:\s+#+)?\s*$/);
-      function titleKey(value) {
-        return String(value || "").replace(/\.md$/i, "").trim().replace(/\s+/g, " ").toLowerCase();
-      }
       if (m && title && titleKey(m[1]) === titleKey(title)) {
         ls.splice(0, k + 1);
         while (ls.length && !ls[0].trim()) ls.shift();
       }
-      return mdLite(ls.join("\n"));
+      return ls.join("\n");
     }
-  window.MD = { inline: mdInline, lite: mdLite, note: mdNote };
+    function mdNote(body, title) { return mdLite(stripTitle(body, title)); }
+  window.MD = { inline: mdInline, lite: mdLite, note: mdNote, stripTitle: stripTitle };
 })();

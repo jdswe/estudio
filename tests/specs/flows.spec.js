@@ -69,10 +69,27 @@ test("note preview hides only a first heading that matches the file title", asyn
   const previews = await page.evaluate(() => ({
     same: window.MD.note("\n## How to Learn C# ##\n\nFirst section", "how to   learn c#.MD"),
     different: window.MD.note("# Another topic\n\nFirst section", "How to Learn C#"),
+    stripped: window.MD.stripTitle("\n## How to Learn C# ##\n\nFirst section", "how to learn c#.MD"),
   }));
   expect(previews.same).not.toContain("How to Learn C#");
   expect(previews.same).toContain("First section");
   expect(previews.different).toContain("<h1>Another topic</h1>");
+  expect(previews.stripped).toBe("First section");
+});
+
+test("opening a note does not repeat its file name in the body", async ({ page }) => {
+  await open(page, "notas");
+  await page.locator('[data-action="new-pick"]').first().click();
+  await page.click('[data-action="new-in"][data-k="note"]');
+  await page.fill("#noteTitle", "AI Overview");
+  await page.fill("#noteBody", "# AI Overview\n\nContenido real");
+  await page.waitForTimeout(700);
+  const stored = await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem("es.items"))).find((x) => x.data.title === "AI Overview"));
+  expect(stored.data.body).toBe("Contenido real");
+
+  await page.click('[data-route="inicio"]');
+  await page.click('[data-route="notas"]');
+  await expect(page.locator("#noteBody")).toHaveValue("Contenido real");
 });
 
 test("class and block: create and delete", async ({ page }) => {

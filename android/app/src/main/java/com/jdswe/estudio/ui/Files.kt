@@ -141,13 +141,13 @@ private fun iconFor(kind: String): ImageVector = when (kind) {
 private fun NoteScreen(note: Note, onBack: () -> Unit, onSave: (String, String) -> Unit) {
     var editing by rememberSaveable(note.id) { mutableStateOf(note.title.isBlank()) }
     var title by rememberSaveable(note.id) { mutableStateOf(note.title) }
-    var body by rememberSaveable(note.id) { mutableStateOf(note.body) }
+    var body by rememberSaveable(note.id) { mutableStateOf(withoutDuplicateTitleHeading(note.body, note.title)) }
     Column(Modifier.fillMaxSize().statusBarsPadding().imePadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) }
             Text(stringResource(R.string.files_doc), fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.weight(1f))
-            IconButton({ if (editing) onSave(title, body); editing = !editing }) {
+            IconButton({ if (editing) onSave(title, withoutDuplicateTitleHeading(body, title)); editing = !editing }) {
                 Icon(if (editing) Icons.Outlined.Save else Icons.Outlined.Edit, stringResource(if (editing) R.string.save else R.string.edit))
             }
         }

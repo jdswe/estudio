@@ -1020,7 +1020,7 @@
   function docs() { return Store.list("note").concat(Store.list("board"), Store.list("diagram"), Store.list("notebook")); }
   function folderPath(fid) { var out = [], f = fid ? Store.get(fid) : null, guard = 0; while (f && f.kind === "folder" && guard++ < 20) { out.unshift(f); f = f.data.parent ? Store.get(f.data.parent) : null; } return out; }
   // Markdown lives in md.js (window.MD).
-  var mdInline = MD.inline, mdLite = MD.lite, mdNote = MD.note;
+  var mdInline = MD.inline, mdLite = MD.lite, mdNote = MD.note, mdStrip = MD.stripTitle;
   // In the preview, skip a first "# Title" line that repeats the note's own title.
   function docIcon(x) { return x.kind === "notebook" ? "notebook" : x.kind === "board" ? "pen" : x.kind === "diagram" ? ((DIAGRAMS[x.data.type] || {}).ic || "workflow") : "note"; }
   function docTitle(x) { return x.data.title || T("untitled"); }
@@ -1081,7 +1081,7 @@
           '<button class="btn ghost small icon-only" data-action="dl-pdf" title="' + T("dl_pdf") + '">' + icon("printer") + "</button>" +
           '<button class="btn ghost small icon-only" data-action="del-note" title="' + T("delete") + '">' + icon("trash") + "</button></div>" +
           '<input id="noteTitle" class="n-title" placeholder="' + T("untitled") + '" value="' + esc(d.title || "") + '">' +
-          '<div class="n-panes"><textarea id="noteBody" class="n-body" spellcheck="true" placeholder="' + T("note_ph") + '">' + esc(d.body || "") + "</textarea>" +
+          '<div class="n-panes"><textarea id="noteBody" class="n-body" spellcheck="true" placeholder="' + T("note_ph") + '">' + esc(mdStrip(d.body, d.title)) + "</textarea>" +
           '<div class="n-preview md" id="notePrev">' + (mdNote(d.body, d.title) || '<p class="muted">' + T("empty_note") + "</p>") + "</div></div></div>";
       }
     } else ed = '<div class="n-editor n-none">' + emptyBox("note", T("pick_note")) + '<div class="row" style="justify-content:center;gap:8px;margin-top:-6px"><button class="btn primary" data-action="new-pick" data-id="' + folderSel + '">' + icon("plus") + T("nc_new") + '</button><button class="btn" data-action="new-folder">' + icon("folderplus") + T("new_folder") + "</button></div></div>";
@@ -1093,7 +1093,7 @@
     noteTimer = setTimeout(function () {
       var n = Store.get(noteSel); if (!n) return;
       var t = $("#noteTitle"), b = $("#noteBody");
-      Store.put(n.kind, Object.assign({}, n.data, { title: t ? t.value : n.data.title, body: b ? b.value : n.data.body }), n.id);
+      Store.put(n.kind, Object.assign({}, n.data, { title: t ? t.value : n.data.title, body: b ? mdStrip(b.value, t ? t.value : n.data.title) : n.data.body }), n.id);
       var sv = $("#noteSaved"); if (sv) sv.textContent = T("saved");
     }, 450);
   }

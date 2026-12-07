@@ -22,6 +22,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 - Android CI: unit tests, lint (warnings as errors) and a debug APK on every PR
 
 ### Fixed
+- The note title lives only in the file name: opening or saving a note drops a first Markdown heading that repeats it, on web and Android (#101).
 - Live radio no longer adds a second header control with the track name: the usual equalizer stays, the active station toggles off from the music panel and a Stop radio button appears there (#97).
 - Sidebar links, including Music, now show the pointer cursor (#92).
 - Web and Android note previews no longer repeat the file name as the first Markdown heading (#101).
