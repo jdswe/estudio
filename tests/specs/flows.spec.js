@@ -64,6 +64,17 @@ test("folder and note: create and delete", async ({ page }) => {
   await page.click('[data-dlg="yes"]');
 });
 
+test("note preview hides only a first heading that matches the file title", async ({ page }) => {
+  await open(page, "notas");
+  const previews = await page.evaluate(() => ({
+    same: window.MD.note("\n## How to Learn C# ##\n\nFirst section", "how to   learn c#.MD"),
+    different: window.MD.note("# Another topic\n\nFirst section", "How to Learn C#"),
+  }));
+  expect(previews.same).not.toContain("How to Learn C#");
+  expect(previews.same).toContain("First section");
+  expect(previews.different).toContain("<h1>Another topic</h1>");
+});
+
 test("class and block: create and delete", async ({ page }) => {
   await open(page, "calendario");
   await page.locator('[data-action="new-class"]').first().click();
