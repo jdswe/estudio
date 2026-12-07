@@ -23,6 +23,17 @@ class LofiSynthTest {
         assertTrue("centered noise should not add DC offset, mean=$mean", abs(mean) < 1_500)
     }
 
+
+    @Test fun staysWarmInsteadOfScreeching() {
+        val sr = 22050
+        val synth = LofiSynth(sampleRate = sr).apply { setTrack(0) }
+        val buf = render(synth, sr * 2)
+        var crossings = 0
+        for (i in 1 until buf.size) if ((buf[i - 1] < 0) != (buf[i] < 0)) crossings++
+        val averageHz = crossings.toDouble() / buf.size * sr / 2
+        assertTrue("demasiado brillante, ZCR medio=$averageHz Hz", averageHz < 3500)
+    }
+
     @Test fun everyTrackRenders() {
         LofiTracks.all.indices.forEach { i ->
             val synth = LofiSynth(sampleRate = 8000)

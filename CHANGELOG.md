@@ -31,6 +31,8 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 - Android CI: unit tests, lint (warnings as errors) and a debug APK on every PR
 
 ### Fixed
+- Android sign-in no longer draws the Google and GitHub buttons over the "Welcome back" title: the provider row moved inside the form column (#96).
+- Android lofi is warmer and less harsh: softer piano harmonics, quieter drums, a stronger master low-pass and a sub-bass cut, with a brightness regression test (#52).
 - Android's sign-in screen is more compact: the hero no longer repeats the feature list, so the form is not pushed off screen (#87).
 - The note editor keeps what you typed even if the screen re-renders before the debounced save fires (#101).
 - Android sign-in no longer shows Google and GitHub twice: the decorative disabled cards and their note are gone, leaving the working provider buttons (#96).
@@ -59,6 +61,10 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 - Auth hardening: 8-character password minimum and a documented checklist for leaked password protection, redirect allow-list, double email change confirmation and the SMTP sender (#44).
 
 ### Changed
+- Android Account preferences use the app palette for the selected option and a soft icon tile instead of the default gray segmented buttons (#87).
+- The web Bit mascot, its moods, welcome and pointer gaze live in `web/bit.js`, a tenth step of splitting `app.js` (#21).
+- The web music player and panel live in `web/music.js`, a ninth step of splitting `app.js` (#21), and the shared HTML escaper moved to `web/util.js`.
+- The web pomodoro timer lives in `web/timer.js`, an eighth step of splitting `app.js` (#21).
 - Android tab switches fade and slide softly instead of jumping instantly (#87).
 - The web Supabase account and sync layer lives in `web/sync.js`, a seventh step of splitting `app.js` (#21).
 - The web landing uses the same violet, blue and pink glow as the sign-in panel, so it no longer looks flat in dark mode (#96).

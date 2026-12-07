@@ -222,13 +222,13 @@ fun LoginScreen(vm: AuthViewModel, signedIn: Boolean) {
                                 }
                             }
                         }
-                    }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        val open: (String) -> Unit = { url -> context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) }
-                        OAuthButton(R.string.auth_google, R.drawable.ic_google, "google" in state.providers,
-                            state.busy, Modifier.weight(1f), colorful = true) { vm.oauth("google", open) }
-                        OAuthButton(R.string.auth_github, R.drawable.ic_github, "github" in state.providers,
-                            state.busy, Modifier.weight(1f)) { vm.oauth("github", open) }
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            val open: (String) -> Unit = { url -> context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) }
+                            OAuthButton(R.string.auth_google, R.drawable.ic_google, "google" in state.providers,
+                                state.busy, Modifier.weight(1f), colorful = true) { vm.oauth("google", open) }
+                            OAuthButton(R.string.auth_github, R.drawable.ic_github, "github" in state.providers,
+                                state.busy, Modifier.weight(1f)) { vm.oauth("github", open) }
+                        }
                     }
                 }
             }

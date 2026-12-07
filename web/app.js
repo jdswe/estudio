@@ -12,9 +12,8 @@
 
   // Version shown in Settings, read from the ?v= of this script so it never drifts.
   var APP_VERSION = (((document.querySelector('script[src*="app.js"]') || {}).src || "").match(/[?&]v=([\d.]+)/) || [, "dev"])[1];
-  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   // Dates and times live in util.js (window.U).
-  var pad = U.pad, dkey = U.dkey, hm = U.hm, parseDay = U.parseDay, addDays = U.addDays, mmss = U.mmss,
+  var esc = U.esc, pad = U.pad, dkey = U.dkey, hm = U.hm, parseDay = U.parseDay, addDays = U.addDays, mmss = U.mmss,
     toMin = U.toMin, fromMin = U.fromMin, dur = U.dur, fmt = U.fmt, dayName = U.dayName,
     longDate = U.longDate, cap = U.cap, relDay = U.relDay;
 
@@ -77,72 +76,11 @@
   }
 
   // ===================== mascota "Bit" =====================
-  var botSeq = 0;
-  function botSVG(state) {
-    var gid = "bitg" + (++botSeq);
-    return '<svg class="bot ' + (state || "") + '" viewBox="0 0 120 120" aria-hidden="true">' +
-      '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c4b5fd"/><stop offset=".55" stop-color="#7c6cff"/><stop offset="1" stop-color="#f0abfc"/></linearGradient></defs>' +
-      '<ellipse cx="60" cy="112" rx="28" ry="4" fill="#000" opacity=".25"/><g class="body">' +
-      '<line x1="60" y1="22" x2="60" y2="11" stroke="#7c6cff" stroke-width="3" stroke-linecap="round"/>' +
-      '<circle class="antenna-tip" cx="60" cy="8" r="5" fill="#f0abfc"/>' +
-      '<rect x="16" y="22" width="88" height="72" rx="26" fill="url(#' + gid + ')"/><rect x="26" y="33" width="68" height="48" rx="16" fill="#12101f"/>' +
-      '<g class="eyes-normal"><rect class="eye" x="40" y="47" width="10" height="14" rx="5" fill="#ede9fe"/><rect class="eye" x="70" y="47" width="10" height="14" rx="5" fill="#ede9fe"/></g>' +
-      '<g class="eyes-happy" fill="none" stroke="#86efac" stroke-width="4" stroke-linecap="round"><path d="M39 57 l6 -7 l6 7"/><path d="M69 57 l6 -7 l6 7"/></g>' +
-      '<g class="eyes-focus" stroke="#ede9fe" stroke-width="4" stroke-linecap="round"><line x1="38" y1="54" x2="52" y2="52"/><line x1="68" y1="52" x2="82" y2="54"/></g>' +
-      '<g class="eyes-sleep" fill="none" stroke="#8a96ab" stroke-width="3.5" stroke-linecap="round"><path d="M39 52 q6 6 12 0"/><path d="M69 52 q6 6 12 0"/></g>' +
-      '<path class="mouth-normal" d="M52 68 q8 5 16 0" fill="none" stroke="#c4b5fd" stroke-width="3" stroke-linecap="round"/><path class="mouth-happy" d="M50 66 q10 10 20 0 z" fill="#f0abfc"/>' +
-      '<g class="headset"><path d="M14 58 q0 -46 46 -46 q46 0 46 46" fill="none" stroke="#e4e4e7" stroke-width="4"/><rect x="8" y="50" width="12" height="22" rx="5" fill="#e4e4e7"/><rect x="100" y="50" width="12" height="22" rx="5" fill="#e4e4e7"/></g>' +
-      '<rect x="8" y="52" width="8" height="16" rx="4" fill="#5b4fd6"/><rect x="104" y="52" width="8" height="16" rx="4" fill="#5b4fd6"/></g>' +
-      '<g class="wave-arm"><path d="M96 78 Q103 77 108 70" fill="none" stroke="#7c6cff" stroke-width="4" stroke-linecap="round"/><circle cx="112" cy="65" r="6" fill="#f0abfc"/></g>' +
-      '<g class="zzz" fill="#8a96ab" font-size="14" font-weight="700"><text x="96" y="20">z</text><text x="106" y="10">z</text></g></svg>';
-  }
-  // Short Bit greeting on the first load of a session; tap or any key skips it.
-  function welcomeOnce() {
-    var seen = false;
-    try { seen = !!sessionStorage.getItem("es.welcomed"); sessionStorage.setItem("es.welcomed", "1"); } catch (e) { }
-    if (seen) return;
-    var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var el = document.createElement("div");
-    el.className = "welcome";
-    el.setAttribute("role", "status");
-    el.innerHTML = '<div class="welcome-in">' + botSVG("happy") + '<div class="welcome-title">' + T("welcome") + '</div></div>';
-    document.body.appendChild(el);
-    var closed = false;
-    function close() {
-      if (closed) return; closed = true;
-      document.removeEventListener("keydown", close);
-      el.classList.add("out");
-      setTimeout(function () { el.remove(); }, reduced ? 0 : 350);
-    }
-    el.addEventListener("click", close);
-    document.addEventListener("keydown", close);
-    setTimeout(close, reduced ? 900 : 1800);
-  }
-  var botMood = null;
-  function currentBotState() {
-    if (botMood) return botMood;
-    if (Timer.st.running && Timer.st.mode === "focus") return "focus";
-    var h = new Date().getHours(); return h >= 23 || h < 6 ? "sleep" : "";
-  }
-  function celebrate() { botMood = "happy"; refreshBots(); clearTimeout(celebrate._t); celebrate._t = setTimeout(function () { botMood = null; refreshBots(); }, 2600); }
-  function refreshBots() { var st = currentBotState(); $$(".bot").forEach(function (b) { if (b.closest && b.closest(".welcome")) return; b.setAttribute("class", "bot " + st); }); }
-  // Bit follows the pointer with its eyes (still with reduced motion).
-  var gazeFrame = 0;
-  document.addEventListener("pointermove", function (e) {
-    if (gazeFrame) return;
-    gazeFrame = requestAnimationFrame(function () {
-      gazeFrame = 0;
-      if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      $$(".bot").forEach(function (b) {
-        var r = b.getBoundingClientRect(); if (!r.width) return;
-        var dx = Math.max(-2.4, Math.min(2.4, (e.clientX - (r.left + r.width / 2)) / r.width * 9));
-        var dy = Math.max(-1.8, Math.min(1.8, (e.clientY - (r.top + r.height / 2)) / r.height * 7));
-        $$(".eyes-normal,.eyes-happy,.eyes-focus,.eyes-sleep", b).forEach(function (g) {
-          g.setAttribute("transform", "translate(" + dx.toFixed(2) + " " + dy.toFixed(2) + ")");
-        });
-      });
-    });
-  }, { passive: true });
+  // ===================== mascota "Bit" =====================
+  // The mascot lives in bit.js (window.BIT).
+  var botSVG = BIT.botSVG, currentBotState = BIT.currentBotState, refreshBots = BIT.refreshBots,
+    celebrate = BIT.celebrate, welcomeOnce = BIT.welcomeOnce;
+
   function greeting() { var h = new Date().getHours(); return T(h < 12 ? "bit_gm" : h < 19 ? "bit_ga" : "bit_ge"); }
   function userName() { return S().name || (Sync.session && Sync.session.user.name) || ""; }
   function firstName() { return (userName() || "").trim().split(/\s+/)[0] || ""; }
@@ -209,34 +147,14 @@
   function studyStreak() { var d = new Date(), n = 0; if (!pomosOn(dkey(d))) d = addDays(d, -1); while (pomosOn(dkey(d))) { n++; d = addDays(d, -1); } return n; }
 
   // ===================== pomodoro =====================
-  var Timer = {
-    st: JSON.parse(LS.getItem("es.timer") || "null") || { mode: "focus", running: false, endAt: 0, left: 0, count: 0, taskId: "" },
-    save: function () { LS.setItem("es.timer", JSON.stringify(this.st)); },
-    dur: function (m) { var s = S(); return (m === "focus" ? s.focus : m === "short" ? s.short : s.long) * 60000; },
-    remaining: function () { return this.st.running ? this.st.endAt - Date.now() : (this.st.left || this.dur(this.st.mode)); },
-    start: function () { unlockAudio(); this.st.endAt = Date.now() + this.remaining(); this.st.running = true; this.save(); askNotify(); render(); refreshBots(); },
-    pause: function () { this.st.left = this.remaining(); this.st.running = false; this.save(); render(); refreshBots(); },
-    reset: function () { this.st.running = false; this.st.left = 0; this.save(); render(); refreshBots(); },
-    setMode: function (m) { this.st.mode = m; this.st.running = false; this.st.left = 0; this.save(); render(); refreshBots(); },
-    skip: function () { this.finish(true); },
-    finish: function (skipped) {
-      var m = this.st.mode, s = S();
-      if (m === "focus" && !skipped) {
-        var t = this.st.taskId ? Store.get(this.st.taskId) : null;
-        Store.put("session", { day: dkey(), at: new Date().toISOString(), minutes: s.focus, mode: "focus", taskId: this.st.taskId || "", subject: t ? t.data.subject || "" : "" });
-        this.st.count = (this.st.count || 0) + 1;
-        chime("break"); notify(T("pomo_done"), T("pomo_done_b", { n: pomosToday() }));
-        celebrate(); if (pomosToday() === s.goal) confetti();
-      } else if (!skipped) { chime("focus"); notify(T("break_done"), T("break_done_b")); }
-      var next = m === "focus" ? (this.st.count % s.longEvery === 0 ? "long" : "short") : "focus";
-      this.st.mode = next; this.st.left = 0;
-      this.st.running = !!(s.autoBreak && !skipped && next !== "focus");
-      if (this.st.running) this.st.endAt = Date.now() + this.dur(next);
-      this.save(); render(); refreshBots();
-    },
-    tick: function () { if (this.st.running && this.remaining() <= 0) this.finish(false); }
-  };
-  function askNotify() { if ("Notification" in window && Notification.permission === "default") { try { Notification.requestPermission(); } catch (e) { } } }
+  // ===================== pomodoro =====================
+  // The timer lives in timer.js (window.TIMER).
+  var Timer = window.TIMER;
+  Timer.hooks.render = render;
+  Timer.hooks.bots = refreshBots;
+  Timer.hooks.celebrate = celebrate;
+  Timer.hooks.confetti = confetti;
+  Timer.hooks.pomosToday = pomosToday;
 
   // ===================== recordatorios =====================
   var notified = JSON.parse(LS.getItem("es.notified") || "{}");
@@ -859,114 +777,11 @@
   }
 
   // ===================== música =====================
-  var STATIONS = [
-    ["rFZHOHl-L8A", "Lofi Girl", "lofi hip hop"], ["5yx6BWlEVcY", "Chillhop", "jazzy lofi"], ["7NOSDKb0HlU", "Chillhop", "lofi beats"],
-    ["N0snMcR6aaA", "Lofi Girl", "relaxing piano"], ["jXAEIWcGXwE", "Lofi Girl", "classical"], ["4xDzrJKXOOY", "Lofi Girl", "synthwave"],
-    ["JD-kMIpDfnY", "Lofi Girl", "sleep & chill"], ["4t4AQ15yj1M", "Lofi Girl", "christmas lofi"]
-  ];
-  var radioIdx = -1, panelOn = false;
-  function musicPrefs() { try { return JSON.parse(LS.getItem("es.music") || "{}"); } catch (e) { return {}; } }
-  function saveMusic() { LS.setItem("es.music", JSON.stringify({ vol: Lofi.volume, track: Lofi.track })); }
-  (function () { var m = musicPrefs(); if (typeof m.vol === "number") Lofi.setVolume(m.vol); if (typeof m.track === "number") Lofi.setTrack(m.track); })();
-  function nowPlaying() {
-    if (radioIdx >= 0) return { t: STATIONS[radioIdx][2], s: STATIONS[radioIdx][1] + " · " + T("live") };
-    return { t: Lofi.tracks[Lofi.track], s: "Bit's lofi · " + (Lofi.track + 1) + "/" + Lofi.tracks.length };
-  }
-  function anyPlaying() { return Lofi.playing || radioIdx >= 0; }
-  function eqHTML() { return '<span class="eq on"><i></i><i></i><i></i><i></i></span>'; }
-  function playerHTML(big) {
-    var np = nowPlaying(), on = anyPlaying();
-    return '<div class="player' + (big ? " big" : "") + '"><div class="cover' + (on ? " on" : "") + '">' + (on ? eqHTML() : icon("music")) + '</div>' +
-      '<div class="np"><b>' + esc(np.t) + "</b><span>" + esc(np.s) + "</span></div>" +
-      '<div class="pctl"><button class="btn ghost icon-only small" data-action="m-prev" title="Previous">' + icon("left") + "</button>" +
-      '<button class="btn icon-only play-btn" data-action="m-play" title="Play / pause">' + icon(on ? "pause" : "play") + "</button>" +
-      '<button class="btn ghost icon-only small" data-action="m-next" title="Next">' + icon("right") + "</button></div></div>" +
-      '<div class="vol-row">' + icon("volume") + '<input type="range" min="0" max="1" step="0.02" value="' + Lofi.volume + '" data-action="vol" aria-label="' + T("vol") + '"><span class="vol-n" data-voln>' + Math.round(Lofi.volume * 100) + "</span></div>";
-  }
-  function panelHTML() {
-    var tr = Lofi.tracks.map(function (n, i) { var on = radioIdx < 0 && Lofi.track === i; return '<button class="m-item' + (on ? " on" : "") + '" data-action="m-track" data-i="' + i + '">' + (on && Lofi.playing ? eqHTML() : '<span class="m-n">' + (i + 1) + "</span>") + "<span>" + esc(n) + "</span></button>"; }).join("");
-    var st = STATIONS.map(function (x, i) { var on = radioIdx === i; return '<button class="m-item' + (on ? " on" : "") + '" data-action="m-radio" data-i="' + i + '">' + (on ? eqHTML() : icon("radio")) + "<span>" + esc(x[2]) + "<small>" + esc(x[1]) + "</small></span></button>"; }).join("");
-    var sp;
-    if (!window.SPOTIFY || !SPOTIFY.configured()) sp = '<div class="mp-sec">Spotify</div><p class="sp-note">' + T("sp_not_configured") + "</p>";
-    else if (!SPOTIFY.tokens()) sp = '<div class="mp-sec">Spotify</div><button class="btn ghost block" data-action="sp-connect">' + icon("music") + T("sp_connect") + "</button>";
-    else sp = '<div class="mp-sec">Spotify</div><div class="sp-block"><span class="sp-now" id="spNow">' + T("loading") + '</span><div class="sp-ctrl">' +
-      '<button class="btn ghost small icon-only" data-action="sp-prev" aria-label="' + T("sp_prev") + '" title="' + T("sp_prev") + '">' + icon("left") + "</button>" +
-      '<button class="btn primary small icon-only" data-action="sp-toggle" id="spToggle" aria-label="play">' + icon("play") + "</button>" +
-      '<button class="btn ghost small icon-only" data-action="sp-next" aria-label="' + T("sp_next") + '" title="' + T("sp_next") + '">' + icon("skip") + "</button>" +
-      '<button class="btn ghost small" data-action="sp-disconnect">' + T("sp_disconnect") + "</button></div></div>";
-    return '<div class="mp-head"><b>' + T("music") + '</b><button class="btn ghost icon-only small" data-action="music-panel">' + icon("x") + "</button></div>" +
-      playerHTML(true) +
-      sp +
-      '<div class="mp-sec">' + T("bit_tracks") + ' <span class="muted">· offline</span></div><div class="m-list">' + tr + "</div>" +
-      '<div class="mp-sec">' + T("live_radio") + ' <span class="muted">· YouTube</span>' + (radioIdx >= 0 ? '<button class="btn ghost small" data-action="radio-stop" style="margin-left:auto">' + icon("x") + T("radio_stop") + '</button>' : '') + "</div><div class=\"m-list\">" + st + "</div>" +
-      '<button class="btn ghost block' + (Lofi.rain ? " on" : "") + '" data-action="rain" style="margin-top:12px">' + icon("rain") + T("rain") + "</button>";
-  }
-  // Spotify: read the current player once the panel exists, then keep the controls honest.
-  var spState = null;
-  function spRefresh() {
-    if (!window.SPOTIFY || !SPOTIFY.tokens()) return;
-    SPOTIFY.player().then(function (p) {
-      spState = p && p.item ? p : null;
-      var now = $("#spNow"); if (!now) return;
-      if (!spState) now.textContent = T("sp_no_device");
-      else now.textContent = spState.item.name + " · " + (spState.item.artists || []).map(function (a) { return a.name; }).join(", ");
-      var b = $("#spToggle"); if (b) { b.innerHTML = icon(spState && spState.is_playing ? "pause" : "play"); b.setAttribute("aria-label", spState && spState.is_playing ? "pause" : "play"); }
-    }).catch(function (e) {
-      var now = $("#spNow"); if (!now) return;
-      now.textContent = e.message === "rate" ? T("sp_rate") : e.message === "no_session" ? T("sp_no_session") : T("sp_error");
-    });
-  }
-  function spCmd(a) {
-    SPOTIFY.control(a).then(function () { setTimeout(spRefresh, 350); }).catch(function (e) {
-      toast(e.message === "rate" ? T("sp_rate") : /device/i.test(e.message) ? T("sp_no_device") : T("sp_error"), 4000);
-    });
-  }
-  function musicUI() {
-    var on = anyPlaying();
-    var b = $("#tbMusic"); if (b) { b.classList.toggle("on", on); b.innerHTML = on ? eqHTML() : icon("music"); b.title = T("music"); b.setAttribute("aria-label", T("music")); b.setAttribute("aria-pressed", on ? "true" : "false"); }
-    var pn = $("#musicPanel"); if (pn && panelOn) { pn.innerHTML = panelHTML(); spRefresh(); }
-    var fp = $("#focusPlayer"); if (fp) fp.innerHTML = playerHTML(false);
-    var r = $("#btnRain"); if (r) r.classList.toggle("on", Lofi.rain);
-  }
-  function togglePanel(force) {
-    panelOn = force === undefined ? !panelOn : force;
-    var pn = $("#musicPanel");
-    if (!pn) { pn = document.createElement("div"); pn.id = "musicPanel"; pn.className = "mpanel hidden"; document.body.appendChild(pn); }
-    pn.classList.toggle("hidden", !panelOn);
-    if (panelOn) { pn.innerHTML = panelHTML(); spRefresh(); }
-  }
-  function radioCmd(func, args) { var f = $("#radioFrame iframe"); if (f) try { f.contentWindow.postMessage(JSON.stringify({ event: "command", func: func, args: args || [] }), "*"); } catch (e) { } }
-  function playRadio(i) {
-    var fr = $("#radioFrame");
-    if (Lofi.playing) Lofi.stop();
-    radioIdx = i;
-    fr.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + STATIONS[i][0] + '?autoplay=1&playsinline=1&enablejsapi=1" title="' + esc(STATIONS[i][2]) + '" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
-    var f = $("iframe", fr); f.addEventListener("load", function () { setTimeout(function () { radioCmd("setVolume", [Math.round(Lofi.volume * 100)]); }, 900); });
-    musicUI();
-  }
-  function stopRadio() { radioIdx = -1; $("#radioFrame").innerHTML = ""; musicUI(); }
-  function musicToggle() {
-    if (radioIdx >= 0) { stopRadio(); return; }
-    Lofi.toggle(); musicUI();
-  }
-  function musicStep(d) {
-    if (radioIdx >= 0) { playRadio((radioIdx + d + STATIONS.length) % STATIONS.length); return; }
-    Lofi.setTrack(Lofi.track + d); if (!Lofi.playing) Lofi.play(); saveMusic(); musicUI();
-  }
-  function setVol(v) {
-    Lofi.setVolume(v); radioCmd("setVolume", [Math.round(v * 100)]); saveMusic();
-    $$("[data-voln]").forEach(function (n) { n.textContent = Math.round(v * 100); });
-    $$('input[data-action="vol"]').forEach(function (n) { if (+n.value !== v) n.value = v; });
-  }
-  function toggleFullscreen() {
-    var d = document, el = d.documentElement;
-    try {
-      if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
-      else if (el.requestFullscreen) el.requestFullscreen({ navigationUI: "hide" }).catch(function () { toast(T("t_fs_install")); });
-      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-      else toast(T("t_fs_ios"));
-    } catch (e) { toast(T("t_fs_na")); }
-  }
+  // The music player and panel live in music.js (window.MUSIC).
+  var MUSIC = window.MUSIC;
+  var musicUI = MUSIC.musicUI, togglePanel = MUSIC.togglePanel, musicToggle = MUSIC.musicToggle,
+    musicStep = MUSIC.musicStep, setVol = MUSIC.setVol, playerHTML = MUSIC.playerHTML, stopRadio = MUSIC.stopRadio;
+  MUSIC.hooks.onRender = render;
 
   // ===================== render =====================
   var NAV = { inicio: "nav_home", foco: "nav_focus", tareas: "nav_tasks", calendario: "nav_cal", proyectos: "nav_projects", notas: "nav_notes", pizarra: "nav_board", habitos: "nav_habits", ajustes: "nav_settings", mas: "nav_more" };
@@ -1819,7 +1634,7 @@
   document.addEventListener("submit", function (e) { if (e.target.id === "authForm") { e.preventDefault(); doAuth(); } });
   document.addEventListener("click", function (e) {
     unlockAudio();
-    if (panelOn && !e.target.closest("#musicPanel") && !e.target.closest('[data-action="music-panel"]')) togglePanel(false);
+    if (MUSIC.isOpen() && !e.target.closest("#musicPanel") && !e.target.closest('[data-action="music-panel"]')) togglePanel(false);
     var el = e.target.closest("[data-action]"); if (!el) return;
     var a = el.getAttribute("data-action"), id = el.getAttribute("data-id");
     if (a === "aod-exit") { aodExit(); return; }
@@ -1859,14 +1674,14 @@
       case "m-play": musicToggle(); break;
       case "m-prev": musicStep(-1); break;
       case "m-next": musicStep(1); break;
-      case "m-track": if (radioIdx >= 0) stopRadio(); Lofi.setTrack(+el.getAttribute("data-i")); if (!Lofi.playing) Lofi.play(); saveMusic(); musicUI(); break;
-      case "m-radio": if (radioIdx === +el.getAttribute("data-i")) stopRadio(); else playRadio(+el.getAttribute("data-i")); break;
+      case "m-track": MUSIC.pick(+el.getAttribute("data-i")); break;
+      case "m-radio": MUSIC.station(+el.getAttribute("data-i")); break;
       case "radio-stop": stopRadio(); break;
       case "sp-connect": SPOTIFY.connect().catch(function (e) { toast(e.message === "not_configured" ? T("sp_not_configured") : T("sp_error"), 4000); }); break;
-      case "sp-disconnect": SPOTIFY.disconnect(); spState = null; musicUI(); break;
-      case "sp-toggle": spCmd(spState && spState.is_playing ? "pause" : "play"); break;
-      case "sp-prev": spCmd("prev"); break;
-      case "sp-next": spCmd("next"); break;
+      case "sp-disconnect": MUSIC.spotifyOff(); break;
+      case "sp-toggle": MUSIC.spotifyToggle(); break;
+      case "sp-prev": MUSIC.spotifyStep("prev"); break;
+      case "sp-next": MUSIC.spotifyStep("next"); break;
       case "rain": Lofi.setRain(!Lofi.rain); musicUI(); break;
       case "tip-x": LS.setItem("es.tip." + el.getAttribute("data-k"), "1"); var tp = el.closest(".tip"); if (tp) tp.remove(); break;
       case "lang": I18N.set(el.getAttribute("data-l")); if (appOn) { setS({ lang: I18N.lang }); Sync.setLang(I18N.lang); chrome(); render(); } else if (!$("#landing").classList.contains("hidden")) renderLanding(); else renderAuth(authMode); break;

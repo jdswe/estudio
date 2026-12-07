@@ -1,6 +1,7 @@
 /* Date and time helpers shared by the web app. Exposes window.U. */
 (function () {
   "use strict";
+    function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
     function pad(n) { return (n < 10 ? "0" : "") + n; }
     function dkey(d) { d = d || new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
     function hm(d) { return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
@@ -21,7 +22,7 @@
       return fmt(parseDay(k), { day: "numeric", month: "short" });
     }
   window.U = {
-    pad: pad, dkey: dkey, hm: hm, parseDay: parseDay, addDays: addDays, mmss: mmss, toMin: toMin,
+    esc: esc, pad: pad, dkey: dkey, hm: hm, parseDay: parseDay, addDays: addDays, mmss: mmss, toMin: toMin,
     fromMin: fromMin, dur: dur, fmt: fmt, dayName: dayName, longDate: longDate, cap: cap, relDay: relDay,
   };
 })();
