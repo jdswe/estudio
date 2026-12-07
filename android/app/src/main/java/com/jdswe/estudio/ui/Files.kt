@@ -54,6 +54,7 @@ import com.jdswe.estudio.R
 import com.jdswe.estudio.domain.Folder
 import com.jdswe.estudio.domain.Note
 import com.jdswe.estudio.domain.folderPath
+import com.jdswe.estudio.domain.withoutDuplicateTitleHeading
 
 @Composable
 fun FilesScreen(vm: FilesViewModel, onBack: () -> Unit) {
@@ -167,7 +168,7 @@ private fun NoteScreen(note: Note, onBack: () -> Unit, onSave: (String, String) 
                 when {
                     note.kind == "board" && note.scene.isNotBlank() -> BoardView(note.scene, Modifier.fillMaxWidth().height(420.dp))
                     note.kind == "board" -> Text(stringResource(R.string.files_board_web), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    else -> Markdown(note.body)
+                    else -> Markdown(withoutDuplicateTitleHeading(note.body, note.title))
                 }
             }
         }
