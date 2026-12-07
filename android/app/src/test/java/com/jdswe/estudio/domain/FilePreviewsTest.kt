@@ -47,6 +47,29 @@ class FilePreviewsTest {
         assertEquals("Yes", preview.links.last().label)
     }
 
+
+    @Test
+    fun parsesPipeLabelsAndStateAliases() {
+        val flow = parseDiagramPreview(
+            "flow",
+            """
+                flowchart LR
+                A[Start] -->|yes| B[Done]
+            """.trimIndent(),
+        )!!
+        assertEquals("yes", flow.links.single().label)
+
+        val state = parseDiagramPreview(
+            "state",
+            """
+                stateDiagram-v2
+                state "Loading data" as LD
+                [*] --> LD
+            """.trimIndent(),
+        )!!
+        assertEquals("Loading data", state.nodes.first { it.id == "LD" }.label)
+    }
+
     @Test
     fun parsesSequenceDiagramParticipantsAndMessages() {
         val preview = parseDiagramPreview(

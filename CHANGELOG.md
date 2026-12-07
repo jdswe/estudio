@@ -5,6 +5,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 ## [Unreleased]
 
 ### Added
+- Android diagram previews also read pipe-labelled arrows (A -->|yes| B) and state aliases (state "Label" as S) (#134).
 - Android's Markdown preview renders tables, ordered lists, rules and inline styles (bold, italic, code, links, strike), closer to the web.
 - The web music panel can connect Spotify (PKCE) and control the current track: play/pause, previous and next, with clear states when it is not configured, there is no device or the session expired (#114).
 - Bit follows the pointer with its eyes across the app, and stays still when the system asks for reduced motion (#87).
@@ -63,6 +64,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 
 ### Changed
 - Android Account preferences use the app palette for the selected option and a soft icon tile instead of the default gray segmented buttons (#87).
+- The web Google Calendar links and the .ics export live in `web/ics.js`, an eleventh step of splitting `app.js` (#21).
 - The web Bit mascot, its moods, welcome and pointer gaze live in `web/bit.js`, a tenth step of splitting `app.js` (#21).
 - The web music player and panel live in `web/music.js`, a ninth step of splitting `app.js` (#21), and the shared HTML escaper moved to `web/util.js`.
 - The web pomodoro timer lives in `web/timer.js`, an eighth step of splitting `app.js` (#21).

@@ -75,6 +75,7 @@ fun parseDiagramPreview(type: String, source: String): DiagramPreview? {
     val entityRelation = Regex("""^(\w+)\s+([|o{}#]+--[|o{}#]+)\s+(\w+)(?:\s*:\s*(.*))?$""")
     val arrow = Regex("""^(.+?)\s*(-->>|->>|-->|==>|---|<\|--|--\|>|->|<--)\s*(.+)$""")
     val participant = Regex("""^(?:participant|actor)\s+(\w+)(?:\s+as\s+(.+))?$""")
+    val stateAlias = Regex("""^state\s+"([^"]+)"\s+as\s+(\w+)$""")
 
     source.lineSequence().take(maxLines).forEach { raw ->
         val line = raw.trim()
@@ -83,6 +84,11 @@ fun parseDiagramPreview(type: String, source: String): DiagramPreview? {
         participant.matchEntire(line)?.let { match ->
             val id = match.groupValues[1]
             labels[id] = match.groupValues[2].ifBlank { id }
+            return@forEach
+        }
+
+        stateAlias.matchEntire(line)?.let { match ->
+            labels[match.groupValues[2]] = match.groupValues[1]
             return@forEach
         }
 
@@ -100,6 +106,13 @@ fun parseDiagramPreview(type: String, source: String): DiagramPreview? {
             val from = relation.groupValues[1]
             val to = relation.groupValues[3]
             addDiagramLink(labels, links, from, to, relation.groupValues[4])
+            return@forEach
+        }
+
+        val pipedFlow = Regex("""^(.+?)\s*(-->|---|==>|-\.->)\s*\|([^|]+)\|\s*(.+)$""")
+        val piped = pipedFlow.matchEntire(line)
+        if (piped != null) {
+            addDiagramLink(labels, links, piped.groupValues[1], piped.groupValues[4], piped.groupValues[3].trim())
             return@forEach
         }
 

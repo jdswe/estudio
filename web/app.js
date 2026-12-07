@@ -175,31 +175,11 @@
   }
 
   // ===================== Google Calendar / .ics =====================
-  function gcalLink(t) {
-    var st = t.data.time || "08:00", ymd = t.data.due.replace(/-/g, ""), sMin = toMin(st), eMin = Math.min(sMin + 30, 1439);
-    return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(t.data.title) +
-      "&dates=" + ymd + "T" + st.replace(":", "") + "00/" + ymd + "T" + fromMin(eMin).replace(":", "") + "00&details=" + encodeURIComponent((t.data.subject ? t.data.subject + "\n" : "") + (t.data.url || t.data.notes || ""));
-  }
-  function exportICS() {
-    var L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Estudio//EN"], today = new Date(), byday = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
-    function clean(s) { return String(s || "").replace(/[,;\n]/g, " "); }
-    classes().forEach(function (c) {
-      var ymd = dkey(addDays(today, (c.data.day - today.getDay() + 7) % 7)).replace(/-/g, "");
-      L.push("BEGIN:VEVENT", "UID:" + c.id + "@estudio", "DTSTAMP:" + ymd + "T000000", "DTSTART:" + ymd + "T" + c.data.start.replace(":", "") + "00", "DTEND:" + ymd + "T" + c.data.end.replace(":", "") + "00",
-        "RRULE:FREQ=WEEKLY;BYDAY=" + byday[c.data.day], "SUMMARY:" + clean(c.data.name), c.data.room ? "LOCATION:" + clean(c.data.room) : "", "BEGIN:VALARM", "TRIGGER:-PT" + S().remindClass + "M", "ACTION:DISPLAY", "DESCRIPTION:Class", "END:VALARM", "END:VEVENT");
-    });
-    events().forEach(function (ev) {
-      var ymd = ev.data.date.replace(/-/g, "");
-      L.push("BEGIN:VEVENT", "UID:" + ev.id + "@estudio", "DTSTAMP:" + ymd + "T000000", "DTSTART:" + ymd + "T" + ev.data.start.replace(":", "") + "00", "DTEND:" + ymd + "T" + ev.data.end.replace(":", "") + "00", "SUMMARY:" + clean(ev.data.title), "END:VEVENT");
-    });
-    tasksOpen().forEach(function (t) {
-      if (!t.data.due) return; var ymd = t.data.due.replace(/-/g, ""), st = t.data.time || "08:00";
-      L.push("BEGIN:VEVENT", "UID:" + t.id + "@estudio", "DTSTAMP:" + ymd + "T000000", "DTSTART:" + ymd + "T" + st.replace(":", "") + "00", "DTEND:" + ymd + "T" + fromMin(Math.min(toMin(st) + 15, 1439)).replace(":", "") + "00",
-        "SUMMARY:" + clean(t.data.title), "BEGIN:VALARM", "TRIGGER:-PT" + S().remindTask + "M", "ACTION:DISPLAY", "DESCRIPTION:Due", "END:VALARM", "END:VEVENT");
-    });
-    L.push("END:VCALENDAR");
-    download("estudio.ics", L.filter(Boolean).join("\r\n"), "text/calendar");
-  }
+  // Calendar links and the .ics export live in ics.js (window.ICS).
+  var gcalLink = ICS.gcalLink, exportICS = ICS.exportICS;
+  ICS.hooks.classes = classes; ICS.hooks.events = events; ICS.hooks.tasks = tasksOpen;
+  ICS.hooks.settings = S; ICS.hooks.download = download;
+
   function download(name, text, type) {
     var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: type })); a.download = name;
     document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
