@@ -33,6 +33,14 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.runtime.remember
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withStyle
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -52,6 +60,8 @@ import androidx.compose.ui.unit.sp
 import com.jdswe.estudio.R
 import com.jdswe.estudio.domain.Folder
 import com.jdswe.estudio.domain.Note
+import com.jdswe.estudio.domain.MdBlock
+import com.jdswe.estudio.domain.parseMarkdown
 import com.jdswe.estudio.domain.folderPath
 import com.jdswe.estudio.domain.parseNotebookPages
 import com.jdswe.estudio.domain.withoutDuplicateTitleHeading
@@ -205,28 +215,78 @@ private fun NoteScreen(note: Note, onBack: () -> Unit, onSave: (String, String, 
 }
 
 /** Small Markdown renderer: headings, lists, to-dos, quotes, code and plain lines. */
+private val INLINE_MD = Regex("""\*\*([^*]+)\*\*|\*([^*]+)\*|_([^_]+)_|`([^`]+)`|~~([^~]+)~~|\[([^\]]+)]\(([^)]+)\)""")
+
+/** Bold, italic, code, strike and links as an AnnotatedString (the web renderer equivalent). */
+@Composable
+private fun inlineMd(text: String): AnnotatedString {
+    val colors = MaterialTheme.colorScheme
+    return remember(text, colors.primary, colors.surfaceVariant) {
+        buildAnnotatedString {
+            var last = 0
+            INLINE_MD.findAll(text).forEach { m ->
+                append(text.substring(last, m.range.first))
+                val g = m.groups
+                when {
+                    g[1] != null -> withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(g[1]!!.value) }
+                    g[2] != null -> withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append(g[2]!!.value) }
+                    g[3] != null -> withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append(g[3]!!.value) }
+                    g[4] != null -> withStyle(SpanStyle(fontFamily = FontFamily.Monospace, background = colors.surfaceVariant)) { append(g[4]!!.value) }
+                    g[5] != null -> withStyle(SpanStyle(textDecoration = TextDecoration.LineThrough)) { append(g[5]!!.value) }
+                    g[6] != null -> withStyle(SpanStyle(color = colors.primary, textDecoration = TextDecoration.Underline)) { append(g[6]!!.value) }
+                }
+                last = m.range.last + 1
+            }
+            append(text.substring(last))
+        }
+    }
+}
+
+/** Markdown preview for notes: headings, lists, todos, quotes, code, tables and inline styles. */
 @Composable
 private fun Markdown(text: String) {
-    var code = false
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        text.split("\n").forEach { raw ->
-            val line = raw.trimEnd()
-            if (line.trim().startsWith("```")) { code = !code; return@forEach }
-            when {
-                code -> Text(line, fontFamily = FontFamily.Monospace, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                line.startsWith("### ") -> Text(line.removePrefix("### "), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-                line.startsWith("## ") -> Text(line.removePrefix("## "), fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
-                line.startsWith("# ") -> Text(line.removePrefix("# "), fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                line.startsWith("- [x] ") || line.startsWith("- [X] ") -> TodoRow(line.substring(6), done = true)
-                line.startsWith("- [ ] ") -> TodoRow(line.substring(6), done = false)
-                line.startsWith("- ") || line.startsWith("* ") -> Text("• " + line.substring(2), fontSize = 15.sp)
-                line.startsWith("> ") -> Row {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        parseMarkdown(text).forEach { block ->
+            when (block) {
+                is MdBlock.Heading -> Text(
+                    inlineMd(block.text),
+                    fontSize = when (block.level) { 1 -> 22.sp; 2 -> 19.sp; 3 -> 16.sp; else -> 15.sp },
+                    fontWeight = FontWeight.SemiBold,
+                )
+                is MdBlock.Paragraph -> Text(inlineMd(block.text), fontSize = 15.sp, lineHeight = 21.sp)
+                is MdBlock.Bullet -> Row {
+                    Text(block.marker + " ", fontSize = 15.sp, color = MaterialTheme.colorScheme.primary)
+                    Text(inlineMd(block.text), fontSize = 15.sp, lineHeight = 21.sp)
+                }
+                is MdBlock.Todo -> TodoRow(block.text, block.done)
+                is MdBlock.Quote -> Row {
                     Box(Modifier.width(3.dp).height(18.dp).background(MaterialTheme.colorScheme.primary))
                     Spacer(Modifier.width(8.dp))
-                    Text(line.removePrefix("> "), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
+                    Text(inlineMd(block.text), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
                 }
-                line.isBlank() -> Spacer(Modifier.height(2.dp))
-                else -> Text(line, fontSize = 15.sp)
+                is MdBlock.Code -> Text(
+                    block.text, fontFamily = FontFamily.Monospace, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.surfaceVariant).padding(10.dp),
+                )
+                MdBlock.Rule -> HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                is MdBlock.Table -> MdTable(block)
+            }
+        }
+    }
+}
+
+@Composable
+private fun MdTable(table: MdBlock.Table) {
+    val colors = MaterialTheme.colorScheme
+    val cols = maxOf(table.header.size, table.rows.maxOfOrNull { it.size } ?: 0)
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).border(1.dp, colors.outlineVariant, RoundedCornerShape(10.dp))) {
+        Row(Modifier.fillMaxWidth().background(colors.surfaceVariant).padding(horizontal = 8.dp, vertical = 7.dp)) {
+            for (c in 0 until cols) Text(inlineMd(table.header.getOrElse(c) { "" }), Modifier.weight(1f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        }
+        table.rows.forEach { row ->
+            HorizontalDivider(color = colors.outlineVariant)
+            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp)) {
+                for (c in 0 until cols) Text(inlineMd(row.getOrElse(c) { "" }), Modifier.weight(1f), fontSize = 12.sp)
             }
         }
     }
@@ -240,6 +300,6 @@ private fun TodoRow(text: String, done: Boolean) {
             tint = if (done) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
         )
         Spacer(Modifier.width(8.dp))
-        Text(text, fontSize = 15.sp, color = if (done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
+        Text(inlineMd(text), fontSize = 15.sp, color = if (done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
     }
 }

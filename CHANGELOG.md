@@ -5,6 +5,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 ## [Unreleased]
 
 ### Added
+- Android's Markdown preview renders tables, ordered lists, rules and inline styles (bold, italic, code, links, strike), closer to the web.
 - The web music panel can connect Spotify (PKCE) and control the current track: play/pause, previous and next, with clear states when it is not configured, there is no device or the session expired (#114).
 - Bit follows the pointer with its eyes across the app, and stays still when the system asks for reduced motion (#87).
 - Android lofi tracks keep their own character: swing timing, a per-track piano cutoff and a short echo, closer to the web player (#52).
