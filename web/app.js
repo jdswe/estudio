@@ -426,19 +426,23 @@
       return "<div>" + icon(f[0]) + "<span>" + T(f[1]) + "</span></div>";
     }).join("");
     $("#landing").innerHTML =
-      '<header class="landing-head"><span class="brand"><span class="logo">' + icon("logo") + "</span>Estudio</span>" +
-      '<div class="landing-actions">' + langSeg() +
+      '<header class="landing-head"><span class="brand"><span class="logo">' + icon("logo") + "</span>Estudio</span>" + langSeg() +
+      '<div class="landing-actions">' +
       '<button type="button" class="btn" data-action="landing-auth" data-m="in">' + T("login") + "</button>" +
       '<button type="button" class="btn primary" data-action="landing-auth" data-m="up">' + T("signup") + "</button></div></header>" +
       '<main class="landing-hero"><section class="landing-copy">' +
       "<h1>" + T("brand_head") + "</h1><p class=\"landing-sub\">" + T("brand_tag") + "</p>" +
       '<div class="landing-cta"><button type="button" class="btn primary lg" data-action="landing-auth" data-m="up">' + T("signup") + icon("arrow") + "</button>" +
       '<button type="button" class="btn lg" data-action="landing-auth" data-m="in">' + T("login") + "</button></div>" +
+      '<button type="button" class="btn ghost landing-guest" data-action="guest">' + T("offline") + "</button>" +
       '<div class="landing-feats">' + feats + "</div>" +
-      '<button type="button" class="linkbtn landing-guest" data-action="guest">' + T("offline") + "</button>" +
       "</section><section class=\"landing-art\" aria-hidden=\"true\">" + botSVG("happy") +
       '<div class="landing-card"><span class="landing-ring">25:00</span><div><b>' + T("focus") + "</b><span>" + T("auth_prev") + "</span></div></div>" +
-      "</section></main>";
+      "</section></main>" +
+      '<footer class="landing-foot"><span class="landing-copy">© ' + new Date().getFullYear() + " Estudio</span>" +
+      '<div class="landing-foot-links">' +
+      ["privacy", "terms", "cookies"].map(function (k) { return '<button type="button" class="linkbtn" data-action="legal" data-k="' + k + '">' + T("legal_" + k) + "</button>"; }).join("") +
+      '<a class="linkbtn" href="https://github.com/jdswe/estudio" target="_blank" rel="noopener">GitHub</a></div></footer>';
   }
   function providerMark(p) {
     return p === "google"
@@ -477,7 +481,7 @@
       '<section class="auth-art"><div class="brand"><span class="logo">' + icon("logo") + "</span>Estudio</div>" +
       "<div><h2>" + T("brand_head") + "</h2><p>" + T("brand_tag") + '</p><div class="feats">' + feats + "</div></div>" +
       '<div class="auth-preview">' + botSVG("happy") + '<div><div class="t" id="authClock">' + hm(new Date()) + '</div><div class="small" style="opacity:.7">' + T("auth_prev") + "</div></div></div></section>" +
-      '<section class="auth-side"><div class="auth-top">' + langs + '</div><form class="auth-form" id="authForm" novalidate><div class="auth-mbrand"><span class="logo">' + icon("logo") + "</span>Estudio</div>" + body + "</form></section>";
+      '<section class="auth-side"><div class="auth-top"><button type="button" class="btn ghost small back-home" data-action="show-landing">' + icon("left") + T("back_home") + "</button>" + langs + '</div><form class="auth-form" id="authForm" novalidate><div class="auth-mbrand"><span class="logo">' + icon("logo") + "</span>Estudio</div>" + body + "</form></section>";
     updateProviders();
   }
   function doAuth() {
@@ -1855,6 +1859,8 @@
     switch (a) {
       // cuenta
       case "landing-auth": showAuth(el.getAttribute("data-m") || "in"); break;
+      case "show-landing": showLanding(); break;
+      case "legal": var lk = el.getAttribute("data-k"); openModal("<h2>" + T("legal_" + lk) + '</h2><div class="legal-body">' + T("legal_" + lk + "_b") + '</div><div class="modal-foot"><span class="spacer"></span><button class="btn primary" data-action="close">' + T("close") + "</button></div>"); break;
       case "auth-mode": renderAuth(el.getAttribute("data-m")); break;
       case "oauth":
         if (el.disabled) break;

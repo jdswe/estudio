@@ -102,3 +102,26 @@ test("a provider error stays signed out and explains it", async ({ page }) => {
   await expect(page.locator("#toast")).toHaveText("Sign-in was cancelled.");
   expect(new URL(page.url()).search).toBe("");
 });
+
+test("the login scrolls on a short screen and returns to the landing", async ({ page }) => {
+  await stubSettings(page, { google: false, github: false });
+  await page.setViewportSize({ width: 375, height: 520 });
+  await openAuth(page);
+  await page.locator("#authEmail").scrollIntoViewIfNeeded();
+  await expect(page.locator("#authEmail")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+  await page.locator('#auth [data-action="show-landing"]').click();
+  await expect(page.locator("#landing")).toBeVisible();
+  await expect(page.locator("#auth")).toBeHidden();
+});
+
+test("the landing footer opens the privacy, terms and cookies notes", async ({ page }) => {
+  await page.goto("/index.html");
+  for (const [key, title] of [["privacy", "Privacy"], ["terms", "Terms"], ["cookies", "Cookies"]]) {
+    await page.locator(`.landing-foot [data-action="legal"][data-k="${key}"]`).click();
+    await expect(page.locator("#modalCard h2")).toHaveText(title);
+    await page.locator('#modalCard [data-action="close"]').click();
+    await expect(page.locator("#modal")).toBeHidden();
+  }
+});
