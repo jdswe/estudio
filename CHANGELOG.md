@@ -60,6 +60,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 - Auth hardening: 8-character password minimum and a documented checklist for leaked password protection, redirect allow-list, double email change confirmation and the SMTP sender (#44).
 
 ### Changed
+- Android Account preferences use the app palette for the selected option and a soft icon tile instead of the default gray segmented buttons (#87).
 - The web Bit mascot, its moods, welcome and pointer gaze live in `web/bit.js`, a tenth step of splitting `app.js` (#21).
 - The web music player and panel live in `web/music.js`, a ninth step of splitting `app.js` (#21), and the shared HTML escaper moved to `web/util.js`.
 - The web pomodoro timer lives in `web/timer.js`, an eighth step of splitting `app.js` (#21).
