@@ -12,7 +12,7 @@ Rules for AI agents (and people) working in this repo. Read this before changing
 1. **Issue first.** Every change starts from an issue (`gh issue create`), and it is moved to *In progress* before coding and *In review* when the PR opens. Small fixes can reference an existing issue.
 2. **Branch per issue**, never push to `main` directly: `feat/<issue>-slug`, `fix/<issue>-slug`, `refactor/`, `docs/`, `test/`, `security/`, `chore/`.
 3. **Conventional commits in English**, one idea per commit, with `Refs #n` or `Closes #n`.
-4. **PR against `main`** with the repo template, `Closes #n`, what was tested and (for UI) screenshots. Squash merge only, with the three checks green: *Web checks*, *Secret scan*, *Android build*.
+4. **PR against `dev`** (release PRs go `dev` → `main`) with the repo template, `Closes #n`, what was tested and (for UI) screenshots. Squash merge only, with the three checks green: *Web checks*, *Secret scan*, *Android build*. The full model is in `docs/GIT-WORKFLOW.md`.
 5. **Keep history linear.** Update your branch with `git fetch origin && git rebase origin/main`. Never merge `main` into a feature branch: a merge commit forks the graph and makes review and bisecting harder. `git pull` must run with `--rebase` (the repo config already sets `pull.rebase` and `merge.ff=only`).
 6. **Update** `CHANGELOG.md` ([Unreleased]) and, for web changes, bump `VERSION` in `web/sw.js` and `?v=` in `web/index.html`.
 
