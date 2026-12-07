@@ -146,15 +146,16 @@ fun parseDiagramPreview(type: String, source: String): DiagramPreview? {
         }
     }
 
-    if (links.isEmpty()) return null
+    if (links.isEmpty() && labels.isEmpty()) return null
     if (type == "sequence") {
         links.forEach { link ->
             labels.putIfAbsent(link.from, link.from)
             labels.putIfAbsent(link.to, link.to)
         }
     }
-    val nodes = links.flatMap { listOf(it.from, it.to) }.distinct().map { id ->
-        DiagramNode(id, labels[id] ?: if (id == "[*]") "Start / end" else id)
+    // Nodes can also appear on their own (a legend, an isolated state), so keep every label.
+    val nodes = (links.flatMap { listOf(it.from, it.to) } + labels.keys).distinct().map { id ->
+        DiagramNode(id, labels[id] ?: id)
     }
     return DiagramPreview(nodes, links.take(200))
 }

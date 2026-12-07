@@ -32,6 +32,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 - Android CI: unit tests, lint (warnings as errors) and a debug APK on every PR
 
 ### Fixed
+- Android diagram previews also show nodes that are not connected by an arrow, and the start/end node label is translated (#134).
 - Android shows the diagram source with an explanation when a Mermaid diagram cannot be drawn, instead of a silent block (#134).
 - Android sign-in no longer draws the Google and GitHub buttons over the "Welcome back" title: the provider row moved inside the form column (#96).
 - Android lofi is warmer and less harsh: softer piano harmonics, quieter drums, a stronger master low-pass and a sub-bass cut, with a brightness regression test (#52).
