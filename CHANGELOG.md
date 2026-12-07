@@ -59,6 +59,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 - Auth hardening: 8-character password minimum and a documented checklist for leaked password protection, redirect allow-list, double email change confirmation and the SMTP sender (#44).
 
 ### Changed
+- The web pomodoro timer lives in `web/timer.js`, an eighth step of splitting `app.js` (#21).
 - Android tab switches fade and slide softly instead of jumping instantly (#87).
 - The web Supabase account and sync layer lives in `web/sync.js`, a seventh step of splitting `app.js` (#21).
 - The web landing uses the same violet, blue and pink glow as the sign-in panel, so it no longer looks flat in dark mode (#96).
