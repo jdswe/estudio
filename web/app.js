@@ -126,6 +126,23 @@
   }
   function celebrate() { botMood = "happy"; refreshBots(); clearTimeout(celebrate._t); celebrate._t = setTimeout(function () { botMood = null; refreshBots(); }, 2600); }
   function refreshBots() { var st = currentBotState(); $$(".bot").forEach(function (b) { if (b.closest && b.closest(".welcome")) return; b.setAttribute("class", "bot " + st); }); }
+  // Bit follows the pointer with its eyes (still with reduced motion).
+  var gazeFrame = 0;
+  document.addEventListener("pointermove", function (e) {
+    if (gazeFrame) return;
+    gazeFrame = requestAnimationFrame(function () {
+      gazeFrame = 0;
+      if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      $$(".bot").forEach(function (b) {
+        var r = b.getBoundingClientRect(); if (!r.width) return;
+        var dx = Math.max(-2.4, Math.min(2.4, (e.clientX - (r.left + r.width / 2)) / r.width * 9));
+        var dy = Math.max(-1.8, Math.min(1.8, (e.clientY - (r.top + r.height / 2)) / r.height * 7));
+        $$(".eyes-normal,.eyes-happy,.eyes-focus,.eyes-sleep", b).forEach(function (g) {
+          g.setAttribute("transform", "translate(" + dx.toFixed(2) + " " + dy.toFixed(2) + ")");
+        });
+      });
+    });
+  }, { passive: true });
   function greeting() { var h = new Date().getHours(); return T(h < 12 ? "bit_gm" : h < 19 ? "bit_ga" : "bit_ge"); }
   function userName() { return S().name || (Sync.session && Sync.session.user.name) || ""; }
   function firstName() { return (userName() || "").trim().split(/\s+/)[0] || ""; }

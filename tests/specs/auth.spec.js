@@ -116,6 +116,17 @@ test("the login scrolls on a short screen and returns to the landing", async ({ 
   await expect(page.locator("#auth")).toBeHidden();
 });
 
+test("Bit follows the pointer with its eyes", async ({ page }) => {
+  await page.goto("/index.html");
+  const vp = page.viewportSize();
+  const eyes = page.locator(".landing-art .eyes-normal, .landing-art .eyes-happy, .landing-art .eyes-focus").first();
+  await page.mouse.move(5, 5);
+  await expect.poll(() => eyes.getAttribute("transform")).not.toBe(null);
+  const first = await eyes.getAttribute("transform");
+  await page.mouse.move(vp.width - 5, vp.height - 5);
+  await expect.poll(() => eyes.getAttribute("transform")).not.toBe(first);
+});
+
 test("the landing footer opens the privacy, terms and cookies notes", async ({ page }) => {
   await page.goto("/index.html");
   for (const [key, title] of [["privacy", "Privacy"], ["terms", "Terms"], ["cookies", "Cookies"]]) {
