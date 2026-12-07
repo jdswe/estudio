@@ -452,7 +452,7 @@
       '<button type="button" class="linkbtn" data-action="guest">' + T("offline") + "</button></div>" +
       '<div class="landing-foot-col"><b>' + T("footer_legal") + "</b>" +
       ["privacy", "terms", "cookies"].map(function (k) { return '<button type="button" class="linkbtn" data-action="legal" data-k="' + k + '">' + T("legal_" + k) + "</button>"; }).join("") + "</div>" +
-      '<div class="landing-foot-bottom"><span>© ' + new Date().getFullYear() + " Estudio</span><span>" + T("made_in") + "</span></div></footer>";
+      '<div class="landing-foot-bottom"><span>© ' + new Date().getFullYear() + ' Estudio · ' + T("rights") + "</span><span>" + T("made_in") + "</span></div></footer>";
     startBitShow(".landing-art");
   }
   // A short live preview: Bit cycles through activities and types the caption like a chat.
