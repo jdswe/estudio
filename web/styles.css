@@ -341,6 +341,7 @@ input[type=checkbox].sw:focus{box-shadow:0 0 0 3px var(--accent-soft)}
 .auth-preview{display:flex;gap:12px;align-items:center;padding:14px;border-radius:16px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px);max-width:360px}
 .auth-preview .t{font-size:30px;font-weight:300;letter-spacing:-.04em;font-variant-numeric:tabular-nums;animation:glow 5s ease-in-out infinite}
 .auth-preview .bot{width:56px;height:56px;animation:float 6s ease-in-out infinite;filter:drop-shadow(0 10px 22px rgba(124,108,255,.35))}
+.auth-preview .bot .headset{display:inline}
 .auth-side{display:flex;flex-direction:column;padding:28px 32px;height:100vh;height:100dvh;overflow-y:auto;overscroll-behavior:contain}
 .auth-top{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 .auth-top .back-home{margin-right:auto;color:var(--text-2)}
