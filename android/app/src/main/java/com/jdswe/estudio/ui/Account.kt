@@ -21,7 +21,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.ColorLens
 import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.Icon
@@ -118,6 +118,12 @@ fun AccountScreen(vm: MainViewModel, theme: ThemeChoice = ThemeChoice.System, on
             Text(stringResource(R.string.account_preferences), fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
             val activity = LocalActivity.current as? MainActivity
             val language = currentLocale().language
+            val segColors = SegmentedButtonDefaults.colors(
+                activeContainerColor = MaterialTheme.colorScheme.primary,
+                activeContentColor = MaterialTheme.colorScheme.onPrimary,
+                inactiveContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                inactiveContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             PreferenceBlock(Icons.Outlined.Translate, R.string.language) {
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                     listOf("en", "es", "pt").forEachIndexed { index, tag ->
@@ -125,18 +131,20 @@ fun AccountScreen(vm: MainViewModel, theme: ThemeChoice = ThemeChoice.System, on
                             selected = language == tag, onClick = { activity?.changeLanguage(tag) },
                             shape = SegmentedButtonDefaults.itemShape(index, 3),
                             modifier = Modifier.weight(1f),
+                            colors = segColors,
                         ) { Text(tag.uppercase(java.util.Locale.ROOT)) }
                     }
                 }
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            PreferenceBlock(Icons.Outlined.DarkMode, R.string.theme_set) {
+            PreferenceBlock(Icons.Outlined.ColorLens, R.string.theme_set) {
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                     ThemeChoice.entries.forEachIndexed { index, choice ->
                         SegmentedButton(
                             selected = theme == choice, onClick = { onTheme(choice) },
                             shape = SegmentedButtonDefaults.itemShape(index, ThemeChoice.entries.size),
                             modifier = Modifier.weight(1f),
+                            colors = segColors,
                         ) { Text(stringResource(when (choice) { ThemeChoice.System -> R.string.theme_system; ThemeChoice.Light -> R.string.theme_light; ThemeChoice.Dark -> R.string.theme_dark })) }
                     }
                 }
@@ -261,9 +269,13 @@ private fun ProfileBackdropRow(options: List<ProfileBackdrop>, selected: String,
 private fun PreferenceBlock(icon: ImageVector, label: Int, control: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+            Box(
+                Modifier.size(30.dp).clip(RoundedCornerShape(10.dp))
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)),
+                contentAlignment = Alignment.Center,
+            ) { Icon(icon, null, Modifier.size(17.dp), tint = MaterialTheme.colorScheme.primary) }
             Spacer(Modifier.width(10.dp))
-            Text(stringResource(label), fontSize = 14.sp, fontWeight = FontWeight.Medium)
+            Text(stringResource(label), fontSize = 15.sp, fontWeight = FontWeight.Medium)
         }
         control()
     }
