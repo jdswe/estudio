@@ -100,25 +100,25 @@ class LofiSynth(private val sampleRate: Int = 44100) {
 
     private fun stepLength(): Int = (sampleRate * 60.0 / track.bpm / 4).toInt()
 
-    private fun note(kind: Kind, midi: Int, amp: Double, decay: Double, modIndex: Double = 0.0, modRatio: Double = 1.0) {
-        voices += Voice(kind, midiHz(midi), amp, decay, modIndex = modIndex, modRatio = modRatio)
+    private fun note(kind: Kind, midi: Int, amp: Double, decay: Double, modIndex: Double = 0.0, modRatio: Double = 1.0, sweep: Double = 0.0) {
+        voices += Voice(kind, midiHz(midi), amp, decay, modIndex = modIndex, modRatio = modRatio, sweep = sweep)
     }
 
     private fun nextStep() {
         val s = step % 16
         if (s == 0) {
             chord = (chord + 1) % track.chords.size
-            track.chords[chord].forEachIndexed { i, m -> note(Kind.Piano, m, 0.16 - i * 0.015, 0.99997, 0.9, 1.0) }
-            note(Kind.Bass, track.chords[chord].first() - 12, 0.30, 0.999985)
+            track.chords[chord].forEachIndexed { i, m -> note(Kind.Piano, m, 0.10 - i * 0.01, 0.99997, 0.35, 2.0) }
+            note(Kind.Bass, track.chords[chord].first() - 12, 0.22, 0.999985)
         }
-        if (s == 8) track.chords[chord].take(3).forEachIndexed { i, m -> note(Kind.Piano, m + 12, 0.06 - i * 0.01, 0.999975, 0.7, 1.0) }
+        if (s == 8) track.chords[chord].take(3).forEachIndexed { i, m -> note(Kind.Piano, m + 12, 0.05 - i * 0.01, 0.999975, 0.3, 2.0) }
         if (track.drums != Drums.None) {
-            if (s == 0 || s == 10 || (track.drums == Drums.Groove && s == 6)) note(Kind.Kick, 0, 0.5, 0.9994)
-            if (s == 4 || s == 12) note(Kind.Snare, 0, 0.22, 0.9992)
-            if (s % 2 == 0) note(Kind.Hat, 0, if (s % 4 == 0) 0.10 else 0.06, 0.9975)
+            if (s == 0 || s == 10 || (track.drums == Drums.Groove && s == 6)) note(Kind.Kick, 47, 0.40, 0.9994, sweep = 0.99985)
+            if (s == 4 || s == 12) note(Kind.Snare, 55, 0.14, 0.9992)
+            if (s % 2 == 0) note(Kind.Hat, 0, if (s % 4 == 0) 0.06 else 0.04, 0.9975)
         }
         if (s % 4 == 2 && noise() > track.brightness - 0.2) {
-            note(Kind.Piano, track.scale[(step / 4) % track.scale.size], 0.05, 0.99996, 0.5, 1.0)
+            note(Kind.Piano, track.scale[(step / 4) % track.scale.size], 0.04, 0.99996, 0.25, 2.0)
         }
         step++
     }
@@ -135,7 +135,16 @@ class LofiSynth(private val sampleRate: Int = 44100) {
                 out = sin(v.phase) * v.amp
                 v.freq = (v.freq * v.sweep).coerceAtLeast(45.0)
             }
-            Kind.Snare, Kind.Hat -> out = noise() * v.amp
+            Kind.Snare -> {
+                val n = noise()
+                v.modPhase += 0.35 * (n - v.modPhase)
+                out = (n - v.modPhase) * v.amp * 0.8 + sin(v.phase) * v.amp * 0.3
+            }
+            Kind.Hat -> {
+                val n = noise()
+                v.modPhase += 0.7 * (n - v.modPhase)
+                out = (n - v.modPhase) * v.amp
+            }
         }
         v.phase += 2 * PI * v.freq / sampleRate
         v.amp *= v.decay
@@ -144,7 +153,7 @@ class LofiSynth(private val sampleRate: Int = 44100) {
 
     /** Fills [out] with the next samples. Returns how many were written. */
     fun render(out: ShortArray): Int {
-        val cutoff = 0.18 + track.brightness * 0.25
+        val cutoff = 0.3 + track.brightness * 0.4
         for (i in out.indices) {
             if (samplesToStep <= 0) { nextStep(); samplesToStep = stepSamples }
             samplesToStep--
@@ -157,14 +166,14 @@ class LofiSynth(private val sampleRate: Int = 44100) {
             }
             // Vinyl: brown noise bed plus a click now and then.
             brown = (brown + 0.02 * noise()) / 1.02
-            s += brown * 0.5
-            if (noise() < 0.00025) click = 0.35
+            s += brown * 0.18
+            if (noise() < 0.00025) click = 0.25
             if (click > 0.001) { s += click * noise(); click *= 0.85 }
             // Optional rain, a soft filtered noise.
             if (rain) { rainLP += 0.25 * (noise() - rainLP); s += rainLP * 0.05 }
-            // Warm master low-pass and a soft clip that never wraps around.
+            // Warm master low-pass and a gentle soft clip that never wraps around.
             masterLP += cutoff * (s - masterLP)
-            val raw = masterLP * 3.2
+            val raw = masterLP * 1.25
             val v = raw / (1 + kotlin.math.abs(raw))
             out[i] = (v * Short.MAX_VALUE).toInt().toShort()
         }
