@@ -338,10 +338,9 @@ input[type=checkbox].sw:focus{box-shadow:0 0 0 3px var(--accent-soft)}
 .feats{display:flex;flex-direction:column;gap:12px;margin-top:30px}
 .feats div{display:flex;align-items:center;gap:12px;color:rgba(255,255,255,.86);font-weight:500}
 .feats .icon{width:34px;height:34px;padding:8px;border-radius:10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14)}
-.auth-preview{display:flex;gap:12px;align-items:center;padding:14px;border-radius:16px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px);max-width:360px;position:relative;overflow:hidden}
-.auth-preview::before{content:"";position:absolute;left:6px;top:50%;width:72px;height:72px;transform:translateY(-50%);border-radius:50%;background:radial-gradient(circle,rgba(196,181,253,.35),transparent 70%);pointer-events:none}
+.auth-preview{display:flex;gap:12px;align-items:center;padding:14px;border-radius:16px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px);max-width:360px}
 .auth-preview .t{font-size:30px;font-weight:300;letter-spacing:-.04em;font-variant-numeric:tabular-nums;animation:glow 5s ease-in-out infinite}
-.auth-preview .bot{position:relative;width:56px;height:56px;animation:float 6s ease-in-out infinite;filter:drop-shadow(0 6px 16px rgba(124,108,255,.5))}
+.auth-preview .bot{width:56px;height:56px;animation:float 6s ease-in-out infinite;filter:drop-shadow(0 10px 22px rgba(124,108,255,.35))}
 .auth-side{display:flex;flex-direction:column;padding:28px 32px;height:100vh;height:100dvh;overflow-y:auto;overscroll-behavior:contain}
 .auth-top{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 .auth-top .back-home{margin-right:auto;color:var(--text-2)}
