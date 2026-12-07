@@ -24,11 +24,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.toColorInt
 import com.jdswe.estudio.domain.NotebookPage
 import com.jdswe.estudio.domain.NotebookStroke
+import com.jdswe.estudio.R
 import com.jdswe.estudio.domain.parseDiagramPreview
 import com.jdswe.estudio.domain.parseNotebookPages
 
@@ -128,7 +130,22 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawNotebookStroke(
 fun DiagramPreview(type: String, source: String) {
     val diagram = remember(type, source) { parseDiagramPreview(type, source) }
     if (diagram == null) {
-        Text(source, fontFamily = FontFamily.Monospace, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                stringResource(R.string.files_diagram_source),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 13.sp,
+            )
+            Text(
+                source,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 13.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .padding(10.dp),
+            )
+        }
         return
     }
     val labels = remember(diagram) { diagram.nodes.associate { it.id to it.label } }
