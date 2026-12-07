@@ -21,7 +21,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Sync
+import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.HorizontalDivider
@@ -43,6 +45,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -115,25 +118,25 @@ fun AccountScreen(vm: MainViewModel, theme: ThemeChoice = ThemeChoice.System, on
             Text(stringResource(R.string.account_preferences), fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
             val activity = LocalActivity.current as? MainActivity
             val language = currentLocale().language
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.language), Modifier.weight(1f), fontSize = 14.sp)
-                SingleChoiceSegmentedButtonRow {
+            PreferenceBlock(Icons.Outlined.Translate, R.string.language) {
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                     listOf("en", "es", "pt").forEachIndexed { index, tag ->
                         SegmentedButton(
                             selected = language == tag, onClick = { activity?.changeLanguage(tag) },
                             shape = SegmentedButtonDefaults.itemShape(index, 3),
+                            modifier = Modifier.weight(1f),
                         ) { Text(tag.uppercase(java.util.Locale.ROOT)) }
                     }
                 }
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.theme_set), Modifier.weight(1f), fontSize = 14.sp)
-                SingleChoiceSegmentedButtonRow {
+            PreferenceBlock(Icons.Outlined.DarkMode, R.string.theme_set) {
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                     ThemeChoice.entries.forEachIndexed { index, choice ->
                         SegmentedButton(
                             selected = theme == choice, onClick = { onTheme(choice) },
                             shape = SegmentedButtonDefaults.itemShape(index, ThemeChoice.entries.size),
+                            modifier = Modifier.weight(1f),
                         ) { Text(stringResource(when (choice) { ThemeChoice.System -> R.string.theme_system; ThemeChoice.Light -> R.string.theme_light; ThemeChoice.Dark -> R.string.theme_dark })) }
                     }
                 }
@@ -250,5 +253,18 @@ private fun ProfileBackdropRow(options: List<ProfileBackdrop>, selected: String,
                 Text(stringResource(option.label), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
+    }
+}
+
+/** One preference: its label with an icon, and the control below at full width. */
+@Composable
+private fun PreferenceBlock(icon: ImageVector, label: Int, control: @Composable () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.width(10.dp))
+            Text(stringResource(label), fontSize = 14.sp, fontWeight = FontWeight.Medium)
+        }
+        control()
     }
 }
