@@ -209,34 +209,14 @@
   function studyStreak() { var d = new Date(), n = 0; if (!pomosOn(dkey(d))) d = addDays(d, -1); while (pomosOn(dkey(d))) { n++; d = addDays(d, -1); } return n; }
 
   // ===================== pomodoro =====================
-  var Timer = {
-    st: JSON.parse(LS.getItem("es.timer") || "null") || { mode: "focus", running: false, endAt: 0, left: 0, count: 0, taskId: "" },
-    save: function () { LS.setItem("es.timer", JSON.stringify(this.st)); },
-    dur: function (m) { var s = S(); return (m === "focus" ? s.focus : m === "short" ? s.short : s.long) * 60000; },
-    remaining: function () { return this.st.running ? this.st.endAt - Date.now() : (this.st.left || this.dur(this.st.mode)); },
-    start: function () { unlockAudio(); this.st.endAt = Date.now() + this.remaining(); this.st.running = true; this.save(); askNotify(); render(); refreshBots(); },
-    pause: function () { this.st.left = this.remaining(); this.st.running = false; this.save(); render(); refreshBots(); },
-    reset: function () { this.st.running = false; this.st.left = 0; this.save(); render(); refreshBots(); },
-    setMode: function (m) { this.st.mode = m; this.st.running = false; this.st.left = 0; this.save(); render(); refreshBots(); },
-    skip: function () { this.finish(true); },
-    finish: function (skipped) {
-      var m = this.st.mode, s = S();
-      if (m === "focus" && !skipped) {
-        var t = this.st.taskId ? Store.get(this.st.taskId) : null;
-        Store.put("session", { day: dkey(), at: new Date().toISOString(), minutes: s.focus, mode: "focus", taskId: this.st.taskId || "", subject: t ? t.data.subject || "" : "" });
-        this.st.count = (this.st.count || 0) + 1;
-        chime("break"); notify(T("pomo_done"), T("pomo_done_b", { n: pomosToday() }));
-        celebrate(); if (pomosToday() === s.goal) confetti();
-      } else if (!skipped) { chime("focus"); notify(T("break_done"), T("break_done_b")); }
-      var next = m === "focus" ? (this.st.count % s.longEvery === 0 ? "long" : "short") : "focus";
-      this.st.mode = next; this.st.left = 0;
-      this.st.running = !!(s.autoBreak && !skipped && next !== "focus");
-      if (this.st.running) this.st.endAt = Date.now() + this.dur(next);
-      this.save(); render(); refreshBots();
-    },
-    tick: function () { if (this.st.running && this.remaining() <= 0) this.finish(false); }
-  };
-  function askNotify() { if ("Notification" in window && Notification.permission === "default") { try { Notification.requestPermission(); } catch (e) { } } }
+  // ===================== pomodoro =====================
+  // The timer lives in timer.js (window.TIMER).
+  var Timer = window.TIMER;
+  Timer.hooks.render = render;
+  Timer.hooks.bots = refreshBots;
+  Timer.hooks.celebrate = celebrate;
+  Timer.hooks.confetti = confetti;
+  Timer.hooks.pomosToday = pomosToday;
 
   // ===================== recordatorios =====================
   var notified = JSON.parse(LS.getItem("es.notified") || "{}");
