@@ -57,13 +57,13 @@ internal fun Bit(mood: BitMood, modifier: Modifier = Modifier, waving: Boolean =
                 }
             }
             val mouth = Path().apply {
-                moveTo(50f, 67f)
-                quadraticTo(60f, when (mood) { BitMood.Happy -> 82f; BitMood.Worried -> 60f; BitMood.Idle -> 72f }, 70f, 67f)
+                moveTo(52f, 68f)
+                quadraticTo(60f, when (mood) { BitMood.Happy -> 76f; BitMood.Worried -> 70f; BitMood.Idle -> 73f }, 68f, 68f)
                 if (mood == BitMood.Happy) close()
             }
             if (mood == BitMood.Happy) drawPath(mouth, pink)
             else drawPath(mouth, lilac, style = Stroke(3f, cap = StrokeCap.Round))
-            // Headset from botSVG: headband, ear cups and the violet inner pads.
+            // Headset from botSVG: headband, ear cups and the violet inner pads (always on, like the web).
             drawArc(Color(0xFFE4E4E7), 180f, 180f, false, topLeft = Offset(14f, 12f), size = Size(92f, 92f), style = Stroke(4f))
             for (x in listOf(8f, 100f)) drawRoundRect(Color(0xFFE4E4E7), Offset(x, 50f), Size(12f, 22f), CornerRadius(5f))
             for (x in listOf(8f, 104f)) drawRoundRect(Color(0xFF5B4FD6), Offset(x, 52f), Size(8f, 16f), CornerRadius(4f))

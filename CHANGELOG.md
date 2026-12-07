@@ -28,6 +28,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 
 ### Fixed
 - Android lofi sounds cleaner: a quieter mix that no longer saturates, a gentler piano tone, filtered snare and hats, and a kick that sweeps its pitch, closer to the web player (#52).
+- Android's Bit uses the same mouth curve as the web mascot (#87).
 - Pen input on the web works like the mouse: a failed pointer capture no longer aborts the stroke, the canvas keeps `touch-action: none` so a pen drag is not stolen as a scroll, and the eraser end of the pen erases (#55).
 - The note title lives only in the file name: opening or saving a note drops a first Markdown heading that repeats it, on web and Android (#101).
 - Live radio no longer adds a second header control with the track name: the usual equalizer stays, the active station toggles off from the music panel and a Stop radio button appears there (#97).
