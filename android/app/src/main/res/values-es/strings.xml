@@ -188,6 +188,7 @@
     <string name="files_empty">Vacío. Crea una nota con +.</string>
     <string name="files_body_hint">Escribe en Markdown…</string>
     <string name="files_source_hint">Edita el código…</string>
+    <string name="files_diagram_source">Este diagrama aún no se puede dibujar aquí. Abajo tienes el código.</string>
     <string name="files_doc">Documento</string>
     <string name="files_board_web">Las pizarras se dibujan en la web.</string>
     <string name="files_notebook_invalid">Las páginas del cuaderno deben ser una lista JSON válida.</string>
