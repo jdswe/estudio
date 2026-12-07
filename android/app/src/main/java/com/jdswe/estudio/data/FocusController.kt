@@ -13,6 +13,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import com.jdswe.estudio.FocusService
 import com.jdswe.estudio.MainActivity
+import com.jdswe.estudio.NotificationStyleColors
 import com.jdswe.estudio.R
 import com.jdswe.estudio.domain.FocusMode
 import com.jdswe.estudio.domain.durationMinutes
@@ -158,12 +159,17 @@ class FocusController(
         val open = PendingIntent.getActivity(
             context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
         )
-        val n = NotificationCompat.Builder(context, FocusService.CHANNEL)
-            .setSmallIcon(R.drawable.ic_focus)
+        val n = NotificationCompat.Builder(context, FocusService.COMPLETION_CHANNEL)
+            .setSmallIcon(R.drawable.ic_focus_done)
             .setContentTitle(context.getString(R.string.focus_done_title))
             .setContentText(text)
             .setContentIntent(open)
+            .setCategory(NotificationCompat.CATEGORY_EVENT)
+            .setColor(NotificationStyleColors.COMPLETE)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setAutoCancel(true)
+            .setOnlyAlertOnce(true)
             .build()
         NotificationManagerCompat.from(context).notify(2, n)
     }

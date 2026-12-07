@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -71,7 +70,7 @@ fun ProjectsScreen(vm: ProjectsViewModel, onBack: () -> Unit) {
 
 @Composable
 private fun ProjectList(projects: List<Project>, tasks: List<Task>, onCreate: () -> Unit, onOpen: (String) -> Unit, onBack: () -> Unit) {
-    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+    Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) }
             Text(stringResource(R.string.projects_title), fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
@@ -104,7 +103,7 @@ private fun ProjectList(projects: List<Project>, tasks: List<Task>, onCreate: ()
 @Composable
 private fun ProjectDetail(project: Project, tasks: List<Task>, onToggle: (Task) -> Unit, onDelete: () -> Unit, onBack: () -> Unit) {
     val done = tasks.count { it.done }
-    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+    Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) }
             Text(project.name, Modifier.weight(1f), fontSize = 22.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)

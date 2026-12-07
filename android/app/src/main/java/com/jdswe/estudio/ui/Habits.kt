@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -64,7 +63,7 @@ fun HabitsScreen(vm: MainViewModel) {
     val days = (6 downTo 0).map { today.minusDays(it.toLong()) }
 
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = Color.Transparent,
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { creating = true }, icon = { Icon(Icons.Outlined.Add, null) }, text = { Text(stringResource(R.string.new_habit)) },
@@ -73,7 +72,7 @@ fun HabitsScreen(vm: MainViewModel) {
         },
     ) { pad ->
         LazyColumn(
-            Modifier.fillMaxSize().padding(pad).statusBarsPadding(),
+            Modifier.fillMaxSize().padding(pad),
             contentPadding = PaddingValues(16.dp, 16.dp, 16.dp, 96.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {

@@ -144,6 +144,13 @@ class MainViewModel(private val repo: Repository, private val signOutAction: sus
 
     private fun afterWrite() { sync() }
 
+    fun setProfileBackground(background: String) = viewModelScope.launch {
+        val current = repo.get(SETTINGS_ID)?.data ?: JsonObject(emptyMap())
+        val updated = JsonObject(current + ("profileBackground" to JsonPrimitive(background)))
+        repo.put("setting", updated, SETTINGS_ID)
+        afterWrite()
+    }
+
     fun saveTask(id: String?, title: String, subject: String, due: LocalDate?, prio: Int, notes: String) = viewModelScope.launch {
         val base = id?.let { repo.get(it)?.data } ?: buildJsonObject {
             put("time", ""); put("done", false); put("project", ""); put("status", "todo")

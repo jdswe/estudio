@@ -4,5 +4,6 @@
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:autofilledHighlight">@color/autofilled_highlight</item>
     </style>
 </resources>

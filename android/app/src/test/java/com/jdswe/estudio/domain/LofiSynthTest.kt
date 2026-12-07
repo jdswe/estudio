@@ -15,10 +15,12 @@ class LofiSynthTest {
     @Test fun rendersAudibleAudioWithoutHardClipping() {
         val synth = LofiSynth(sampleRate = 8000)
         synth.setTrack(0)
-        val buf = render(synth)
+        val buf = render(synth, 16_000)
         val peak = buf.maxOf { abs(it.toInt()) }
         assertTrue("should make sound, peak=$peak", peak > 200)
         assertEquals(0, buf.count { it == Short.MAX_VALUE || it == Short.MIN_VALUE })
+        val mean = buf.average()
+        assertTrue("centered noise should not add DC offset, mean=$mean", abs(mean) < 1_500)
     }
 
     @Test fun everyTrackRenders() {

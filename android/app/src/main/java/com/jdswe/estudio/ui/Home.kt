@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -22,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccessTime
+import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.ViewKanban
 import androidx.compose.material.icons.outlined.Flag
@@ -85,16 +85,15 @@ fun HomeScreen(vm: MainViewModel, onOpenTasks: () -> Unit, onOpenHabits: () -> U
     val name = settings.name.ifBlank { session?.name.orEmpty() }.substringBefore(" ")
 
     Column(
-        Modifier.statusBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp),
+        Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         val hour = LocalTime.now().hour
         val greet = stringResource(if (hour < 12) R.string.good_morning else if (hour < 19) R.string.good_afternoon else R.string.good_evening)
-        Text(if (name.isNotBlank()) "$greet, $name" else greet, fontSize = 26.sp, fontWeight = FontWeight.SemiBold)
-        Text(
-            today.dayOfWeek.getDisplayName(TextStyle.FULL, locale).replaceFirstChar { it.uppercase() } + " · " +
+        HomeGreeting(
+            greeting = if (name.isNotBlank()) "$greet, $name" else greet,
+            date = today.dayOfWeek.getDisplayName(TextStyle.FULL, locale).replaceFirstChar { it.uppercase() } + " · " +
                 today.dayOfMonth + " " + today.month.getDisplayName(TextStyle.FULL, locale),
-            color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 15.sp,
         )
         Spacer(Modifier.height(4.dp))
         ProgressCard(score, pomos, settings.goal, dueToday.count { it.done }, dueToday.size, habitsDone, habits.size)
@@ -132,6 +131,41 @@ fun HomeScreen(vm: MainViewModel, onOpenTasks: () -> Unit, onOpenHabits: () -> U
             stringResource(R.string.deadlines), stringResource(R.string.no_deadlines),
             deadlines.take(6).map { it.title to listOf(dateFormat.format(it.due), it.time).filter(String::isNotBlank).joinToString(" · ") },
         )
+    }
+}
+
+@Composable
+private fun HomeGreeting(greeting: String, date: String) {
+    val colors = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(24.dp)
+    Row(
+        Modifier.fillMaxWidth()
+            .clip(shape)
+            .background(Brush.linearGradient(listOf(colors.primaryContainer, colors.surfaceVariant)))
+            .border(1.dp, colors.primary.copy(alpha = 0.24f), shape)
+            .padding(horizontal = 18.dp, vertical = 17.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                greeting,
+                color = colors.onPrimaryContainer,
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Bold,
+                lineHeight = 29.sp,
+            )
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                Icon(Icons.Outlined.CalendarToday, null, Modifier.size(16.dp), tint = colors.primary)
+                Text(date, color = colors.onSurfaceVariant, fontSize = 14.sp)
+            }
+        }
+        Box(
+            Modifier.size(64.dp).background(colors.primary.copy(alpha = 0.12f), CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Bit(BitMood.Idle, Modifier.size(58.dp))
+        }
     }
 }
 

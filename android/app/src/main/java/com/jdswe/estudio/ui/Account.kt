@@ -2,16 +2,17 @@ package com.jdswe.estudio.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -19,14 +20,17 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -35,11 +39,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.activity.compose.LocalActivity
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jdswe.estudio.BuildConfig
@@ -48,6 +55,17 @@ import com.jdswe.estudio.R
 import com.jdswe.estudio.data.SyncState
 import com.jdswe.estudio.ui.theme.Palette
 import com.jdswe.estudio.ui.theme.ThemeChoice
+
+private data class ProfileBackdrop(val id: String, val label: Int, val colors: List<Color>)
+
+private val profileBackdrops = listOf(
+    ProfileBackdrop("aurora", R.string.account_bg_aurora, listOf(Color(0xFF29205F), Color(0xFF246E79), Color(0xFF9B4F91))),
+    ProfileBackdrop("ocean", R.string.account_bg_ocean, listOf(Color(0xFF0B3557), Color(0xFF167CA0), Color(0xFF42B7A5))),
+    ProfileBackdrop("sunset", R.string.account_bg_sunset, listOf(Color(0xFF6B285F), Color(0xFFD05E62), Color(0xFFE9A74E))),
+    ProfileBackdrop("forest", R.string.account_bg_forest, listOf(Color(0xFF12352F), Color(0xFF26755A), Color(0xFF91B868))),
+    ProfileBackdrop("violet", R.string.account_bg_violet, listOf(Color(0xFF49338F), Color(0xFF816BE0), Color(0xFFC56CAD))),
+    ProfileBackdrop("midnight", R.string.account_bg_midnight, listOf(Color(0xFF171B2A), Color(0xFF343E5D), Color(0xFF68738C))),
+)
 
 @Composable
 fun AccountScreen(vm: MainViewModel, theme: ThemeChoice = ThemeChoice.System, onTheme: (ThemeChoice) -> Unit = {}) {
@@ -58,82 +76,179 @@ fun AccountScreen(vm: MainViewModel, theme: ThemeChoice = ThemeChoice.System, on
     var confirm by remember { mutableStateOf(false) }
     val name = settings.name.ifBlank { session?.name.orEmpty() }
     val email = session?.email.orEmpty()
+    val profileBackground = profileBackdrops.firstOrNull { it.id == settings.profileBackground } ?: profileBackdrops.first()
 
-    Column(Modifier.statusBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(R.string.nav_account), fontSize = 28.sp, fontWeight = FontWeight.SemiBold)
-        Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surface)
-                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp)).padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(stringResource(R.string.nav_account), fontSize = 30.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.account_subtitle), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+
+        ProfileHeader(name, email, profileBackground)
+
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(MaterialTheme.colorScheme.surface)
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(22.dp)).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Box(Modifier.size(48.dp).background(MaterialTheme.colorScheme.primary, CircleShape), contentAlignment = Alignment.Center) {
-                Text((name.ifBlank { email }).take(1).uppercase(), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(stringResource(R.string.account_profile_background), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.account_profile_background_hint), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                TextButton(onClick = { vm.setProfileBackground(profileBackdrops.first().id) }, enabled = profileBackground.id != profileBackdrops.first().id) {
+                    Text(stringResource(R.string.account_bg_reset))
+                }
             }
-            Spacer(Modifier.width(14.dp))
-            Column {
-                if (name.isNotBlank()) Text(name, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-                Text(email, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            ProfileBackdropRow(profileBackdrops.take(3), profileBackground.id, vm::setProfileBackground)
+            ProfileBackdropRow(profileBackdrops.drop(3), profileBackground.id, vm::setProfileBackground)
+        }
+
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(MaterialTheme.colorScheme.surface)
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(22.dp)).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Text(stringResource(R.string.account_preferences), fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+            val activity = LocalActivity.current as? MainActivity
+            val language = currentLocale().language
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.language), Modifier.weight(1f), fontSize = 14.sp)
+                SingleChoiceSegmentedButtonRow {
+                    listOf("en", "es", "pt").forEachIndexed { index, tag ->
+                        SegmentedButton(
+                            selected = language == tag, onClick = { activity?.changeLanguage(tag) },
+                            shape = SegmentedButtonDefaults.itemShape(index, 3),
+                        ) { Text(tag.uppercase(java.util.Locale.ROOT)) }
+                    }
+                }
+            }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.theme_set), Modifier.weight(1f), fontSize = 14.sp)
+                SingleChoiceSegmentedButtonRow {
+                    ThemeChoice.entries.forEachIndexed { index, choice ->
+                        SegmentedButton(
+                            selected = theme == choice, onClick = { onTheme(choice) },
+                            shape = SegmentedButtonDefaults.itemShape(index, ThemeChoice.entries.size),
+                        ) { Text(stringResource(when (choice) { ThemeChoice.System -> R.string.theme_system; ThemeChoice.Light -> R.string.theme_light; ThemeChoice.Dark -> R.string.theme_dark })) }
+                    }
+                }
             }
         }
+
+        val (syncLabel, syncColor) = when (sync) {
+            SyncState.Ok -> R.string.sync_ok to Palette.Ok
+            SyncState.Running -> R.string.sync_running to MaterialTheme.colorScheme.primary
+            SyncState.Offline -> R.string.sync_offline to Palette.Warn
+            SyncState.Error -> R.string.sync_error to Palette.Bad
+            SyncState.Idle -> R.string.sync_idle to MaterialTheme.colorScheme.onSurfaceVariant
+        }
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surface)
-                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp)).padding(16.dp),
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surface)
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(20.dp)).padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            val (label, color) = when (sync) {
-                SyncState.Ok -> R.string.sync_ok to Palette.Ok
-                SyncState.Running -> R.string.sync_running to MaterialTheme.colorScheme.primary
-                SyncState.Offline -> R.string.sync_offline to Palette.Warn
-                SyncState.Error -> R.string.sync_error to Palette.Bad
-                SyncState.Idle -> R.string.sync_idle to MaterialTheme.colorScheme.onSurfaceVariant
+            Box(Modifier.size(36.dp).clip(CircleShape).background(syncColor.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(10.dp).background(syncColor, CircleShape))
             }
-            Box(Modifier.size(10.dp).background(color, CircleShape))
-            Spacer(Modifier.width(10.dp))
-            Text(stringResource(label), Modifier.weight(1f), fontSize = 15.sp)
+            Spacer(Modifier.width(12.dp))
+            Text(stringResource(syncLabel), Modifier.weight(1f), fontSize = 14.sp, fontWeight = FontWeight.Medium)
             OutlinedButton({ vm.sync() }, enabled = sync != SyncState.Running) {
-                Icon(Icons.Outlined.Sync, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.sync_now))
+                Icon(Icons.Outlined.Sync, null, Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(R.string.sync_now))
             }
-        }
-        val activity = LocalActivity.current as? MainActivity
-        val language = currentLocale().language
-        Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surface)
-                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp)).padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(stringResource(R.string.language), Modifier.weight(1f), fontSize = 15.sp)
-            SingleChoiceSegmentedButtonRow {
-                listOf("en", "es", "pt").forEachIndexed { index, tag ->
-                    SegmentedButton(
-                        selected = language == tag, onClick = { activity?.changeLanguage(tag) },
-                        shape = SegmentedButtonDefaults.itemShape(index, 3),
-                    ) { Text(tag.uppercase(java.util.Locale.ROOT)) }
-                }
-            }
-        }
-        Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surface)
-                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp)).padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(stringResource(R.string.theme_set), Modifier.weight(1f), fontSize = 15.sp)
-            SingleChoiceSegmentedButtonRow {
-                ThemeChoice.entries.forEachIndexed { index, choice ->
-                    SegmentedButton(
-                        selected = theme == choice, onClick = { onTheme(choice) },
-                        shape = SegmentedButtonDefaults.itemShape(index, ThemeChoice.entries.size),
-                    ) { Text(stringResource(when (choice) { ThemeChoice.System -> R.string.theme_system; ThemeChoice.Light -> R.string.theme_light; ThemeChoice.Dark -> R.string.theme_dark })) }
-                }
-            }
-        }
-        OutlinedButton({ confirm = true }, Modifier.fillMaxWidth().height(48.dp)) {
-            Icon(Icons.AutoMirrored.Outlined.Logout, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.sign_out))
         }
         if (signOutBlocked && sync != SyncState.Ok) {
             Text(stringResource(R.string.sign_out_pending), color = MaterialTheme.colorScheme.error)
         }
-        Text("Estudio ${BuildConfig.VERSION_NAME}", Modifier.fillMaxWidth().padding(top = 8.dp), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        OutlinedButton(
+            { confirm = true },
+            Modifier.fillMaxWidth().height(50.dp),
+            colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+        ) {
+            Icon(Icons.AutoMirrored.Outlined.Logout, null, Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.sign_out))
+        }
+        Text("Estudio ${BuildConfig.VERSION_NAME}", Modifier.fillMaxWidth(), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 
     if (confirm) ConfirmDialog(stringResource(R.string.sign_out_q), stringResource(R.string.sign_out), { confirm = false; vm.signOut() }, { confirm = false }, danger = false)
+}
+
+@Composable
+private fun ProfileHeader(name: String, email: String, backdrop: ProfileBackdrop) {
+    Box(
+        Modifier.fillMaxWidth().height(194.dp).clip(RoundedCornerShape(26.dp))
+            .background(Brush.linearGradient(backdrop.colors)),
+    ) {
+        Box(
+            Modifier.fillMaxSize().background(
+                Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.72f))),
+            ),
+        )
+        Row(
+            Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                Modifier.size(58.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.18f))
+                    .border(2.dp, Color.White.copy(alpha = 0.8f), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text((name.ifBlank { email }.ifBlank { "E" }).take(1).uppercase(), color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+            }
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(
+                    name.ifBlank { stringResource(R.string.account_profile_fallback) },
+                    color = Color.White,
+                    fontSize = 19.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (email.isNotBlank()) {
+                    Text(email, color = Color.White.copy(alpha = 0.86f), fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProfileBackdropRow(options: List<ProfileBackdrop>, selected: String, onSelect: (String) -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        options.forEach { option ->
+            val shape = RoundedCornerShape(14.dp)
+            Column(
+                Modifier.weight(1f).clip(shape).selectable(
+                    selected = selected == option.id,
+                    onClick = { onSelect(option.id) },
+                    role = Role.RadioButton,
+                ).padding(3.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                Box(
+                    Modifier.fillMaxWidth().height(48.dp).clip(shape)
+                        .background(Brush.linearGradient(option.colors))
+                        .border(
+                            if (selected == option.id) 2.dp else 1.dp,
+                            if (selected == option.id) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                            shape,
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (selected == option.id) Icon(Icons.Outlined.Check, null, tint = Color.White, modifier = Modifier.size(20.dp))
+                }
+                Text(stringResource(option.label), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }
 }
