@@ -438,8 +438,7 @@
       '<button type="button" class="btn lg" data-action="landing-auth" data-m="in">' + T("login") + "</button></div>" +
       '<button type="button" class="btn ghost landing-guest" data-action="guest">' + T("offline") + "</button>" +
       '<div class="landing-feats">' + feats + "</div>" +
-      "</section><section class=\"landing-art\" aria-hidden=\"true\"><div class=\"landing-bot\">" + botSVG("happy") +
-      '<span class="lwave"><i></i><i></i><i></i></span></div>' +
+      "</section><section class=\"landing-art\" aria-hidden=\"true\">" + botSVG(currentBotState()) +
       '<div class="landing-card"><span class="landing-ring">25:00</span><div class="landing-chat"><b class="landing-act">' + T("focus") + '</b><span class="landing-live"><i class="tdot"></i><i class="tdot"></i><i class="tdot"></i><em></em></span></div></div>' +
       "</section></main>" +
       '<footer class="landing-foot">' +
@@ -471,8 +470,6 @@
       var bot = $(".landing-art .bot"), ring = $(".landing-ring"), act = $(".landing-act"), live = $(".landing-live");
       if (!bot || !live) { stopLandingLive(); return; }
       var em = $("em", live), txt = T(a[3]);
-      bot.setAttribute("class", "bot " + a[0]);
-      $(".landing-art").classList.toggle("music", a[0] === "focus");
       if (ring) ring.textContent = a[1];
       if (act) act.textContent = T(a[2]);
       live.classList.remove("done");
