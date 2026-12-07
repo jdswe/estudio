@@ -35,6 +35,10 @@ class FocusService : Service() {
             .setContentTitle(title)
             .setContentText(clockText(s.remainingMs))
             .setContentIntent(open)
+            .setCategory(Notification.CATEGORY_PROGRESS)
+            .setColor(NotificationStyleColors.ACCENT)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setRequestPromotedOngoing(true)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setSilent(true)
@@ -46,13 +50,25 @@ class FocusService : Service() {
 
     companion object {
         const val CHANNEL = "focus"
+        const val COMPLETION_CHANNEL = "focus-completion"
         private const val ID = 1
 
         /** Called once at app start; creating it again is harmless. */
         fun ensureChannel(context: Context) {
             val manager = context.getSystemService(NotificationManager::class.java) ?: return
             manager.createNotificationChannel(
-                NotificationChannel(CHANNEL, context.getString(R.string.focus_channel), NotificationManager.IMPORTANCE_LOW),
+                NotificationChannel(CHANNEL, context.getString(R.string.focus_channel), NotificationManager.IMPORTANCE_LOW).apply {
+                    description = context.getString(R.string.focus_channel_description)
+                },
+            )
+            manager.createNotificationChannel(
+                NotificationChannel(
+                    COMPLETION_CHANNEL,
+                    context.getString(R.string.focus_done_channel),
+                    NotificationManager.IMPORTANCE_DEFAULT,
+                ).apply {
+                    description = context.getString(R.string.focus_done_channel_description)
+                },
             )
         }
     }

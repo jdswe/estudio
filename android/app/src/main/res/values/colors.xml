@@ -2,4 +2,5 @@
 <resources>
     <color name="bg">#FF09090B</color>
     <color name="accent">#FF7C6CFF</color>
+    <color name="autofilled_highlight">#337C6CFF</color>
 </resources>

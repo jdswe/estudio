@@ -19,27 +19,31 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Bolt
+import androidx.compose.material.icons.outlined.Coffee
+import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.SelfImprovement
 import androidx.compose.material.icons.outlined.SkipNext
 import androidx.compose.material.icons.outlined.WaterDrop
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -50,10 +54,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
@@ -80,6 +88,7 @@ fun FocusScreen(vm: FocusViewModel) {
     val remaining = if (timer.running || timer.remainingMs > 0) timer.remainingMs else duration
 
     val context = LocalContext.current
+    val colors = MaterialTheme.colorScheme
     val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     val ensureNotifications = {
         if (Build.VERSION.SDK_INT >= 33 &&
@@ -89,7 +98,8 @@ fun FocusScreen(vm: FocusViewModel) {
     val start = { ensureNotifications(); vm.start() }
 
     Column(
-        Modifier.statusBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp),
+        Modifier.background(Brush.verticalGradient(listOf(colors.primary.copy(alpha = 0.14f), Color.Transparent)))
+            .verticalScroll(rememberScrollState()).padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -121,26 +131,7 @@ fun FocusScreen(vm: FocusViewModel) {
             }
         }
 
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            FocusMode.entries.forEachIndexed { index, mode ->
-                SegmentedButton(
-                    selected = timer.mode == mode, onClick = { vm.selectMode(mode) },
-                    shape = SegmentedButtonDefaults.itemShape(index, FocusMode.entries.size),
-                    enabled = !timer.running,
-                ) {
-                    Text(
-                        stringResource(
-                            when (mode) {
-                                FocusMode.Focus -> R.string.focus_mode_focus
-                                FocusMode.ShortBreak -> R.string.focus_mode_short
-                                FocusMode.LongBreak -> R.string.focus_mode_long
-                            },
-                        ),
-                        maxLines = 1,
-                    )
-                }
-            }
-        }
+        FocusModeSelector(timer.mode, timer.running, vm::selectMode)
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Button(
@@ -180,42 +171,115 @@ fun FocusScreen(vm: FocusViewModel) {
     }
 }
 
+@Composable
+private fun FocusModeSelector(selectedMode: FocusMode, running: Boolean, onSelect: (FocusMode) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val modes = listOf(
+        Triple(FocusMode.Focus, Icons.Outlined.Bolt, R.string.focus_mode_focus),
+        Triple(FocusMode.ShortBreak, Icons.Outlined.Coffee, R.string.focus_mode_short),
+        Triple(FocusMode.LongBreak, Icons.Outlined.SelfImprovement, R.string.focus_mode_long),
+    )
+    Row(
+        Modifier.fillMaxWidth().selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        modes.forEach { (mode, icon, label) ->
+            val selected = selectedMode == mode
+            val shape = RoundedCornerShape(18.dp)
+            Column(
+                Modifier.weight(1f).height(72.dp).clip(shape)
+                    .background(if (selected) colors.primaryContainer else colors.surfaceVariant)
+                    .border(1.dp, if (selected) colors.primary.copy(alpha = 0.7f) else colors.outline, shape)
+                    .selectable(selected, enabled = !running, role = Role.RadioButton) { onSelect(mode) }
+                    .padding(horizontal = 4.dp, vertical = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Icon(icon, null, Modifier.size(20.dp), tint = if (selected) colors.primary else colors.onSurfaceVariant)
+                Text(
+                    stringResource(label),
+                    color = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant,
+                    fontSize = 12.sp,
+                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+}
+
 /** Lofi music controls; the player itself lives in the foreground service. */
 @Composable
 private fun LofiCard(onRequestNotifications: () -> Unit) {
     val context = LocalContext.current
     val lofi = (context.applicationContext as EstudioApp).container.lofi
     val state by lofi.state.collectAsState()
+    val colors = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(20.dp)
     fun send(action: String?, foreground: Boolean) {
         val i = Intent(context, LofiService::class.java).setAction(action)
         if (foreground) ContextCompat.startForegroundService(context, i) else context.startService(i)
     }
-    Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)).padding(horizontal = 8.dp, vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    Column(
+        Modifier.fillMaxWidth().clip(shape)
+            .background(Brush.linearGradient(listOf(colors.primaryContainer, colors.surfaceVariant)))
+            .border(1.dp, colors.primary.copy(alpha = 0.22f), shape)
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        IconButton({
-            if (!state.playing) onRequestNotifications()
-            send(if (state.playing) LofiService.ACTION_PAUSE else null, !state.playing)
-        }) {
-            Icon(
-                if (state.playing) Icons.Outlined.Pause else Icons.Outlined.PlayArrow,
-                stringResource(if (state.playing) R.string.focus_pause else R.string.lofi_play),
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(
+                Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(colors.primary.copy(alpha = 0.14f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Outlined.MusicNote, null, Modifier.size(22.dp), tint = colors.primary)
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(stringResource(R.string.lofi_title), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                Text(state.trackName, fontSize = 13.sp, color = colors.onSurfaceVariant, maxLines = 1)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Box(Modifier.size(6.dp).background(if (state.playing) colors.primary else colors.outline, CircleShape))
+                    Text(
+                        stringResource(if (state.playing) R.string.lofi_playing else R.string.lofi_paused),
+                        fontSize = 12.sp,
+                        color = if (state.playing) colors.primary else colors.onSurfaceVariant,
+                    )
+                }
+            }
+            IconButton(
+                onClick = {
+                    if (!state.playing) onRequestNotifications()
+                    send(if (state.playing) LofiService.ACTION_PAUSE else null, !state.playing)
+                },
+                modifier = Modifier.size(48.dp).background(colors.primary, CircleShape),
+            ) {
+                Icon(
+                    if (state.playing) Icons.Outlined.Pause else Icons.Outlined.PlayArrow,
+                    stringResource(if (state.playing) R.string.focus_pause else R.string.lofi_play),
+                    tint = colors.onPrimary,
+                )
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            FilterChip(
+                selected = state.rain,
+                onClick = { send(LofiService.ACTION_RAIN, false) },
+                label = { Text(stringResource(R.string.lofi_rain), maxLines = 1) },
+                leadingIcon = {
+                    Icon(
+                        Icons.Outlined.WaterDrop,
+                        null,
+                        Modifier.size(18.dp),
+                        tint = if (state.rain) colors.primary else colors.onSurfaceVariant,
+                    )
+                },
             )
-        }
-        Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.lofi_title), fontSize = 15.sp, fontWeight = FontWeight.Medium)
-            Text(state.trackName, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        IconButton({ send(LofiService.ACTION_NEXT, false) }) {
-            Icon(Icons.Outlined.SkipNext, stringResource(R.string.lofi_next))
-        }
-        IconButton({ send(LofiService.ACTION_RAIN, false) }) {
-            Icon(
-                Icons.Outlined.WaterDrop, stringResource(R.string.lofi_rain),
-                tint = if (state.rain) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Spacer(Modifier.weight(1f))
+            Text(stringResource(R.string.lofi_next), fontSize = 13.sp, color = colors.onSurfaceVariant, maxLines = 1)
+            IconButton(onClick = { send(LofiService.ACTION_NEXT, false) }) {
+                Icon(Icons.Outlined.SkipNext, stringResource(R.string.lofi_next))
+            }
         }
     }
 }

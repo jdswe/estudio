@@ -88,7 +88,7 @@ class LofiSynth(private val sampleRate: Int = 44100) {
     /** Deterministic noise so tests are stable. */
     private fun noise(): Double {
         seed = seed * 6364136223846793005L + 1442695040888963407L
-        return ((seed ushr 33).toInt() / Int.MAX_VALUE.toDouble()).coerceIn(-1.0, 1.0)
+        return (seed ushr 33).toDouble() / 1_073_741_823.5 - 1.0
     }
 
     fun setTrack(index: Int) {
@@ -108,17 +108,17 @@ class LofiSynth(private val sampleRate: Int = 44100) {
         val s = step % 16
         if (s == 0) {
             chord = (chord + 1) % track.chords.size
-            track.chords[chord].forEachIndexed { i, m -> note(Kind.Piano, m, 0.16 - i * 0.015, 0.99985, 0.9, 1.0) }
-            note(Kind.Bass, track.chords[chord].first() - 12, 0.30, 0.9996)
+            track.chords[chord].forEachIndexed { i, m -> note(Kind.Piano, m, 0.16 - i * 0.015, 0.99997, 0.9, 1.0) }
+            note(Kind.Bass, track.chords[chord].first() - 12, 0.30, 0.999985)
         }
-        if (s == 8) track.chords[chord].take(3).forEachIndexed { i, m -> note(Kind.Piano, m + 12, 0.06 - i * 0.01, 0.99986, 0.7, 1.0) }
+        if (s == 8) track.chords[chord].take(3).forEachIndexed { i, m -> note(Kind.Piano, m + 12, 0.06 - i * 0.01, 0.999975, 0.7, 1.0) }
         if (track.drums != Drums.None) {
             if (s == 0 || s == 10 || (track.drums == Drums.Groove && s == 6)) note(Kind.Kick, 0, 0.5, 0.9994)
             if (s == 4 || s == 12) note(Kind.Snare, 0, 0.22, 0.9992)
             if (s % 2 == 0) note(Kind.Hat, 0, if (s % 4 == 0) 0.10 else 0.06, 0.9975)
         }
         if (s % 4 == 2 && noise() > track.brightness - 0.2) {
-            note(Kind.Piano, track.scale[(step / 4) % track.scale.size], 0.05, 0.99988, 0.5, 1.0)
+            note(Kind.Piano, track.scale[(step / 4) % track.scale.size], 0.05, 0.99996, 0.5, 1.0)
         }
         step++
     }

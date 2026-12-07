@@ -11,6 +11,7 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -30,6 +31,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -66,13 +68,13 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import kotlinx.coroutines.delay
 import com.jdswe.estudio.EstudioApp
 import com.jdswe.estudio.R
 import com.jdswe.estudio.data.FocusController
 import com.jdswe.estudio.data.Repository
 import com.jdswe.estudio.data.auth.Session
 import com.jdswe.estudio.ui.theme.ThemeChoice
-import kotlinx.coroutines.delay
 
 private enum class Tab(val route: String, @StringRes val label: Int, val icon: ImageVector) {
     Home("home", R.string.nav_home, Icons.Outlined.Home),
@@ -203,51 +205,61 @@ internal fun shouldNavigate(currentRoute: String?, targetRoute: String): Boolean
 private fun MainScreen(vm: MainViewModel, repo: Repository, focus: FocusController, theme: ThemeChoice, onTheme: (ThemeChoice) -> Unit) {
     val nav = rememberNavController()
     val current by nav.currentBackStackEntryAsState()
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        bottomBar = {
-            NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                Tab.entries.forEach { tab ->
-                    NavigationBarItem(
-                        selected = current?.destination?.route == tab.route,
-                        onClick = {
-                            if (shouldNavigate(current?.destination?.route, tab.route)) {
-                                nav.navigate(tab.route) {
-                                    popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                                    launchSingleTop = true; restoreState = true
+    Box(Modifier.fillMaxSize()) {
+        AppBackdrop(Modifier.fillMaxSize())
+        Scaffold(
+            containerColor = Color.Transparent,
+            bottomBar = {
+                NavigationBar(containerColor = Color.Transparent, tonalElevation = 0.dp) {
+                    Tab.entries.forEach { tab ->
+                        NavigationBarItem(
+                            selected = current?.destination?.route == tab.route,
+                            onClick = {
+                                if (shouldNavigate(current?.destination?.route, tab.route)) {
+                                    nav.navigate(tab.route) {
+                                        popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                                        launchSingleTop = true; restoreState = true
+                                    }
                                 }
-                            }
-                        },
-                        icon = { Icon(tab.icon, contentDescription = null) },
-                        label = { Text(stringResource(tab.label)) },
-                    )
+                            },
+                            icon = { Icon(tab.icon, contentDescription = null) },
+                            label = { Text(stringResource(tab.label)) },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = MaterialTheme.colorScheme.primary,
+                                selectedTextColor = MaterialTheme.colorScheme.primary,
+                                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            ),
+                        )
+                    }
                 }
             }
-        },
-    ) { pad ->
-        // Top-level tabs switch instantly: the default 700 ms fade keeps the previous
-        // screen drawn on top of Home and looks like a stuck screen (#47).
-        NavHost(
-            nav, startDestination = Tab.Home.route, modifier = Modifier.padding(pad),
-            enterTransition = { EnterTransition.None },
-            exitTransition = { ExitTransition.None },
-            popEnterTransition = { EnterTransition.None },
-            popExitTransition = { ExitTransition.None },
-        ) {
-            composable(Tab.Home.route) { HomeScreen(vm, onOpenTasks = { nav.navigate(Tab.Tasks.route) }, onOpenHabits = { nav.navigate(Tab.Habits.route) }, onOpenCalendar = { nav.navigate("calendar") }, onOpenBit = { nav.navigate("bit") }, onOpenFiles = { nav.navigate("files") }, onOpenProjects = { nav.navigate("projects") }) }
-            composable(Tab.Tasks.route) { TasksScreen(vm) }
-            composable(Tab.Habits.route) { HabitsScreen(vm) }
-            composable(Tab.Focus.route) { FocusScreen(viewModel(factory = viewModelFactory { initializer { FocusViewModel(repo, focus) } })) }
-            composable(Tab.Account.route) { AccountScreen(vm, theme, onTheme) }
-            composable("calendar") { CalendarScreen(viewModel(factory = viewModelFactory { initializer { CalendarViewModel(repo) } }), onBack = { nav.popBackStack() }) }
-            composable("projects") { ProjectsScreen(viewModel(factory = viewModelFactory { initializer { ProjectsViewModel(repo) } }), onBack = { nav.popBackStack() }) }
-            composable("files") { FilesScreen(viewModel(factory = viewModelFactory { initializer { FilesViewModel(repo) } }), onBack = { nav.popBackStack() }) }
-            composable("bit") {
-                val app = LocalContext.current.applicationContext as EstudioApp
-                BitChatScreen(
-                    viewModel(factory = viewModelFactory { initializer { BitViewModel(repo, app.container.bitChat) } }),
-                    onBack = { nav.popBackStack() },
-                )
+        ) { pad ->
+            // Top-level tabs switch instantly: the default 700 ms fade keeps the previous
+            // screen drawn on top of Home and looks like a stuck screen (#47).
+            NavHost(
+                nav, startDestination = Tab.Home.route, modifier = Modifier.padding(pad).consumeWindowInsets(pad),
+                enterTransition = { EnterTransition.None },
+                exitTransition = { ExitTransition.None },
+                popEnterTransition = { EnterTransition.None },
+                popExitTransition = { ExitTransition.None },
+            ) {
+                composable(Tab.Home.route) { HomeScreen(vm, onOpenTasks = { nav.navigate(Tab.Tasks.route) }, onOpenHabits = { nav.navigate(Tab.Habits.route) }, onOpenCalendar = { nav.navigate("calendar") }, onOpenBit = { nav.navigate("bit") }, onOpenFiles = { nav.navigate("files") }, onOpenProjects = { nav.navigate("projects") }) }
+                composable(Tab.Tasks.route) { TasksScreen(vm) }
+                composable(Tab.Habits.route) { HabitsScreen(vm) }
+                composable(Tab.Focus.route) { FocusScreen(viewModel(factory = viewModelFactory { initializer { FocusViewModel(repo, focus) } })) }
+                composable(Tab.Account.route) { AccountScreen(vm, theme, onTheme) }
+                composable("calendar") { CalendarScreen(viewModel(factory = viewModelFactory { initializer { CalendarViewModel(repo) } }), onBack = { nav.popBackStack() }) }
+                composable("projects") { ProjectsScreen(viewModel(factory = viewModelFactory { initializer { ProjectsViewModel(repo) } }), onBack = { nav.popBackStack() }) }
+                composable("files") { FilesScreen(viewModel(factory = viewModelFactory { initializer { FilesViewModel(repo) } }), onBack = { nav.popBackStack() }) }
+                composable("bit") {
+                    val app = LocalContext.current.applicationContext as EstudioApp
+                    BitChatScreen(
+                        viewModel(factory = viewModelFactory { initializer { BitViewModel(repo, app.container.bitChat) } }),
+                        onBack = { nav.popBackStack() },
+                    )
+                }
             }
         }
     }

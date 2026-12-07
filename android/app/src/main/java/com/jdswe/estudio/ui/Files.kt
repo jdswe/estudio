@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -80,7 +79,7 @@ private fun FolderScreen(
     val path = folderPath(folder, folders)
     val subFolders = folders.filter { it.parent == folder }
     val files = docs.filter { it.folder == folder }
-    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+    Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) }
             Text(stringResource(R.string.files_title), fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
@@ -142,7 +141,7 @@ private fun NoteScreen(note: Note, onBack: () -> Unit, onSave: (String, String) 
     var editing by rememberSaveable(note.id) { mutableStateOf(note.title.isBlank()) }
     var title by rememberSaveable(note.id) { mutableStateOf(note.title) }
     var body by rememberSaveable(note.id) { mutableStateOf(withoutDuplicateTitleHeading(note.body, note.title)) }
-    Column(Modifier.fillMaxSize().statusBarsPadding().imePadding()) {
+    Column(Modifier.fillMaxSize().imePadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) }
             Text(stringResource(R.string.files_doc), fontSize = 22.sp, fontWeight = FontWeight.SemiBold)

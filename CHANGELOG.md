@@ -27,6 +27,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 - Sidebar links, including Music, now show the pointer cursor (#92).
 - Web and Android note previews no longer repeat the file name as the first Markdown heading (#101).
 - Web welcome now keeps the selected grid or dot background visible and prevents the greeting from inheriting Bit's idle state (#46).
+- Android screens no longer apply a second status-bar inset on top of the app scaffold, restoring usable vertical space (#87).
 - Android stays vertical on phones, whatever the device orientation is (#68).
 - Android: the predictive-back preview is disabled so switching tabs and going back never draws two screens at once (#57).
 - Password label now says 8 characters, matching the validation (#49).
@@ -43,6 +44,12 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 ### Changed
 - Android now stops lofi playback and resets the focus timer after a successful sign-out (#89).
 - Documented the framework-free modular JavaScript decision, including web state, hash routing and testing strategy (#80).
+- Android Account now has a redesigned profile header with selectable, synced cover gradients, grouped preferences and clearer sync/sign-out actions (#87).
+- Android login screen and Bit welcome card now use the same subtle square-grid backdrop as the signed-in app (#87).
+- Android Home has a more vivid greeting card, and the lofi player uses clear playback controls; timer alerts now have separate channels and the music player integrates with Android media controls (#87).
+- Android screens now share a static, low-contrast grid and violet glow; the lofi synth's noise is centered and chord/bass notes sustain more naturally (#87).
+- Android bottom navigation now sits transparently over the shared backdrop, with the active purple indicator matching the app palette (#87).
+- Android opens directly on a compact, responsive sign-in screen with a softened gradient, clearer language and account selectors, and more legible form controls; Google and GitHub are clearly marked unavailable until OAuth is configured (#87, #96).
 - Removed the dead AI provider switcher (`ai-swap`, `set-ai`, `es.ai`); Bit always uses Groq (#39).
 - The web sound effects and notifications live in `web/sound.js`, a sixth step of splitting `app.js` (#21).
 - The web local store, settings and defaults live in `web/store.js`, a fifth step of splitting `app.js` (#21).

@@ -36,7 +36,14 @@ data class Habit(val id: String, val name: String, val icon: String, val order: 
 
 data class FocusSession(val day: LocalDate?, val minutes: Int, val mode: String)
 
-data class Settings(val name: String = "", val goal: Int = 8, val focus: Int = 25, val dayFrom: Int = 7, val dayTo: Int = 23)
+data class Settings(
+    val name: String = "",
+    val goal: Int = 8,
+    val focus: Int = 25,
+    val dayFrom: Int = 7,
+    val dayTo: Int = 23,
+    val profileBackground: String = "aurora",
+)
 
 /** A one-off calendar block, like the web's "event" items. */
 /** A folder in the library tree (`folder` items, parent is another folder id or ""). */
@@ -131,7 +138,14 @@ fun Item.toHabit(): Habit {
 fun Item.toSession() = FocusSession(day(data.str("day")), data.int("minutes", 0), data.str("mode"))
 
 fun Item?.toSettings(): Settings = this?.let {
-    Settings(data.str("name"), data.int("goal", 8), data.int("focus", 25), data.int("dayFrom", 7), data.int("dayTo", 23))
+    Settings(
+        name = data.str("name"),
+        goal = data.int("goal", 8),
+        focus = data.int("focus", 25),
+        dayFrom = data.int("dayFrom", 7),
+        dayTo = data.int("dayTo", 23),
+        profileBackground = data.str("profileBackground").ifBlank { "aurora" },
+    )
 } ?: Settings()
 
 // ---------- rules shared with the web ----------
