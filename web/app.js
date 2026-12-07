@@ -405,9 +405,11 @@
   // ===================== pantalla de inicio de sesión =====================
   var authMode = "in", appOn = false;
   function showAuth(mode) {
+    stopLandingLive();
     appOn = false; $("#landing").classList.add("hidden"); $("#app").classList.add("hidden"); $("#auth").classList.remove("hidden"); renderAuth(mode || authMode);
   }
   function showApp() {
+    stopLandingLive();
     $("#landing").classList.add("hidden"); $("#landing").innerHTML = "";
     $("#auth").classList.add("hidden"); $("#auth").innerHTML = ""; $("#app").classList.remove("hidden"); appOn = true;
     syncLang(); chrome(); render(); Sync.run();
@@ -426,19 +428,64 @@
       return "<div>" + icon(f[0]) + "<span>" + T(f[1]) + "</span></div>";
     }).join("");
     $("#landing").innerHTML =
-      '<header class="landing-head"><span class="brand"><span class="logo">' + icon("logo") + "</span>Estudio</span>" +
-      '<div class="landing-actions">' + langSeg() +
+      '<header class="landing-head"><span class="brand"><span class="logo">' + icon("logo") + "</span>Estudio</span>" + langSeg() +
+      '<div class="landing-actions">' +
       '<button type="button" class="btn" data-action="landing-auth" data-m="in">' + T("login") + "</button>" +
       '<button type="button" class="btn primary" data-action="landing-auth" data-m="up">' + T("signup") + "</button></div></header>" +
       '<main class="landing-hero"><section class="landing-copy">' +
       "<h1>" + T("brand_head") + "</h1><p class=\"landing-sub\">" + T("brand_tag") + "</p>" +
       '<div class="landing-cta"><button type="button" class="btn primary lg" data-action="landing-auth" data-m="up">' + T("signup") + icon("arrow") + "</button>" +
       '<button type="button" class="btn lg" data-action="landing-auth" data-m="in">' + T("login") + "</button></div>" +
+      '<button type="button" class="btn ghost landing-guest" data-action="guest">' + T("offline") + "</button>" +
       '<div class="landing-feats">' + feats + "</div>" +
-      '<button type="button" class="linkbtn landing-guest" data-action="guest">' + T("offline") + "</button>" +
-      "</section><section class=\"landing-art\" aria-hidden=\"true\">" + botSVG("happy") +
-      '<div class="landing-card"><span class="landing-ring">25:00</span><div><b>' + T("focus") + "</b><span>" + T("auth_prev") + "</span></div></div>" +
-      "</section></main>";
+      "</section><section class=\"landing-art\" aria-hidden=\"true\">" + botSVG(currentBotState()) +
+      '<div class="landing-card"><span class="landing-ring">25:00</span><div class="landing-chat"><b class="landing-act">' + T("focus") + '</b><span class="landing-live"><i class="tdot"></i><i class="tdot"></i><i class="tdot"></i><em></em></span></div></div>' +
+      "</section></main>" +
+      '<footer class="landing-foot">' +
+      '<div class="landing-foot-brand"><span class="brand"><span class="logo">' + icon("logo") + "</span>Estudio</span></div>" +
+      '<div class="landing-foot-col"><b>' + T("footer_app") + "</b>" +
+      '<button type="button" class="linkbtn" data-action="landing-auth" data-m="in">' + T("login") + "</button>" +
+      '<button type="button" class="linkbtn" data-action="landing-auth" data-m="up">' + T("signup") + "</button>" +
+      '<button type="button" class="linkbtn" data-action="guest">' + T("offline") + "</button></div>" +
+      '<div class="landing-foot-col"><b>' + T("footer_legal") + "</b>" +
+      ["privacy", "terms", "cookies"].map(function (k) { return '<button type="button" class="linkbtn" data-action="legal" data-k="' + k + '">' + T("legal_" + k) + "</button>"; }).join("") + "</div>" +
+      '<div class="landing-foot-bottom"><span>© ' + new Date().getFullYear() + " Estudio</span><span>" + T("made_in") + "</span></div></footer>";
+    landingLive();
+  }
+  // A short live preview: Bit cycles through activities and types the caption like a chat.
+  var landingTimer = null;
+  function stopLandingLive() { clearInterval(landingTimer); landingTimer = null; }
+  function landingLive() {
+    stopLandingLive();
+    if (!$(".landing-art")) return;
+    var acts = [
+      ["focus", "25:00", "focus", "landing_live_1"],
+      ["happy", "12:30", "note", "landing_live_2"],
+      ["", "08:00", "tasks", "landing_live_3"],
+      ["happy", "05:00", "short_break", "landing_live_4"]
+    ], i = 0;
+    var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function paint() {
+      var a = acts[i++ % acts.length];
+      var bot = $(".landing-art .bot"), ring = $(".landing-ring"), act = $(".landing-act"), live = $(".landing-live");
+      if (!bot || !live) { stopLandingLive(); return; }
+      var em = $("em", live), txt = T(a[3]);
+      if (ring) ring.textContent = a[1];
+      if (act) act.textContent = T(a[2]);
+      live.classList.remove("done");
+      clearTimeout(live._wait); clearInterval(live._t);
+      em.textContent = "";
+      if (reduced) { em.textContent = txt; live.classList.add("done"); return; }
+      live._wait = setTimeout(function () {
+        var n = 0;
+        live._t = setInterval(function () {
+          em.textContent = txt.slice(0, ++n);
+          if (n >= txt.length) { clearInterval(live._t); live.classList.add("done"); }
+        }, 26);
+      }, 600);
+    }
+    paint();
+    landingTimer = setInterval(paint, reduced ? 5200 : 4800);
   }
   function providerMark(p) {
     return p === "google"
@@ -476,8 +523,8 @@
     $("#auth").innerHTML =
       '<section class="auth-art"><div class="brand"><span class="logo">' + icon("logo") + "</span>Estudio</div>" +
       "<div><h2>" + T("brand_head") + "</h2><p>" + T("brand_tag") + '</p><div class="feats">' + feats + "</div></div>" +
-      '<div class="auth-preview">' + botSVG("happy") + '<div><div class="t" id="authClock">' + hm(new Date()) + '</div><div class="small" style="opacity:.7">' + T("auth_prev") + "</div></div></div></section>" +
-      '<section class="auth-side"><div class="auth-top">' + langs + '</div><form class="auth-form" id="authForm" novalidate><div class="auth-mbrand"><span class="logo">' + icon("logo") + "</span>Estudio</div>" + body + "</form></section>";
+      '<div class="auth-preview">' + botSVG(currentBotState()) + '<div><div class="t" id="authClock">' + hm(new Date()) + '</div><div class="small" style="opacity:.7">' + T("auth_prev") + "</div></div></div></section>" +
+      '<section class="auth-side"><div class="auth-top"><button type="button" class="btn ghost small back-home" data-action="show-landing">' + icon("left") + T("back_home") + "</button>" + langs + '</div><form class="auth-form" id="authForm" novalidate><div class="auth-mbrand"><span class="logo">' + icon("logo") + "</span>Estudio</div>" + body + "</form></section>";
     updateProviders();
   }
   function doAuth() {
@@ -1855,6 +1902,8 @@
     switch (a) {
       // cuenta
       case "landing-auth": showAuth(el.getAttribute("data-m") || "in"); break;
+      case "show-landing": showLanding(); break;
+      case "legal": var lk = el.getAttribute("data-k"); openModal("<h2>" + T("legal_" + lk) + '</h2><div class="legal-body">' + T("legal_" + lk + "_b") + '</div><div class="modal-foot"><span class="spacer"></span><button class="btn primary" data-action="close">' + T("close") + "</button></div>"); break;
       case "auth-mode": renderAuth(el.getAttribute("data-m")); break;
       case "oauth":
         if (el.disabled) break;

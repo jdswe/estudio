@@ -49,6 +49,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 - Auth hardening: 8-character password minimum and a documented checklist for leaked password protection, redirect allow-list, double email change confirmation and the SMTP sender (#44).
 
 ### Changed
+- Web: the public landing has a footer with privacy, terms and cookies notes, a tidier header and a scrollable sign-in screen with a link back to the landing (#96).
 - Android now stops lofi playback and resets the focus timer after a successful sign-out (#89).
 - Documented the framework-free modular JavaScript decision, including web state, hash routing and testing strategy (#80).
 - Android Account now has a redesigned profile header with selectable, synced cover gradients, grouped preferences and clearer sync/sign-out actions (#87).
