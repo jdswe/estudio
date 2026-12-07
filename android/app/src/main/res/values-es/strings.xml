@@ -93,7 +93,6 @@
     <string name="auth_google">Google</string>
     <string name="auth_github">GitHub</string>
     <string name="auth_provider_soon">En desarrollo</string>
-    <string name="auth_provider_note">Usa tu correo abajo.</string>
     <string name="auth_create">Crear cuenta</string>
     <string name="auth_forgot">¿Olvidaste tu contraseña?</string>
     <string name="auth_send">Enviar enlace</string>

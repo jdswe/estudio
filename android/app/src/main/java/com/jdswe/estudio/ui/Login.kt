@@ -143,7 +143,6 @@ fun LoginScreen(vm: AuthViewModel, signedIn: Boolean) {
                             )
                             if (state.mode != AuthMode.Recover) {
                                 AuthModeSelector(state.mode, enabled = !state.busy, onSelect = vm::select)
-                                ProviderOptions()
                             }
                             if (state.mode == AuthMode.SignUp) {
                                 AuthField(
@@ -370,90 +369,6 @@ private fun AuthModeSelector(mode: AuthMode, enabled: Boolean, onSelect: (AuthMo
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun ProviderOptions() {
-    val colors = MaterialTheme.colorScheme
-    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            ProviderCard(R.string.auth_google, Modifier.weight(1f), google = true)
-            ProviderCard(R.string.auth_github, Modifier.weight(1f), google = false)
-        }
-        Text(
-            stringResource(R.string.auth_provider_note),
-            modifier = Modifier.fillMaxWidth(),
-            style = MaterialTheme.typography.labelSmall,
-            color = colors.onSurfaceVariant,
-        )
-    }
-}
-
-@Composable
-private fun ProviderCard(label: Int, modifier: Modifier, google: Boolean) {
-    val colors = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(16.dp)
-    Column(
-        modifier.clip(shape)
-            .background(
-                Brush.horizontalGradient(
-                    listOf(colors.primaryContainer.copy(alpha = 0.62f), colors.surfaceVariant.copy(alpha = 0.72f)),
-                ),
-            )
-            .border(1.dp, colors.outlineVariant.copy(alpha = 0.9f), shape)
-            .semantics { disabled() }
-            .padding(horizontal = 6.dp, vertical = 6.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(3.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-            if (google) {
-                GoogleMark()
-            } else {
-                Icon(
-                    painterResource(R.drawable.ic_github_mark),
-                    contentDescription = null,
-                    modifier = Modifier.size(22.dp),
-                    tint = colors.onSurface,
-                )
-            }
-            Text(
-                stringResource(label),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = colors.onSurface,
-                maxLines = 1,
-            )
-        }
-        Text(
-            stringResource(R.string.auth_provider_soon),
-            style = MaterialTheme.typography.labelSmall,
-            color = colors.onSurfaceVariant,
-            maxLines = 1,
-        )
-    }
-}
-
-@Composable
-private fun GoogleMark() {
-    Canvas(Modifier.size(22.dp)) {
-        val inset = 2.dp.toPx()
-        val strokeWidth = 3.2.dp.toPx()
-        val arcSize = androidx.compose.ui.geometry.Size(size.width - inset * 2, size.height - inset * 2)
-        val topLeft = androidx.compose.ui.geometry.Offset(inset, inset)
-        val style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
-        drawArc(Color(0xFF4285F4), -45f, 90f, false, topLeft, arcSize, style = style)
-        drawArc(Color(0xFF34A853), 45f, 90f, false, topLeft, arcSize, style = style)
-        drawArc(Color(0xFFFBBC05), 135f, 90f, false, topLeft, arcSize, style = style)
-        drawArc(Color(0xFFEA4335), 225f, 90f, false, topLeft, arcSize, style = style)
-        drawLine(
-            Color(0xFF4285F4),
-            androidx.compose.ui.geometry.Offset(size.width * 0.53f, size.height * 0.5f),
-            androidx.compose.ui.geometry.Offset(size.width - inset, size.height * 0.5f),
-            strokeWidth,
-            cap = StrokeCap.Round,
-        )
     }
 }
 

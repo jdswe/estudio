@@ -94,7 +94,6 @@
     <string name="auth_google">Google</string>
     <string name="auth_github">GitHub</string>
     <string name="auth_provider_soon">In development</string>
-    <string name="auth_provider_note">Use email below.</string>
     <string name="auth_create">Create account</string>
     <string name="auth_forgot">Forgot password?</string>
     <string name="auth_send">Send reset link</string>
