@@ -411,6 +411,12 @@ html[data-theme=light] .landing{background:radial-gradient(38rem 32rem at 8% 4%,
 .landing-guest{align-self:flex-start;margin-top:12px;color:var(--text-3);font-size:13px;border-color:transparent}
 .landing-guest:hover{color:var(--text);background:var(--hover)}
 .landing-art{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;min-height:320px}
+.landing-bot{position:relative;display:grid;place-items:center}
+.lwave{position:absolute;right:-6px;top:36%;display:none;align-items:flex-end;gap:3px;height:18px}
+.landing-art.music .lwave{display:flex}
+.lwave i{width:3px;height:6px;border-radius:2px;background:var(--accent);animation:eq 1s ease-in-out infinite}
+.lwave i:nth-child(2){animation-delay:.2s}
+.lwave i:nth-child(3){animation-delay:.4s}
 .landing-art .bot{width:clamp(120px,16vw,168px);height:auto;animation:float 6s ease-in-out infinite;filter:drop-shadow(0 24px 44px rgba(124,108,255,.28))}
 .landing-card{display:flex;align-items:center;gap:14px;padding:14px 18px;border:1px solid var(--border);border-radius:16px;background:color-mix(in srgb,var(--surface) 88%,transparent);box-shadow:0 18px 50px rgba(0,0,0,.2);backdrop-filter:blur(12px)}
 .landing-card b{display:block;font-size:14px}
