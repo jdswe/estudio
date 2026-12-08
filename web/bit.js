@@ -4,7 +4,9 @@
   "use strict";
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
-  var T = window.T, Timer = window.TIMER;
+  var T = window.T, Timer = window.TIMER, S = window.S, Q = window.Q, Sync = window.Sync, I18N = window.I18N;
+  var esc = window.U.esc;
+  var tasksLate = Q.tasksLate, tasksToday = Q.tasksToday, nextItem = Q.nextItem, pomosToday = Q.pomosToday;
   var botSeq = 0;
   function botSVG(state) {
     var gid = "bitg" + (++botSeq);
@@ -72,5 +74,26 @@
     });
   }, { passive: true });
 
-  window.BIT = { botSVG: botSVG, currentBotState: currentBotState, refreshBots: refreshBots, celebrate: celebrate, welcomeOnce: welcomeOnce };
+  function greeting() { var h = new Date().getHours(); return T(h < 12 ? "bit_gm" : h < 19 ? "bit_ga" : "bit_ge"); }
+  function userName() { return S().name || (Sync.session && Sync.session.user.name) || ""; }
+  function firstName() { return (userName() || "").trim().split(/\s+/)[0] || ""; }
+  function botLine() {
+    var h = new Date().getHours(), name = firstName() ? ", " + firstName() : "";
+    var late = tasksLate().length, today = tasksToday().length, nx = nextItem();
+    if (Timer.st.running && Timer.st.mode === "focus") return T("bit_focus");
+    if (h >= 23 || h < 6) return T("bit_late_night", { name: esc(name) });
+    if (late) return T("bit_overdue", { name: esc(name), n: late });
+    if (nx && !nx.now && nx.inMin <= 60) return T("bit_class_soon", { c: "<b>" + esc(nx.title) + "</b>", n: nx.inMin });
+    if (today) return T("bit_due_today", { n: today });
+    var p = pomosToday();
+    if (p >= S().goal) return T("bit_goal", { n: p });
+    return greeting() + esc(name) + "! " + (p ? T("bit_count", { n: p }) : T("bit_go"));
+  }
+  function quote(offset) {
+    var q = I18N.quotes(), i = Math.floor(Date.now() / 600000) + (offset || 0); // cambia cada 10 min
+    return q[((i % q.length) + q.length) % q.length];
+  }
+
+  window.BIT = { botSVG: botSVG, currentBotState: currentBotState, refreshBots: refreshBots, celebrate: celebrate, welcomeOnce: welcomeOnce,
+    greeting: greeting, userName: userName, firstName: firstName, botLine: botLine, quote: quote };
 })();

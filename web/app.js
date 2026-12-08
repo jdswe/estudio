@@ -75,30 +75,10 @@
   }
 
   // ===================== mascota "Bit" =====================
-  // ===================== mascota "Bit" =====================
   // The mascot lives in bit.js (window.BIT).
   var botSVG = BIT.botSVG, currentBotState = BIT.currentBotState, refreshBots = BIT.refreshBots,
-    celebrate = BIT.celebrate, welcomeOnce = BIT.welcomeOnce;
-
-  function greeting() { var h = new Date().getHours(); return T(h < 12 ? "bit_gm" : h < 19 ? "bit_ga" : "bit_ge"); }
-  function userName() { return S().name || (Sync.session && Sync.session.user.name) || ""; }
-  function firstName() { return (userName() || "").trim().split(/\s+/)[0] || ""; }
-  function botLine() {
-    var h = new Date().getHours(), name = firstName() ? ", " + firstName() : "";
-    var late = tasksLate().length, today = tasksToday().length, nx = nextItem();
-    if (Timer.st.running && Timer.st.mode === "focus") return T("bit_focus");
-    if (h >= 23 || h < 6) return T("bit_late_night", { name: esc(name) });
-    if (late) return T("bit_overdue", { name: esc(name), n: late });
-    if (nx && !nx.now && nx.inMin <= 60) return T("bit_class_soon", { c: "<b>" + esc(nx.title) + "</b>", n: nx.inMin });
-    if (today) return T("bit_due_today", { n: today });
-    var p = pomosToday();
-    if (p >= S().goal) return T("bit_goal", { n: p });
-    return greeting() + esc(name) + "! " + (p ? T("bit_count", { n: p }) : T("bit_go"));
-  }
-  function quote(offset) {
-    var q = I18N.quotes(), i = Math.floor(Date.now() / 600000) + (offset || 0); // cambia cada 10 min
-    return q[((i % q.length) + q.length) % q.length];
-  }
+    celebrate = BIT.celebrate, welcomeOnce = BIT.welcomeOnce,
+    greeting = BIT.greeting, userName = BIT.userName, firstName = BIT.firstName, botLine = BIT.botLine, quote = BIT.quote;
 
   // ===================== consultas =====================
   // The data queries live in queries.js (window.Q).

@@ -65,6 +65,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 - Auth hardening: 8-character password minimum and a documented checklist for leaked password protection, redirect allow-list, double email change confirmation and the SMTP sender (#44).
 
 ### Changed
+- The rest of the Bit helpers (greeting, user name, chat line and quote) live in `web/bit.js` too, a fourteenth step of splitting `app.js` (#21).
 - The web clock mode (full-screen desk clock) lives in `web/clock.js`, a thirteenth step of splitting `app.js` (#21).
 - The web data queries (tasks, classes, events, sessions, habits) live in `web/queries.js`, a twelfth step of splitting `app.js` (#21), with the shared color palette in `web/util.js`.
 - Android Account preferences use the app palette for the selected option and a soft icon tile instead of the default gray segmented buttons (#87).
