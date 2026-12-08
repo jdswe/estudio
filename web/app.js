@@ -8,12 +8,11 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var LS = window.localStorage;
   var CFG = window.ESTUDIO_CONFIG || {};
-  var COLORS = ["#7c6cff", "#f472b6", "#22c55e", "#f59e0b", "#38bdf8", "#ef4444", "#a78bfa", "#14b8a6"];
 
   // Version shown in Settings, read from the ?v= of this script so it never drifts.
   var APP_VERSION = (((document.querySelector('script[src*="app.js"]') || {}).src || "").match(/[?&]v=([\d.]+)/) || [, "dev"])[1];
   // Dates and times live in util.js (window.U).
-  var esc = U.esc, pad = U.pad, dkey = U.dkey, hm = U.hm, parseDay = U.parseDay, addDays = U.addDays, mmss = U.mmss,
+  var esc = U.esc, COLORS = U.COLORS, pad = U.pad, dkey = U.dkey, hm = U.hm, parseDay = U.parseDay, addDays = U.addDays, mmss = U.mmss,
     toMin = U.toMin, fromMin = U.fromMin, dur = U.dur, fmt = U.fmt, dayName = U.dayName,
     longDate = U.longDate, cap = U.cap, relDay = U.relDay;
 
@@ -102,49 +101,8 @@
   }
 
   // ===================== consultas =====================
-  function tasks() { return Store.list("task"); }
-  function taskDueMs(t) { return t.data.due ? parseDay(t.data.due).getTime() + toMin(t.data.time || "23:59") * 60000 : Infinity; }
-  function tasksOpen() { return tasks().filter(function (t) { return !t.data.done; }).sort(function (a, b) { return taskDueMs(a) - taskDueMs(b) || (b.data.prio || 1) - (a.data.prio || 1); }); }
-  function tasksLate() { var n = Date.now(); return tasksOpen().filter(function (t) { return taskDueMs(t) < n; }); }
-  function tasksToday() { var k = dkey(), n = Date.now(); return tasksOpen().filter(function (t) { return t.data.due === k && taskDueMs(t) >= n; }); }
-  function weekStart(k) { var d = parseDay(k); return addDays(d, -((d.getDay() + 6) % 7)); }
-  function tasksThisWeek() { var a = dkey(weekStart(dkey())), b = dkey(addDays(weekStart(dkey()), 6)); return tasksOpen().filter(function (t) { return t.data.due && t.data.due >= a && t.data.due <= b; }); }
-  function classes() { return Store.list("class").sort(function (a, b) { return a.data.day - b.data.day || toMin(a.data.start) - toMin(b.data.start); }); }
-  function events() { return Store.list("event"); }
-  function dayBlocks(k) { // clases semanales + bloques fijados
-    var wd = parseDay(k).getDay(), out = [];
-    classes().forEach(function (c) { if (c.data.day === wd) out.push({ id: c.id, kind: "class", title: c.data.name, sub: c.data.room || "", s: toMin(c.data.start), e: toMin(c.data.end), color: c.data.color || COLORS[0] }); });
-    events().forEach(function (ev) { if (ev.data.date === k) out.push({ id: ev.id, kind: "event", type: ev.data.type || "study", title: ev.data.title, sub: ev.data.notes || "", s: toMin(ev.data.start), e: toMin(ev.data.end), color: ev.data.color || COLORS[1] }); });
-    return out.sort(function (a, b) { return a.s - b.s || b.e - a.e; });
-  }
-  function nextItem() {
-    var now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes(), best = null;
-    for (var i = 0; i < 8 && !best; i++) {
-      var k = dkey(addDays(now, i));
-      dayBlocks(k).forEach(function (b) {
-        var isNow = i === 0 && b.s <= nowMin && b.e > nowMin;
-        if (i === 0 && b.e <= nowMin) return;
-        var inMin = i * 1440 + b.s - nowMin;
-        if (!best || inMin < best.inMin) best = { title: b.title, inMin: inMin, now: isNow, start: fromMin(b.s), end: fromMin(b.e), day: k, id: b.id, sub: b.sub };
-      });
-    }
-    return best;
-  }
-  function freeSlots(k) {
-    var s = S(), from = s.dayFrom * 60, to = s.dayTo * 60, busy = dayBlocks(k), out = [], cur = from;
-    if (k < dkey()) return [];
-    if (k === dkey()) { var n = new Date(); cur = Math.max(cur, Math.ceil((n.getHours() * 60 + n.getMinutes()) / 15) * 15); }
-    busy.forEach(function (b) { if (b.s > cur) out.push([cur, Math.min(b.s, to)]); cur = Math.max(cur, b.e); });
-    if (cur < to) out.push([cur, to]);
-    return out.filter(function (x) { return x[1] - x[0] >= 30; });
-  }
-  function sessions() { return Store.list("session"); }
-  function pomosOn(k) { return sessions().filter(function (s) { return s.data.day === k && s.data.mode === "focus"; }).length; }
-  function pomosToday() { return pomosOn(dkey()); }
-  function minutesOn(k) { return sessions().reduce(function (a, s) { return a + (s.data.day === k && s.data.mode === "focus" ? s.data.minutes : 0); }, 0); }
-  function habits() { return Store.list("habit").sort(function (a, b) { return (a.data.order || 0) - (b.data.order || 0); }); }
-  function streak(h) { var log = h.data.log || {}, d = new Date(), n = 0; if (!log[dkey(d)]) d = addDays(d, -1); while (log[dkey(d)]) { n++; d = addDays(d, -1); } return n; }
-  function studyStreak() { var d = new Date(), n = 0; if (!pomosOn(dkey(d))) d = addDays(d, -1); while (pomosOn(dkey(d))) { n++; d = addDays(d, -1); } return n; }
+  // The data queries live in queries.js (window.Q).
+  var tasks = Q.tasks, taskDueMs = Q.taskDueMs, tasksOpen = Q.tasksOpen, tasksLate = Q.tasksLate, tasksToday = Q.tasksToday, weekStart = Q.weekStart, tasksThisWeek = Q.tasksThisWeek, classes = Q.classes, events = Q.events, dayBlocks = Q.dayBlocks, nextItem = Q.nextItem, freeSlots = Q.freeSlots, sessions = Q.sessions, pomosOn = Q.pomosOn, pomosToday = Q.pomosToday, minutesOn = Q.minutesOn, habits = Q.habits, streak = Q.streak, studyStreak = Q.studyStreak;
 
   // ===================== pomodoro =====================
   // ===================== pomodoro =====================
