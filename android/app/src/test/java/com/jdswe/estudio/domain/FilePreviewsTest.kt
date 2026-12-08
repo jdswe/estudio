@@ -70,6 +70,33 @@ class FilePreviewsTest {
         assertEquals("Loading data", state.nodes.first { it.id == "LD" }.label)
     }
 
+
+    @Test
+    fun keepsStandaloneNodesAndDoesNotHardcodeEnglish() {
+        val preview = parseDiagramPreview("state", "stateDiagram-v2\n[*] --> Activo\nActivo --> [*]\nFin[End]")!!
+
+        assertEquals("End", preview.nodes.last().label)
+        assertEquals("[*]", preview.nodes.first().label)
+    }
+
+
+    @Test
+    fun parsesClassMembers() {
+        val preview = parseDiagramPreview(
+            "klass",
+            """
+                classDiagram
+                class Usuario {
+                +String nombre
+                +login()
+                }
+                Usuario --> Curso
+            """.trimIndent(),
+        )!!
+
+        assertEquals(listOf("+String nombre", "+login()"), preview.nodes.first { it.id == "Usuario" }.details)
+    }
+
     @Test
     fun parsesSequenceDiagramParticipantsAndMessages() {
         val preview = parseDiagramPreview(

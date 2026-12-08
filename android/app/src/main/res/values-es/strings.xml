@@ -208,4 +208,5 @@
         <item quantity="other">%1$d de %2$d hechas</item>
     </plurals>
     <string name="language">Idioma</string>
+    <string name="files_diagram_start_end">Inicio / fin</string>
 </resources>

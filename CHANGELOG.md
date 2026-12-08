@@ -5,6 +5,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 ## [Unreleased]
 
 ### Added
+- Android class-diagram previews show each class with its members instead of ignoring the class block (#134).
 - Android diagram previews also read pipe-labelled arrows (A -->|yes| B) and state aliases (state "Label" as S) (#134).
 - Android's Markdown preview renders tables, ordered lists, rules and inline styles (bold, italic, code, links, strike), closer to the web.
 - The web music panel can connect Spotify (PKCE) and control the current track: play/pause, previous and next, with clear states when it is not configured, there is no device or the session expired (#114).
@@ -32,6 +33,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 - Android CI: unit tests, lint (warnings as errors) and a debug APK on every PR
 
 ### Fixed
+- Android diagram previews also show nodes that are not connected by an arrow, and the start/end node label is translated (#134).
 - Android shows the diagram source with an explanation when a Mermaid diagram cannot be drawn, instead of a silent block (#134).
 - Android sign-in no longer draws the Google and GitHub buttons over the "Welcome back" title: the provider row moved inside the form column (#96).
 - Android lofi is warmer and less harsh: softer piano harmonics, quieter drums, a stronger master low-pass and a sub-bass cut, with a brightness regression test (#52).
