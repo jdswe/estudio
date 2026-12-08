@@ -5,6 +5,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 ## [Unreleased]
 
 ### Added
+- Android class-diagram previews show each class with its members instead of ignoring the class block (#134).
 - Android diagram previews also read pipe-labelled arrows (A -->|yes| B) and state aliases (state "Label" as S) (#134).
 - Android's Markdown preview renders tables, ordered lists, rules and inline styles (bold, italic, code, links, strike), closer to the web.
 - The web music panel can connect Spotify (PKCE) and control the current track: play/pause, previous and next, with clear states when it is not configured, there is no device or the session expired (#114).

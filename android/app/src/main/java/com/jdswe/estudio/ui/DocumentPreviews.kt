@@ -31,6 +31,7 @@ import androidx.core.graphics.toColorInt
 import com.jdswe.estudio.domain.NotebookPage
 import com.jdswe.estudio.domain.NotebookStroke
 import com.jdswe.estudio.R
+import com.jdswe.estudio.domain.DiagramNode
 import com.jdswe.estudio.domain.parseDiagramPreview
 import com.jdswe.estudio.domain.parseNotebookPages
 
@@ -149,7 +150,7 @@ fun DiagramPreview(type: String, source: String) {
         return
     }
     val startEnd = stringResource(R.string.files_diagram_start_end)
-    val labels = remember(diagram, startEnd) { diagram.nodes.associate { it.id to if (it.id == "[*]") startEnd else it.label } }
+    val nodes = remember(diagram, startEnd) { diagram.nodes.map { if (it.id == "[*]") it.copy(label = startEnd) else it }.associateBy { it.id } }
     val linked = remember(diagram) { diagram.links.flatMap { listOf(it.from, it.to) }.toSet() }
     val standalone = diagram.nodes.filter { it.id !in linked }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -160,30 +161,37 @@ fun DiagramPreview(type: String, source: String) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                DiagramNodeCard(labels[link.from] ?: link.from, Modifier.weight(1f))
+                DiagramNodeCard(nodes[link.from] ?: DiagramNode(link.from, link.from), Modifier.weight(1f))
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("→", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                     if (link.label.isNotBlank()) {
                         Text(link.label, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, maxLines = 2)
                     }
                 }
-                DiagramNodeCard(labels[link.to] ?: link.to, Modifier.weight(1f))
+                DiagramNodeCard(nodes[link.to] ?: DiagramNode(link.to, link.to), Modifier.weight(1f))
             }
         }
-        standalone.forEach { node -> DiagramNodeCard(labels[node.id] ?: node.id) }
+        standalone.forEach { node -> DiagramNodeCard(nodes[node.id] ?: node) }
     }
 }
 
 @Composable
-private fun DiagramNodeCard(label: String, modifier: Modifier = Modifier) {
-    Text(
-        label,
+private fun DiagramNodeCard(node: DiagramNode, modifier: Modifier = Modifier) {
+    Column(
         modifier.clip(RoundedCornerShape(10.dp))
             .background(MaterialTheme.colorScheme.secondaryContainer)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(10.dp))
             .padding(horizontal = 10.dp, vertical = 12.dp),
-        color = MaterialTheme.colorScheme.onSecondaryContainer,
-        fontSize = 14.sp,
-        fontWeight = FontWeight.Medium,
-    )
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(node.label, color = MaterialTheme.colorScheme.onSecondaryContainer, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+        node.details.forEach { line ->
+            Text(
+                line,
+                color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.75f),
+                fontSize = 11.sp,
+                fontFamily = FontFamily.Monospace,
+            )
+        }
+    }
 }

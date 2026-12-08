@@ -17,7 +17,7 @@ data class NotebookStroke(
 
 data class NotebookPage(val strokes: List<NotebookStroke>)
 
-data class DiagramNode(val id: String, val label: String)
+data class DiagramNode(val id: String, val label: String, val details: List<String> = emptyList())
 
 data class DiagramLink(val from: String, val to: String, val label: String)
 
@@ -68,6 +68,8 @@ fun parseDiagramPreview(type: String, source: String): DiagramPreview? {
 
     val labels = linkedMapOf<String, String>()
     val links = mutableListOf<DiagramLink>()
+    val details = linkedMapOf<String, MutableList<String>>()
+    var classBlock: String? = null
     val maxLines = 500
     val labeledFlow = Regex("""^(.+?)\s+--\s*(.+?)\s+-->\s*(.+)$""")
     val labeledDottedFlow = Regex("""^(.+?)\s+-\.\s*(.+?)\s*\.->\s*(.+)$""")
@@ -80,6 +82,16 @@ fun parseDiagramPreview(type: String, source: String): DiagramPreview? {
     source.lineSequence().take(maxLines).forEach { raw ->
         val line = raw.trim()
         if (line.isEmpty() || line.startsWith("%%")) return@forEach
+
+        classBlock?.let { cls ->
+            if (line == "}") { classBlock = null } else details.getOrPut(cls) { mutableListOf() } += line.take(120)
+            return@forEach
+        }
+        Regex("""^class\s+(\w+)\s*\{$""").matchEntire(line)?.let { match ->
+            classBlock = match.groupValues[1]
+            labels.putIfAbsent(classBlock!!, classBlock!!)
+            return@forEach
+        }
 
         participant.matchEntire(line)?.let { match ->
             val id = match.groupValues[1]
@@ -155,7 +167,7 @@ fun parseDiagramPreview(type: String, source: String): DiagramPreview? {
     }
     // Nodes can also appear on their own (a legend, an isolated state), so keep every label.
     val nodes = (links.flatMap { listOf(it.from, it.to) } + labels.keys).distinct().map { id ->
-        DiagramNode(id, labels[id] ?: id)
+        DiagramNode(id, labels[id] ?: id, details[id].orEmpty())
     }
     return DiagramPreview(nodes, links.take(200))
 }
