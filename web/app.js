@@ -677,42 +677,10 @@
   }
 
   // ===================== modo reloj =====================
-  var wakeLock = null, aodOn = false, lastQuote = "";
-  function aodEnter() {
-    aodOn = true; $("#aod").classList.remove("hidden"); $("#aodBot").innerHTML = botSVG(currentBotState());
-    if (!$("#aodFuji").innerHTML) $("#aodFuji").innerHTML = Scene.fujiOutline();
-    var scenic = S().aodStyle !== "negro";
-    $("#aod").classList.toggle("scenic", scenic);
-    if (scenic) {
-      var pet = ""; if (S().petals) for (var i = 0; i < 7; i++) pet += '<i class="petal" style="left:' + (Math.random() * 100).toFixed(0) + '%;width:10px;height:7px;animation-duration:' + (14 + Math.random() * 10).toFixed(1) + "s," + (3 + Math.random() * 3).toFixed(1) + "s;animation-delay:-" + (Math.random() * 20).toFixed(1) + 's,0s"></i>';
-      $("#aodScene").innerHTML = '<div class="aod-art">' + Scene.art(S().scene) + '</div><div class="aod-branch">' + Scene.branch() + "</div>" + pet + '<div class="aod-shade"></div>';
-    } else $("#aodScene").innerHTML = "";
-    lastQuote = ""; $("#aodHint").textContent = T("tap_exit");
-    try { var el = document.documentElement; if (el.requestFullscreen) el.requestFullscreen().catch(function () { }); } catch (e) { }
-    requestWake(); aodTick(); aodShift();
-  }
-  function aodExit() {
-    aodOn = false; $("#aod").classList.add("hidden");
-    try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); } catch (e) { }
-    if (wakeLock) { wakeLock.release().catch(function () { }); wakeLock = null; }
-  }
-  function requestWake() { if ("wakeLock" in navigator) navigator.wakeLock.request("screen").then(function (w) { wakeLock = w; }).catch(function () { }); }
-  function aodShift() {
-    var i = $("#aodInner"); i.style.left = (50 + (Math.random() * 10 - 5)) + "%"; i.style.top = (48 + (Math.random() * 8 - 4)) + "%";
-    var h = new Date().getHours(); $("#aod").classList.toggle("dim", h >= 22 || h < 6);
-  }
-  function aodTick() {
-    var now = new Date(), hh = now.getHours(), st = Timer.st;
-    $("#aodTime").textContent = hm(now); $("#aodDate").textContent = longDate(now);
-    $("#aodKicker").textContent = T(hh >= 5 && hh < 12 ? "morning" : hh < 18 ? "afternoon" : "night") + " · Estudio" + (window.Lofi && Lofi.playing ? "  ·  ♪ lofi" : "");
-    $("#aodTimer").textContent = st.running || st.left ? (st.mode === "focus" ? T("aod_focus") + " " : T("aod_break") + " ") + mmss(Timer.remaining()) + (st.running ? "" : " " + T("aod_paused")) : "";
-    var nx = nextItem(), t = tasksOpen()[0], parts = [];
-    if (nx && nx.inMin < 1440) parts.push(nx.now ? T("now_label") + ": " + nx.title : nx.title + " · " + T("in_time", { t: dur(nx.inMin) }));
-    if (t) parts.push(T("aod_due", { t: t.data.title + (t.data.due ? " · " + relDay(t.data.due) : "") }));
-    $("#aodNext").textContent = parts.join("   •   ");
-    var q = S().quotes ? quote() : "", qe = $("#aodQuote");
-    if (q !== lastQuote) { lastQuote = q; qe.classList.remove("show"); setTimeout(function () { qe.textContent = q ? "“" + q + "”" : ""; qe.classList.add("show"); }, 600); }
-  }
+  // The clock mode lives in clock.js (window.CLOCK).
+  var aodEnter = CLOCK.aodEnter, aodExit = CLOCK.aodExit, aodTick = CLOCK.aodTick, aodShift = CLOCK.aodShift, requestWake = CLOCK.requestWake;
+  CLOCK.hooks.botSVG = botSVG; CLOCK.hooks.currentBotState = currentBotState;
+  CLOCK.hooks.nextItem = nextItem; CLOCK.hooks.tasksOpen = tasksOpen; CLOCK.hooks.quote = quote;
 
   // ===================== música =====================
   // The music player and panel live in music.js (window.MUSIC).
@@ -764,7 +732,7 @@
       if (rp) { var C = 2 * Math.PI * 140; rp.setAttribute("stroke-dashoffset", C * (1 - Math.max(0, Math.min(1, Timer.remaining() / Timer.dur(st.mode))))); }
     }
     if (route === "calendario") { var cn = $("#calNow"); if (cn) cn.style.top = ((now.getHours() * 60 + now.getMinutes() - S().dayFrom * 60) / 60 * HOUR) + "px"; }
-    if (aodOn) aodTick();
+    if (CLOCK.on()) aodTick();
   }
   function syncLang() { var l = S().lang; if (l && l !== I18N.lang) { I18N.set(l); if (appOn) chrome(); } }
 
@@ -1719,14 +1687,14 @@
   document.addEventListener("input", function (e) { if (e.target.getAttribute("data-action") === "vol") setVol(+e.target.value); });
   $("#modal").addEventListener("click", function (e) { if (e.target.id === "modal") closeModal(); });
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") { if (aodOn) aodExit(); else closeModal(); }
+    if (e.key === "Escape") { if (CLOCK.on()) aodExit(); else closeModal(); }
     if (!appOn || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
     if (e.key === " " && route === "foco") { e.preventDefault(); Timer.st.running ? Timer.pause() : Timer.start(); }
-    if (aodOn && (e.key === "r" || e.key === "R")) aodExit();
+    if (CLOCK.on() && (e.key === "r" || e.key === "R")) aodExit();
     if (e.key === "m" || e.key === "M") musicToggle();
   });
   window.addEventListener("hashchange", render);
-  document.addEventListener("visibilitychange", function () { if (!document.hidden && appOn) { Timer.tick(); Sync.run(); if (aodOn) requestWake(); render(); } });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && appOn) { Timer.tick(); Sync.run(); if (CLOCK.on()) requestWake(); render(); } });
   window.addEventListener("online", function () { Sync.run(); });
 
   var lastMin = -1;
@@ -1735,7 +1703,7 @@
     if (!appOn) return;
     Timer.tick(); clock();
     var m = new Date().getMinutes();
-    if (m !== lastMin) { lastMin = m; checkReminders(); refreshBots(); applyBg(); if (aodOn) aodShift(); }
+    if (m !== lastMin) { lastMin = m; checkReminders(); refreshBots(); applyBg(); if (CLOCK.on()) aodShift(); }
   }, 500);
   setInterval(function () { Sync.run(); }, 60000);
   if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(function (e) { console.warn("sw", e); });
