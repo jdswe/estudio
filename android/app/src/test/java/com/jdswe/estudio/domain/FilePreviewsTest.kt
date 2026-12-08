@@ -79,6 +79,24 @@ class FilePreviewsTest {
         assertEquals("[*]", preview.nodes.first().label)
     }
 
+
+    @Test
+    fun parsesClassMembers() {
+        val preview = parseDiagramPreview(
+            "klass",
+            """
+                classDiagram
+                class Usuario {
+                +String nombre
+                +login()
+                }
+                Usuario --> Curso
+            """.trimIndent(),
+        )!!
+
+        assertEquals(listOf("+String nombre", "+login()"), preview.nodes.first { it.id == "Usuario" }.details)
+    }
+
     @Test
     fun parsesSequenceDiagramParticipantsAndMessages() {
         val preview = parseDiagramPreview(
