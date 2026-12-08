@@ -83,11 +83,14 @@ test("opening a note does not repeat its file name in the body", async ({ page }
   await page.click('[data-action="new-in"][data-k="note"]');
   await page.fill("#noteTitle", "AI Overview");
   await page.fill("#noteBody", "# AI Overview\n\nContenido real");
-  await expect.poll(() => page.evaluate(() => {
+  // The editor saves after a debounce; wait for its own confirmation first.
+  await expect(page.locator("#noteSaved")).toHaveText("Saved", { timeout: 15000 });
+  const stored = await page.evaluate(() => {
     const items = Object.values(JSON.parse(localStorage.getItem("es.items") || "{}"));
     const n = items.find((x) => x.data.title === "AI Overview");
-    return n && n.data.body;
-  })).toBe("Contenido real");
+    return n ? n.data.body : "missing; titles: " + items.map((x) => x.data.title).join(" | ");
+  });
+  expect(stored).toBe("Contenido real");
 
   await page.click('[data-route="inicio"]');
   await page.click('[data-route="notas"]');

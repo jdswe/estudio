@@ -85,7 +85,7 @@ Deno edge function. Receives Anthropic-style messages and tool definitions, call
 
 #### Context
 
-The web app is a static PWA hosted on GitHub Pages. It has no build step, and its service worker caches the app shell for offline use. `app.js` still owns several responsibilities—storage, sync, timer, views and actions—and is being split incrementally under issue #21. The Markdown, date/time, icon, theme, UI, store and sound helpers have already been extracted;
+The web app is a static PWA hosted on GitHub Pages. It has no build step, and its service worker caches the app shell for offline use. `app.js` still owns several responsibilities—storage, sync, timer, views and actions—and is being split incrementally under issue #21. The Markdown, date/time, icon, theme, UI, store, sound, sync, timer, music, Bit, queries and calendar helpers have already been extracted;
 
 The extracted files are currently classic scripts loaded in dependency order by `index.html`. Each uses an IIFE and, where needed, exposes a narrow API on `window`. They are responsibility-based modules, but they do **not** yet use native ES module `import`/`export` syntax.
 

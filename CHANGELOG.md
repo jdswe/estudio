@@ -65,6 +65,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 - Auth hardening: 8-character password minimum and a documented checklist for leaked password protection, redirect allow-list, double email change confirmation and the SMTP sender (#44).
 
 ### Changed
+- The web data queries (tasks, classes, events, sessions, habits) live in `web/queries.js`, a twelfth step of splitting `app.js` (#21), with the shared color palette in `web/util.js`.
 - Android Account preferences use the app palette for the selected option and a soft icon tile instead of the default gray segmented buttons (#87).
 - The web Google Calendar links and the .ics export live in `web/ics.js`, an eleventh step of splitting `app.js` (#21).
 - The web Bit mascot, its moods, welcome and pointer gaze live in `web/bit.js`, a tenth step of splitting `app.js` (#21).
