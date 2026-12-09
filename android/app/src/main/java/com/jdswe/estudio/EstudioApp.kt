@@ -21,6 +21,8 @@ class AppContainer(app: Application) {
     val repository = Repository(AppDatabase.create(app).items(), SupabaseApi(), SessionStore(app))
     val focus = FocusController(app, repository, app.getSharedPreferences("focus", Context.MODE_PRIVATE), scope)
     val lofi = LofiPlayer(app.getSharedPreferences("lofi", Context.MODE_PRIVATE))
+    /** Profile photo kept on the device (#17). */
+    val avatars = com.jdswe.estudio.data.AvatarCache(app.filesDir, repository, scope)
     val bitChat = BitChatStore(app.getSharedPreferences("bit", Context.MODE_PRIVATE))
     /** Live updates while the app is visible (#40); MainActivity resumes and pauses it. */
     val realtime = com.jdswe.estudio.data.RealtimeSync(repository.session, { repository.sync() }, scope)

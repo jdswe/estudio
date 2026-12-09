@@ -154,6 +154,44 @@
     // Once per account and device: queue local items the server does not have.
     // Items marked clean against an older backend would otherwise never upload.
     space: function () { return (this.session && this.session.method) || "email"; },
+    // Profile (#17): the username is unique across users, so it lives in public.profiles;
+    // the photo is private in Storage at avatars/<user id>/<space>.webp.
+    setUsername: function (name) {
+      var self = this;
+      return this.refresh().then(function () {
+        var h = self.headers(true); h.Prefer = "resolution=merge-duplicates,return=minimal";
+        return fetch(CFG.supabaseUrl + "/rest/v1/profiles?on_conflict=user_id,space", { method: "POST", headers: h,
+          body: JSON.stringify({ user_id: self.session.user.id, space: self.space(), username: name }) });
+      }).then(function (r) {
+        if (r.ok) return;
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          var e = new Error(j.message || "Error " + r.status);
+          e.code = j.code === "23505" || r.status === 409 ? "taken" : j.code === "23514" ? "invalid" : "error";
+          throw e;
+        });
+      });
+    },
+    avatarPath: function () { return this.session.user.id + "/" + this.space() + ".webp"; },
+    uploadAvatar: function (blob) {
+      var self = this;
+      return this.refresh().then(function () {
+        var h = self.headers(true); h["Content-Type"] = blob.type; h["x-upsert"] = "true"; h["Cache-Control"] = "no-cache";
+        return fetch(CFG.supabaseUrl + "/storage/v1/object/avatars/" + self.avatarPath(), { method: "POST", headers: h, body: blob });
+      }).then(function (r) { if (!r.ok) throw new Error("Error " + r.status); return self.avatarPath(); });
+    },
+    removeAvatar: function () {
+      var self = this;
+      return this.refresh().then(function () {
+        return fetch(CFG.supabaseUrl + "/storage/v1/object/avatars/" + self.avatarPath(), { method: "DELETE", headers: self.headers(true) });
+      }).then(function (r) { if (!r.ok && r.status !== 404) throw new Error("Error " + r.status); });
+    },
+    avatarData: function (path) {
+      var self = this;
+      return this.refresh().then(function () {
+        return fetch(CFG.supabaseUrl + "/storage/v1/object/authenticated/avatars/" + path, { headers: self.headers(true) });
+      }).then(function (r) { if (!r.ok) throw new Error("Error " + r.status); return r.blob(); })
+        .then(function (b) { return new Promise(function (ok, no) { var f = new FileReader(); f.onload = function () { ok(f.result); }; f.onerror = no; f.readAsDataURL(b); }); });
+    },
     reconcile: function (uidv) {
       var key = "es.reconciled." + uidv + ":" + this.space();
       if (LS.getItem(key)) return Promise.resolve();

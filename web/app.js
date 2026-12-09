@@ -563,7 +563,7 @@
     function num(k, v) { return '<input type="number" min="1" max="180" inputmode="numeric" data-set="' + k + '" value="' + v + '">'; }
     function segs(items, cur, action, attr) { return '<div class="seg">' + items.map(function (x) { return '<button class="' + (cur === x[0] ? "on" : "") + '" data-action="' + action + '" data-' + attr + '="' + x[0] + '">' + x[1] + "</button>"; }).join("") + "</div>"; }
     var acct = ses
-      ? '<div class="acct"><span class="avatar">' + esc(initial()) + '</span><div style="flex:1;min-width:0"><b style="display:block">' + esc(userName() || ses.user.email) + '</b><span class="small muted">' + esc(ses.user.email) + " · " + T("synced_note") + "</span></div></div>" +
+      ? '<div class="acct"><span class="avatar">' + avatarInner() + '</span><div style="flex:1;min-width:0"><b style="display:block">' + esc(userName() || ses.user.email) + '</b><span class="small muted">' + (handle() ? esc(handle()) + " · " : "") + esc(ses.user.email) + " · " + T("synced_note") + "</span></div></div>" +
         signInMethods(ses) +
         '<div class="row wrap" style="margin-top:14px"><button class="btn" data-action="sync-now">' + icon("sync") + T("sync_now") + '</button><button class="btn danger" data-action="logout">' + icon("logout") + T("logout") + "</button></div>" +
         '<div class="danger-zone"><div><b>' + T("del_acct") + "</b><span>" + T("del_acct_d") + '</span></div><button class="btn danger" data-action="delete-account">' + icon("trash") + T("del_acct") + "</button></div>"
@@ -577,7 +577,11 @@
       '<div class="set-row col"><div class="lbl"><b>' + T("background") + "</b><span>" + T("background_d") + '</span></div><div class="bg-pick">' + BGS.map(function (b) { return '<button class="bg-opt' + (bgName() === b ? " on" : "") + '" data-action="set-bg" data-b="' + b + '"><span class="bg-sw bg-' + b + '"></span><small>' + T("bg_" + b) + "</small></button>"; }).join("") + "</div></div>" +
       row(T("accent"), T("accent_d"), '<div class="acc-pick">' + Object.keys(ACCENTS).map(function (k) { return '<button class="acc' + (accentName() === k ? " on" : "") + '" data-action="set-accent" data-a="' + k + '" style="background:' + ACCENTS[k] + '" title="' + k + '"></button>'; }).join("") + "</div>", true) + "</div>" +
 
-      '<div class="card set-card">' + cardHead(T("profile")) + row(T("s_name"), T("name_d"), '<input data-set="name" maxlength="40" value="' + esc(s.name) + '">') +
+      '<div class="card set-card">' + cardHead(T("profile")) +
+      (Sync.session ? row(T("photo"), T("photo_d"), '<div class="prof-photo"><span class="avatar xl">' + avatarInner() + '</span><label class="btn small">' + icon("plus") + T("photo_change") +
+        '<input type="file" id="avatarFile" accept="image/png,image/jpeg,image/webp,image/heic" hidden></label>' + (s.avatar ? '<button class="btn ghost small" data-action="avatar-remove">' + T("photo_remove") + "</button>" : "") + "</div>", true) +
+        row(T("username"), T("username_d"), '<form class="uname" id="unameForm"><span class="at">@</span><input id="unameIn" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false" value="' + esc(s.username || "") + '"><button class="btn small" type="submit">' + T("save") + '</button></form><span class="uname-msg" id="unameMsg" role="status"></span>', true) : "") +
+      row(T("s_name"), T("name_d"), '<input data-set="name" maxlength="40" value="' + esc(s.name) + '">') +
       '<div class="set-row col"><div class="lbl"><b>' + T("mode") + "</b><span>" + T("mode_d") + '</span></div><div class="mode-pick">' +
       [["student", "habits", "mode_student", "mode_student_d"], ["engineer", "code", "mode_engineer", "mode_engineer_d"]].map(function (m) { return '<button class="mode-opt' + ((s.mode || "student") === m[0] ? " on" : "") + '" data-action="set-mode" data-m="' + m[0] + '">' + icon(m[1]) + "<b>" + T(m[2]) + "</b><span>" + T(m[3]) + "</span></button>"; }).join("") + "</div></div></div>" +
       '<div class="card set-card">' + cardHead(T("focus_set")) +
@@ -685,14 +689,50 @@
 
   // ===================== render =====================
   var NAV = { inicio: "nav_home", foco: "nav_focus", tareas: "nav_tasks", calendario: "nav_cal", proyectos: "nav_projects", notas: "nav_notes", pizarra: "nav_board", habitos: "nav_habits", ajustes: "nav_settings", mas: "nav_more" };
+  // Profile photo (#17): the setting item says which file and version; this device keeps a
+  // small copy so it shows offline. Only the account's own user can read the file.
+  function avatarCache() { try { return JSON.parse(LS.getItem("es.avatar") || "null"); } catch (e) { return null; } }
+  function avatarInner() {
+    var c = avatarCache(), ref = Sync.session ? S().avatar : "";
+    if (ref && c && c.ref === ref && /^data:image\/(webp|jpeg|png);base64,/.test(c.src)) return '<img src="' + c.src + '" alt="">';
+    return Sync.session ? esc(initial()) : icon("user");
+  }
+  var avatarLoading = "";
+  function ensureAvatar() {
+    var ref = Sync.session ? S().avatar : "", c = avatarCache();
+    if (!ref) { if (c) { LS.removeItem("es.avatar"); chrome(); } return; }
+    if ((c && c.ref === ref) || avatarLoading === ref) return;
+    avatarLoading = ref;
+    Sync.avatarData(ref.split("#")[0]).then(function (src) {
+      LS.setItem("es.avatar", JSON.stringify({ ref: ref, src: src })); chrome(); if (appOn) render();
+    }).catch(function (e) { console.warn("avatar", e); }).then(function () { avatarLoading = ""; });
+  }
+  function handle() { var u = Sync.session && S().username; return u ? "@" + u : ""; }
+  // Square crop, 256 px, WebP when the browser can make it.
+  function shrinkPhoto(file) {
+    return new Promise(function (ok, no) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var n = Math.min(img.naturalWidth, img.naturalHeight), c = document.createElement("canvas"); c.width = c.height = 256;
+        c.getContext("2d").drawImage(img, (img.naturalWidth - n) / 2, (img.naturalHeight - n) / 2, n, n, 0, 0, 256, 256);
+        URL.revokeObjectURL(url);
+        c.toBlob(function (b) {
+          if (b && b.type === "image/webp") return ok({ blob: b, src: c.toDataURL("image/webp", 0.85) });
+          c.toBlob(function (j) { j ? ok({ blob: j, src: c.toDataURL("image/jpeg", 0.85) }) : no(new Error("encode")); }, "image/jpeg", 0.85);
+        }, "image/webp", 0.85);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); no(new Error("decode")); };
+      img.src = url;
+    });
+  }
   function initial() { var n = userName() || (Sync.session ? Sync.session.user.email : ""); return n ? n.trim().charAt(0).toUpperCase() : "?"; }
   function chrome() {
     $$("[data-route]").forEach(function (a) { var r = a.getAttribute("data-route"), lb = $(".lb", a); if (lb) lb.textContent = T(NAV[r]); a.setAttribute("aria-label", T(NAV[r])); });
     applyMode(); sideTitles();
     $("#navTools").textContent = T("tools"); var tbs = $("#tbSearch"); if (tbs) tbs.textContent = T("search"); $("#navMusic").textContent = T("music");
     var ses = Sync.session;
-    $("#hAvatar").innerHTML = ses ? esc(initial()) : icon("user");
-    $("#userCard").innerHTML = '<span class="avatar">' + (ses ? esc(initial()) : icon("user")) + '</span><span class="u"><b>' + esc(ses ? userName() || ses.user.email.split("@")[0] : T("guest_short")) + "</b><span>" + esc(ses ? ses.user.email : T("sign_in_btn")) + "</span></span>";
+    $("#hAvatar").innerHTML = avatarInner();
+    $("#userCard").innerHTML = '<span class="avatar">' + avatarInner() + '</span><span class="u"><b>' + esc(ses ? userName() || ses.user.email.split("@")[0] : T("guest_short")) + "</b><span>" + esc(ses ? handle() || ses.user.email : T("sign_in_btn")) + "</span></span>";
     musicUI();
   }
   function render() {
@@ -1228,6 +1268,7 @@
   }
   // Another device changed the chat or the look: take it (#36).
   function applySynced() {
+    ensureAvatar();
     var x = ChatSync.incoming();
     if (x && !Chat.busy) {
       Chat.msgs = x.deleted ? [] : ChatSync.toMsgs(x.data.msgs);
@@ -1394,7 +1435,7 @@
     Chat.msgs.forEach(function (m) {
       if (m.role === "user") {
         if (m.cards && m.cards.length) out.push('<div class="bit-cards">' + m.cards.map(function (c) { return '<a class="bit-card" ' + (c.doc ? 'data-action="open-doc" data-id="' + c.doc + '" href="#notas"' : c.pid ? 'data-action="pick-project" data-id="' + c.pid + '" href="#proyectos"' : 'href="' + c.href + '"') + ">" + icon(c.ic) + "<span><b>" + esc(c.t) + "</b>" + esc(c.s) + "</span></a>"; }).join("") + "</div>");
-        else if (typeof m.show === "string") out.push('<div class="bm me">' + (m.fileName ? '<div class="bm-file">' + icon("note") + esc(m.fileName) + "</div>" : "") + (m.show ? esc(m.show).replace(/\n/g, "<br>") : "") + "</div>");
+        else if (typeof m.show === "string") out.push('<div class="bm-me"><div class="bm me">' + (m.fileName ? '<div class="bm-file">' + icon("note") + esc(m.fileName) + "</div>" : "") + (m.show ? esc(m.show).replace(/\n/g, "<br>") : "") + '</div><span class="avatar sm" aria-hidden="true">' + avatarInner() + "</span></div>");
       } else {
         var txt = (m.content || []).filter(function (b) { return b.type === "text" && b.text; }).map(function (b) { return b.text; }).join("\n\n");
         if (txt) out.push('<div class="bm ai md' + (m.local ? " sys" : "") + '">' + mdLite(txt) + "</div>");
@@ -1633,6 +1674,11 @@
       case "set-mode": setS({ mode: el.getAttribute("data-m") }); applyMode(); render(); toast(T("mode_set", { m: T("mode_" + el.getAttribute("data-m")) })); break;
       case "set-bg": LS.setItem("es.bg", el.getAttribute("data-b")); setS({ bg: el.getAttribute("data-b") }); applyBg(); render(); break;
       case "set-accent": LS.setItem("es.accent", el.getAttribute("data-a")); setS({ accent: el.getAttribute("data-a") }); applyBg(); render(); break;
+      case "avatar-remove":
+        el.disabled = true;
+        Sync.removeAvatar().then(function () { setS({ avatar: "" }); LS.removeItem("es.avatar"); chrome(); render(); toast(T("photo_removed")); })
+          .catch(function () { el.disabled = false; toast(T("photo_err")); });
+        break;
       case "start": Timer.start(); break;
       case "pause": Timer.pause(); break;
       case "reset": Timer.reset(); break;
@@ -1731,6 +1777,33 @@
     if (e.key === "m" || e.key === "M") musicToggle();
   });
   window.addEventListener("hashchange", render);
+  // Profile photo and username (#17).
+  document.addEventListener("change", function (e) {
+    if (e.target.id !== "avatarFile" || !e.target.files[0]) return;
+    var file = e.target.files[0]; e.target.value = "";
+    if (!/^image\//.test(file.type) || file.size > 15 * 1024 * 1024) { toast(T("photo_err")); return; }
+    toast(T("saving"));
+    var shot;
+    shrinkPhoto(file).then(function (r) { shot = r; return Sync.uploadAvatar(r.blob); }).then(function (path) {
+      var ref = path + "#" + Date.now();
+      LS.setItem("es.avatar", JSON.stringify({ ref: ref, src: shot.src }));
+      setS({ avatar: ref }); chrome(); render(); toast(T("photo_saved"));
+    }).catch(function (err) { console.warn("avatar", err); toast(T("photo_err")); });
+  });
+  document.addEventListener("submit", function (e) {
+    if (e.target.id !== "unameForm") return;
+    e.preventDefault();
+    var input = $("#unameIn"), msg = $("#unameMsg"), btn = $("button", e.target);
+    var name = input.value.trim().replace(/^@/, "").toLowerCase();
+    input.value = name;
+    function say(k, bad) { msg.textContent = T(k); msg.classList.toggle("bad", !!bad); }
+    if (!/^[a-z0-9_]{3,20}$/.test(name)) { say("username_invalid", true); return; }
+    if (name === S().username) { say("username_saved"); return; }
+    btn.disabled = true; say("saving");
+    Sync.setUsername(name).then(function () { setS({ username: name }); chrome(); say("username_saved"); })
+      .catch(function (err) { say(err.code === "taken" ? "username_taken" : err.code === "invalid" ? "username_reserved" : "username_err", true); })
+      .then(function () { btn.disabled = false; });
+  });
   document.addEventListener("visibilitychange", function () { if (!document.hidden && appOn) { Timer.tick(); Sync.run(); if (CLOCK.on()) requestWake(); render(); } });
   window.addEventListener("online", function () { Sync.run(); });
 
