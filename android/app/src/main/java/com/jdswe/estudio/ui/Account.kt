@@ -148,6 +148,8 @@ fun AccountScreen(vm: MainViewModel, theme: ThemeChoice = ThemeChoice.System, on
                 }
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            RemindersSwitch()
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             PreferenceBlock(Icons.Outlined.ColorLens, R.string.theme_set) {
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                     ThemeChoice.entries.forEachIndexed { index, choice ->
@@ -241,6 +243,34 @@ private fun ProfileHeader(name: String, email: String, backdrop: ProfileBackdrop
                 }
             }
         }
+    }
+}
+
+/** Reminders when Estudio is closed (#41); asks for the notification permission when needed. */
+@Composable
+private fun RemindersSwitch() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val scheduler = (context.applicationContext as com.jdswe.estudio.EstudioApp).container.reminders
+    val on by scheduler.enabled.collectAsState()
+    val ask = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) scheduler.setEnabled(true)
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(stringResource(R.string.reminder_setting), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.reminder_setting_hint), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        androidx.compose.material3.Switch(
+            checked = on,
+            modifier = Modifier.testTag("reminders"),
+            onCheckedChange = { want ->
+                when {
+                    !want -> scheduler.setEnabled(false)
+                    com.jdswe.estudio.data.ReminderScheduler.canNotify(context) -> scheduler.setEnabled(true)
+                    else -> ask.launch(android.Manifest.permission.POST_NOTIFICATIONS) // only reached on Android 13+
+                }
+            },
+        )
     }
 }
 

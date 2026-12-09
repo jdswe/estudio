@@ -114,3 +114,12 @@ Supabase links every sign-in that shares a verified email into one auth user, an
 - The synced setting item carries `username` and `avatar` (`<path>#<version>`) so other devices know when to fetch a new photo.
 - `delete-account` removes the account's profile row and photo, and the whole folder when the last sign-in method goes.
 
+## Reminders when closed (#41)
+
+- **Android** schedules reminders on the device (AlarmManager, inexact, allowed in Doze). Nothing leaves the phone. The receiver acts only on its own alarm and on system boot, clock and time-zone broadcasts.
+- **Web** uses standard Web Push. `public.push_devices` stores one row per browser subscription of an account. RLS allows own rows only, endpoints must be https, and there are at most 10 per user.
+- The `reminders` Edge Function creates its VAPID key pair and a random cron token on first use and stores them in `private.push_config`. The `private` schema is not exposed and clients have no usage on it; the function reaches it only through two `service_role`-only functions. No person handles the private key.
+- pg_cron calls `private.tick_reminders()` every minute. It posts to the function with the cron token (checked in constant time) only when someone is subscribed. `private.reminders_sent` makes each reminder go out once and is pruned after 3 days.
+- Payloads are encrypted for each browser (RFC 8291, aes128gcm; tested against the RFC's Appendix A vector) and signed with VAPID (RFC 8292). The service worker shows them as plain text and opens only in-app links.
+- Signing out deletes this browser's row and unsubscribes; deleting an account removes its rows. A gone subscription (404/410) is deleted by the server.
+

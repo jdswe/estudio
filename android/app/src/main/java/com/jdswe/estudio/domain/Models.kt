@@ -107,9 +107,9 @@ data class CalendarEvent(
 
 const val SETTINGS_ID = "00000000-0000-4000-8000-000000000001"
 
-private fun JsonObject.str(k: String) = this[k]?.let { (it as? JsonPrimitive)?.contentOrNull }.orEmpty()
-private fun JsonObject.int(k: String, def: Int) = (this[k] as? JsonPrimitive)?.intOrNull ?: (this[k] as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull()?.toInt() ?: def
-private fun JsonObject.bool(k: String) = (this[k] as? JsonPrimitive)?.booleanOrNull ?: false
+internal fun JsonObject.str(k: String) = this[k]?.let { (it as? JsonPrimitive)?.contentOrNull }.orEmpty()
+internal fun JsonObject.int(k: String, def: Int) = (this[k] as? JsonPrimitive)?.intOrNull ?: (this[k] as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull()?.toInt() ?: def
+internal fun JsonObject.bool(k: String) = (this[k] as? JsonPrimitive)?.booleanOrNull ?: false
 private fun day(s: String): LocalDate? = runCatching { LocalDate.parse(s) }.getOrNull()
 
 fun Item.toTask() = Task(
