@@ -4,6 +4,9 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Changed
+- Android sign-in redesigned: one composition with a large Bit, the form anchored within thumb reach, one primary action, mode switch as a link, and Google/GitHub shown only when enabled (#161)
+
 ### Fixed
 - Android lofi: the vinyl crackle fired on half the samples and drowned the music in hiss; piano now an octave up with the same filters as the web so phone speakers can play it (#157)
 - Web lofi: no burst of late notes after the tab was throttled, no pitch bend in the echo when changing track; audio checks in Playwright (#157)
