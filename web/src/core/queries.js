@@ -1,5 +1,6 @@
 /* Read-only queries over the local store: tasks, classes, events, sessions and habits.
    Exports Q, the board STATUSES and the project/note/board queries. */
+import { T } from "./i18n.js";
 import { S, Store } from "./store.js";
 import { U } from "./util.js";
 
@@ -65,4 +66,12 @@ function taskStatus(t) { return t.data.done ? "done" : t.data.status || "todo"; 
 
 function projById(id) { var p = id ? Store.get(id) : null; return p && p.kind === "project" ? p : null; }
 
-export { Q, STATUSES, boards, notes, projById, projTasks, projects, taskStatus };
+function folders() { return Store.list("folder").sort(function (a, b) { return (a.data.name || "").localeCompare(b.data.name || ""); }); }
+
+function docs() { return Store.list("note").concat(Store.list("board"), Store.list("diagram"), Store.list("notebook")); }
+
+function folderPath(fid) { var out = [], f = fid ? Store.get(fid) : null, guard = 0; while (f && f.kind === "folder" && guard++ < 20) { out.unshift(f); f = f.data.parent ? Store.get(f.data.parent) : null; } return out; }
+
+function docTitle(x) { return x.data.title || T("untitled"); }
+
+export { Q, STATUSES, boards, docTitle, docs, folderPath, folders, notes, projById, projTasks, projects, taskStatus };
