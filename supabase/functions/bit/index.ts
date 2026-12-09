@@ -13,19 +13,14 @@
 //   GEMINI_MODEL       optional, defaults to "gemini-flash-latest"
 import Anthropic from "npm:@anthropic-ai/sdk";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { bearer, http } from "../_shared/http.ts";
 
 const CLAUDE_MODEL = "claude-haiku-5-5";
 const GEMINI_MODEL = Deno.env.get("GEMINI_MODEL") || "gemini-flash-latest";
 const MAX_MESSAGES = 60;
 const MAX_CHARS = 400_000;
 
-const cors = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
+const { json, preflight } = http("POST");
 
 // Provider errors are logged with status and the provider's own message, cut short: never the
 // key, the chat or the user's data. Groq's "failed_generation" (model output) is dropped.
@@ -346,13 +341,14 @@ async function callClaude(messages: Msg[]) {
 }
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  const pre = preflight(req);
+  if (pre) return pre;
   if (req.method !== "POST") return json({ error: "method" }, 405);
 
   // Only signed-in users of this project may use Bit.
   const auth = req.headers.get("Authorization") || "";
   const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: auth } } });
-  const { data: { user } } = await supabase.auth.getUser(auth.replace(/^Bearer\s+/i, ""));
+  const { data: { user } } = await supabase.auth.getUser(bearer(req));
   if (!user) return json({ error: "unauthorized" }, 401);
 
   let body: { provider?: string; messages?: Msg[] };

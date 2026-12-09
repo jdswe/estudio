@@ -6,14 +6,9 @@
 // never leaves this function. Rows go first, so a failure never leaves a method
 // that still signs in to an account whose data is half gone.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { bearer, http } from "../_shared/http.ts";
 
-const cors = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
+const { json, preflight } = http("POST");
 
 // The client must send this exact word: a stray or replayed call with only a token does nothing.
 const CONFIRM = "DELETE";
@@ -35,10 +30,11 @@ function sessionMayDelete(token: string, space: string): boolean {
 }
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  const pre = preflight(req);
+  if (pre) return pre;
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
 
-  const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+  const token = bearer(req);
   if (!token) return json({ error: "unauthorized" }, 401);
 
   let body: { confirm?: string; space?: string } = {};

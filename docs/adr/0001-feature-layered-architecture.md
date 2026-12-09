@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-09
-- Issue: #156 · OpenSpec change: `openspec/changes/feature-architecture`
+- Issue: #156 · OpenSpec change: `openspec/changes/archive/2026-12-09-feature-architecture` (spec: `openspec/specs/architecture`)
 
 ## Context
 
