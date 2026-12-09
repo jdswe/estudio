@@ -25,7 +25,7 @@
     },
     patch: function (id, ch) { var x = this.items[id]; if (!x) return; return this.put(x.kind, Object.assign({}, x.data, ch), id); },
     remove: function (id) { var x = this.items[id]; if (!x) return; x.deleted = true; x.updated_at = new Date().toISOString(); this.dirty[id] = 1; this.save(); window.Sync.soon(); },
-    clear: function () { this.items = {}; this.dirty = {}; this.save(); LS.removeItem("es.lastPull"); LS.removeItem("es.timer"); LS.removeItem("es.notified"); }
+    clear: function () { this.items = {}; this.dirty = {}; this.save(); LS.removeItem("es.lastPull"); LS.removeItem("es.timer"); LS.removeItem("es.notified"); LS.removeItem("es.chat"); LS.removeItem("es.chatSeen"); }
   };
 
   var SETTINGS_ID = "00000000-0000-4000-8000-000000000001";
@@ -34,6 +34,56 @@
   function S() { var x = Store.get(SETTINGS_ID); return Object.assign({}, DEFAULTS, x ? x.data : {}); }
   function setS(ch) { Store.put("setting", Object.assign(S(), ch), SETTINGS_ID); }
 
+  // Bit chat sync (#36). The synced copy is the visible conversation only (who spoke, what
+  // was said), which web and Android both understand; files and tool calls stay on the
+  // device that made them. It fits the 16 KB row limit by keeping the newest messages.
+  var CHAT_ID = "00000000-0000-4000-8000-000000000002";
+  var DEVICE = LS.getItem("es.device") || uid();
+  LS.setItem("es.device", DEVICE);
+  function blockText(c) {
+    if (typeof c === "string") return c;
+    return (c || []).filter(function (b) { return b && b.type === "text" && b.text; }).map(function (b) { return b.text; }).join("\n\n");
+  }
+  var ChatSync = {
+    ID: CHAT_ID, device: DEVICE, MAX_JSON: 14000,
+    transcript: function (msgs) {
+      var out = [];
+      (msgs || []).forEach(function (m) {
+        if (m.local) return;
+        var text = m.role === "user" ? (typeof m.show === "string" ? m.show : "") : blockText(m.content);
+        text = String(text || "").trim();
+        if (text) out.push({ role: m.role === "user" ? "user" : "assistant", text: text.slice(0, 4000) });
+      });
+      out = out.slice(-40);
+      while (out.length && JSON.stringify(out).length > this.MAX_JSON) out.shift();
+      while (out.length && out[0].role !== "user") out.shift();
+      return out;
+    },
+    // Back to messages Bit can continue from: text only, alternating, starting with the user.
+    toMsgs: function (lines) {
+      var out = [];
+      (lines || []).forEach(function (l) {
+        if (!l || typeof l.text !== "string" || !l.text) return;
+        var role = l.role === "user" ? "user" : "assistant";
+        if (!out.length && role !== "user") return;
+        var last = out[out.length - 1];
+        if (last && last.role === role) { last.content[0].text += "\n\n" + l.text; if (role === "user") last.show += "\n\n" + l.text; return; }
+        var m = { role: role, content: [{ type: "text", text: l.text }] };
+        if (role === "user") m.show = l.text;
+        out.push(m);
+      });
+      return out;
+    },
+    save: function (msgs) { Store.put("chat", { v: 1, by: DEVICE, msgs: this.transcript(msgs) }, CHAT_ID); },
+    // The synced chat when another device changed it since this one last looked.
+    incoming: function () {
+      var x = Store.items[CHAT_ID];
+      if (!x || !x.data || x.data.by === DEVICE || LS.getItem("es.chatSeen") === x.updated_at) return null;
+      return x;
+    },
+    seen: function (x) { LS.setItem("es.chatSeen", x.updated_at); }
+  };
+  window.ChatSync = ChatSync;
   window.Store = Store;
   window.S = S;
   window.setS = setS;

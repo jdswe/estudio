@@ -306,6 +306,25 @@ class BitViewModel(private val repo: Repository, private val store: BitChatStore
     val error = _error.asStateFlow()
 
     private val history = mutableListOf<JsonObject>()
+
+    init {
+        // Another device changed the chat (#36): show it and continue from it.
+        viewModelScope.launch {
+            repo.observe("chat").collect { items ->
+                val item = items.firstOrNull { it.id == com.jdswe.estudio.domain.CHAT_ID } ?: return@collect
+                val by = item.data["by"]?.jsonPrimitive?.contentOrNull
+                if (by == store.device || item.updatedAt == store.seen || _busy.value) return@collect
+                _messages.value = com.jdswe.estudio.domain.ChatSync.messages(item.data)
+                history.clear()
+                store.save(_messages.value)
+                store.seen = item.updatedAt
+            }
+        }
+    }
+
+    private suspend fun publish() {
+        repo.put("chat", com.jdswe.estudio.domain.ChatSync.data(_messages.value, store.device), com.jdswe.estudio.domain.CHAT_ID)
+    }
     private val tasks = stateOf(repo.observe("task").map { l -> l.map { it.toTask() } }, emptyList())
     private val classes = stateOf(repo.observe("class").map { l -> l.mapNotNull { it.toWeeklyClass() } }, emptyList())
     private val projects = stateOf(repo.observe("project").map { l -> l.map { it.data } }, emptyList())
@@ -359,6 +378,7 @@ class BitViewModel(private val repo: Repository, private val store: BitChatStore
         viewModelScope.launch {
             _busy.value = true; _error.value = null
             try {
+                if (history.isEmpty()) history += com.jdswe.estudio.domain.ChatSync.history(_messages.value, context())
                 refreshContext()
                 history += buildJsonObject {
                     put("role", "user")
@@ -387,6 +407,7 @@ class BitViewModel(private val repo: Repository, private val store: BitChatStore
                     }
                     history += buildJsonObject { put("role", "user"); put("content", JsonArray(results)) }
                 }
+                publish()
                 repo.sync()
             } catch (e: java.io.IOException) {
                 _error.value = R.string.err_network
@@ -403,6 +424,7 @@ class BitViewModel(private val repo: Repository, private val store: BitChatStore
 
     fun clear() {
         history.clear(); _messages.value = emptyList(); _error.value = null; store.save(emptyList())
+        viewModelScope.launch { publish(); repo.sync() } // clears it on the other devices too
     }
 
     private fun errorRes(error: String?, status: Int?): Int = when {
