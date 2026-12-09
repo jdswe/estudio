@@ -4,6 +4,9 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Fixed
+- Web lofi: no burst of late notes after the tab was throttled, no pitch bend in the echo when changing track; audio checks in Playwright (#157)
+
 ### Removed
 - `tests/node_modules` is no longer committed; finished OpenSpec changes are archived into `openspec/specs/` (#155)
 
