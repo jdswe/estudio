@@ -1,6 +1,6 @@
 // Guarda la app para que funcione sin internet. Cambia VERSION al publicar cambios.
-var VERSION = "estudio-v6.64";
-var FILES = ["./", "index.html", "styles.css", "i18n.js", "app.js", "config.js", "scene.js", "lofi.js", "ui.js", "sound.js", "clock.js", "sync.js", "timer.js", "music.js", "bit.js", "spotify.js", "theme.js", "icons.js", "util.js", "store.js", "queries.js", "md.js", "ics.js", "board.html", "privacy.html", "terms.html", "legal.css", "legal.js", "fonts/geist.woff2", "fonts/geist-mono.woff2", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
+var VERSION = "estudio-v6.65";
+var FILES = ["./", "index.html", "src/styles/app.css", "src/core/config.js", "src/core/i18n.js", "src/core/util.js", "src/core/store.js", "src/core/queries.js", "src/core/sync.js", "src/core/timer.js", "src/shared/ui/ui.js", "src/shared/ui/icons.js", "src/shared/ui/md.js", "src/shared/ui/sound.js", "src/shared/ui/bit.js", "src/shared/ui/scene.js", "src/shared/ui/theme.js", "src/features/music/lofi.js", "src/features/music/music.js", "src/features/music/spotify.js", "src/features/focus/clock.js", "src/features/calendar/ics.js", "src/app/main.js", "src/features/library/board.html", "privacy.html", "terms.html", "src/pages/legal/legal.css", "src/pages/legal/legal.js", "assets/fonts/geist.woff2", "assets/fonts/geist-mono.woff2", "manifest.webmanifest", "assets/icons/icon-192.png", "assets/icons/icon-512.png", "assets/icons/apple-touch-icon.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(FILES.map(function (f) { return new Request(f, { cache: "reload" }); })); }).then(function () { return self.skipWaiting(); }));
 });
@@ -25,7 +25,7 @@ self.addEventListener("push", function (e) {
   var url = /^\.\/#[a-z]+$/.test(d.url || "") ? d.url : "./";
   e.waitUntil(self.registration.showNotification(String(d.title || "Estudio").slice(0, 120), {
     body: String(d.body || "").slice(0, 200), tag: String(d.tag || "estudio").slice(0, 200),
-    icon: "icons/icon-192.png", badge: "icons/icon-192.png", data: { url: url }
+    icon: "assets/icons/icon-192.png", badge: "assets/icons/icon-192.png", data: { url: url }
   }));
 });
 self.addEventListener("notificationclick", function (e) {

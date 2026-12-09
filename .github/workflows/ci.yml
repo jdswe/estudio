@@ -18,13 +18,16 @@ jobs:
         with:
           node-version: 22
       - name: JavaScript syntax
-        run: for f in web/*.js; do node --check "$f"; done
+        run: for f in web/*.js $(find web/src -name "*.js"); do node --check "$f"; done
+      - name: Architecture layers
+        # web/src: core <- shared <- features <- app, no feature-to-feature imports, no cycles (#156).
+        run: node tools/check-layers.mjs
       - name: Edge Function unit tests
         # Web Push encryption against RFC 8291 Appendix A, and the reminder rules (#41).
         run: node --experimental-strip-types --test supabase/functions/reminders/*.test.ts
       - name: No native browser dialogs
         run: |
-          if grep -nE '(^|[^.a-zA-Z_])(confirm|alert|prompt)\(' web/*.js; then
+          if grep -nE '(^|[^.a-zA-Z_])(confirm|alert|prompt)\(' web/*.js -r web/src; then
             echo "Use the in-app dialog (confirmed) instead of native dialogs"; exit 1
           fi
       - name: Cache version matches assets
