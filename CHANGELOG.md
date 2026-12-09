@@ -7,7 +7,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 ### Changed
 - Android code is organized by feature (`feature/<name>/` with its screen and ViewModel), with shared UI in `ui/` and the app shell in `navigation/`. `ArchitectureTest` checks the layer rules on every build. No visible change (#156)
 - The web code is now native ES modules organized in layers (`web/src/{core,shared,features,app}`), with assets, styles and page code out of the web root. A CI check (`tools/check-layers.mjs`) blocks imports that break the layers and import cycles. No visible change (#156)
-- The web app's Tasks, Calendar and Habits are now feature modules (`web/src/features/<name>/`) that export their views and actions; the app shell only routes and dispatches. The layer check also fails when a module is missing from the offline cache list. No visible change (#156)
+- The web app's Tasks, Calendar, Habits, Home, Focus and Settings are now feature modules (`web/src/features/<name>/`) that export their views and actions; the app shell only routes and dispatches. The layer check also fails when a module is missing from the offline cache list. No visible change (#156)
 
 ### Added
 - Bit welcomes you by name after you sign in, on the web and Android: "Welcome to Estudio" the first time on a device, "Welcome back" after that. It can be skipped, holds still when the system asks for less motion, and never shows on token refreshes (#86)

@@ -213,7 +213,6 @@ const actions = {
   },
 };
 
-
 Shell.provide("calendar.eventForm", eventForm);
 
 const CalendarFeature = { views, actions, mounted: calMounted, tick: calTick };

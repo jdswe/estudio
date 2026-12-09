@@ -4,7 +4,6 @@ import { T } from "../../core/i18n.js";
 import { ICONS } from "../../shared/ui/icons.js";
 import { Lofi } from "./lofi.js";
 import { SPOTIFY } from "./spotify.js";
-import { S, setS } from "../../core/store.js";
 import { UI } from "../../shared/ui/ui.js";
 import { U } from "../../core/util.js";
 
