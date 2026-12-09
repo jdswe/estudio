@@ -254,6 +254,7 @@
   D.en.push_off = "Reminders off for this browser";
   D.en.push_err = "Couldn't turn reminders on. Check your connection.";
   D.en.push_na = "This browser can't receive reminders while closed. On iPhone, add Estudio to the Home Screen first.";
+  D.en.push_service = "This browser's push service is off or unavailable, so it can't receive reminders while closed. In Brave, turn on \"Use Google services for push messaging\" in Settings → Privacy, or try Chrome, Edge or Firefox.";
   D.en.legal_consent = "By continuing you accept the {terms} and the {privacy}.";
   D.es.back_home = "Volver";
   D.es.legal_privacy = "Privacidad";
@@ -305,6 +306,7 @@
   D.es.push_off = "Recordatorios desactivados en este navegador";
   D.es.push_err = "No se pudieron activar los recordatorios. Revisa tu conexión.";
   D.es.push_na = "Este navegador no recibe recordatorios cerrado. En iPhone, primero añade Estudio a la pantalla de inicio.";
+  D.es.push_service = "El servicio de notificaciones push de este navegador está desactivado o no disponible, así que no puede recibir recordatorios con Estudio cerrado. En Brave, activa \"Usar servicios de Google para mensajería push\" en Configuración → Privacidad, o prueba Chrome, Edge o Firefox.";
   D.es.legal_consent = "Al continuar aceptas los {terms} y la {privacy}.";
   D.pt.back_home = "Voltar";
   D.pt.legal_privacy = "Privacidade";
@@ -356,6 +358,7 @@
   D.pt.push_off = "Lembretes desativados neste navegador";
   D.pt.push_err = "Não foi possível ativar os lembretes. Verifique sua conexão.";
   D.pt.push_na = "Este navegador não recebe lembretes fechado. No iPhone, primeiro adicione o Estudio à tela de início.";
+  D.pt.push_service = "O serviço de notificações push deste navegador está desativado ou indisponível, então ele não recebe lembretes com o Estudio fechado. No Brave, ative \"Usar serviços do Google para mensagens push\" em Configurações → Privacidade, ou tente Chrome, Edge ou Firefox.";
   D.pt.legal_consent = "Ao continuar, você aceita os {terms} e a {privacy}.";
   D.en.made_in = "Made with ♥ in Colombia";
   D.es.made_in = "Hecho con ♥ en Colombia";

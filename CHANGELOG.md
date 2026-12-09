@@ -5,6 +5,9 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 ## [Unreleased]
 
 ### Fixed
+- Turning on web reminders in a browser whose push service is off (Brave by default, some Chromium builds) now says so and how to fix it, instead of blaming the connection; the server key is sent as bytes so more browsers accept it (#209)
+
+### Fixed
 - Live sync on the web now connects in Chrome and Edge: the page's security policy blocked the Realtime socket, so changes only arrived with the periodic sync (#206)
 
 ### Added

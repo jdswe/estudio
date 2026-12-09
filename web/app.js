@@ -1790,7 +1790,8 @@
       toast(T(want ? "push_on" : "push_off"));
     }).catch(function (err) {
       box.checked = !want;
-      toast(T(err && err.message === "denied" ? "t_notif_off" : "push_err"));
+      var m = err && err.message;
+      toast(T(m === "denied" ? "t_notif_off" : m === "push_service" ? "push_service" : "push_err"), m === "push_service" ? 7000 : undefined);
     }).then(function () { box.disabled = false; });
   });
   // Profile photo and username (#17).
