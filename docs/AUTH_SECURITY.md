@@ -106,3 +106,11 @@ Supabase links every sign-in that shares a verified email into one auth user, an
 ## Realtime sync (#40)
 
 `public.items` is in the `supabase_realtime` publication. Clients (web `Live` in `web/sync.js`, Android `RealtimeSync`) join one channel per account with their access token and subscribe to `INSERT` and `UPDATE` filtered by `user_id=eq.<uid>`. Realtime checks those events against RLS with the subscriber's JWT; `anon` cannot even subscribe (no column privileges). `DELETE` events are never subscribed: they bypass RLS and filters, and the apps only soft-delete. A pushed change only triggers the normal pull, so the space filter and the conflict rule stay in one place. Web and Android tests never reach the real backend (Playwright maps `*.supabase.co` to a closed port).
+
+## Profile photo and username (#17)
+
+- `public.profiles` holds one row per account (user + sign-in method): the username, unique across Estudio (3 to 20 of `a-z 0-9 _`, some names reserved). RLS lets a user read and write only their own rows; anon has no access. There is no "is this name free?" function: saving is the check, and a taken name fails with `23505`, so other users' profiles are never readable.
+- Photos live in the private `avatars` bucket at `<user id>/<space>.webp` (256 KB limit, WebP/JPEG/PNG). Storage policies allow read and write only inside the folder named after the caller's user id. Clients square-crop to 256 px before uploading and download with the user's token; nothing is public.
+- The synced setting item carries `username` and `avatar` (`<path>#<version>`) so other devices know when to fetch a new photo.
+- `delete-account` removes the account's profile row and photo, and the whole folder when the last sign-in method goes.
+

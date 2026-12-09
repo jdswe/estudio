@@ -1,4 +1,4 @@
-// Deletes one Estudio account (#26, #187). Each sign-in method (email, Google,
+// Deletes one Estudio account (#26, #187, #17). Each sign-in method (email, Google,
 // GitHub) is its own account, stored as a "space" of the Supabase user that
 // shares the email. This removes that space's rows and that method's sign-in;
 // the auth user goes away only when no method is left.
@@ -58,12 +58,22 @@ Deno.serve(async (req) => {
     console.error("delete-account: items", rowsError.message);
     return json({ error: "delete_failed" }, 500);
   }
+  // Profile and photo of this account (#17). The photo is best effort: a leftover file is
+  // unreachable once the user is gone and is removed with the folder below.
+  const { error: profileError } = await admin.from("profiles").delete().eq("user_id", user.id).eq("space", space);
+  if (profileError) {
+    console.error("delete-account: profile", profileError.message);
+    return json({ error: "delete_failed" }, 500);
+  }
+  await admin.storage.from("avatars").remove([`${user.id}/${space}.webp`]).catch(() => {});
   const { data: remaining, error: methodError } = await admin.rpc("remove_sign_in_method", { p_user: user.id, p_method: space });
   if (methodError) {
     console.error("delete-account: method", methodError.message);
     return json({ error: "delete_failed" }, 500);
   }
   if (!remaining) {
+    const { data: files } = await admin.storage.from("avatars").list(user.id).catch(() => ({ data: [] }));
+    if (files?.length) await admin.storage.from("avatars").remove(files.map((f) => `${user.id}/${f.name}`)).catch(() => {});
     const { error: userError } = await admin.auth.admin.deleteUser(user.id);
     if (userError) {
       console.error("delete-account: user", userError.message);

@@ -5,6 +5,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 ## [Unreleased]
 
 ### Added
+- Profile photo and unique username, on web and Android. The photo is resized on your device, stored privately (only your account can read it) and shown in the menu, header and Bit chat; the username is 3 to 20 lowercase letters, numbers or _ and no two accounts can share it. Deleting an account removes both (#17)
 - The Bit conversation and the look (theme, accent, background) follow your account: sign in on another device and continue where you left off; clearing the chat on one device clears it on the others. Only the visible conversation syncs; attached files stay on the device (#36)
 
 ### Added

@@ -228,4 +228,17 @@
     <string name="del_acct_busy">Deleting…</string>
     <string name="del_acct_err">Couldn\'t delete the account. Check your connection and try again.</string>
     <string name="email_taken">This email already belongs to an Estudio account created with Google or GitHub. To create your email account, use “Forgot password?” to set a password.</string>
+    <string name="profile_photo">Photo</string>
+    <string name="profile_photo_hint">Shown only to you, on your devices.</string>
+    <string name="profile_photo_change">Change photo</string>
+    <string name="profile_photo_remove">Remove</string>
+    <string name="profile_photo_error">Couldn\'t use that image. Try again.</string>
+    <string name="profile_username">Username</string>
+    <string name="profile_username_hint">3 to 20 lowercase letters, numbers or _. Unique in Estudio.</string>
+    <string name="profile_username_invalid">Use 3 to 20 lowercase letters, numbers or _.</string>
+    <string name="profile_username_taken">That username is taken.</string>
+    <string name="profile_username_reserved">That username can\'t be used.</string>
+    <string name="profile_username_saved">Username saved</string>
+    <string name="profile_username_error">Couldn\'t save. Check your connection.</string>
+    <string name="profile_save">Save</string>
 </resources>

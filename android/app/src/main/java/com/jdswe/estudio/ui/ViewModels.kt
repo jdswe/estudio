@@ -182,6 +182,7 @@ class MainViewModel(
     private val repo: Repository,
     private val signOutAction: suspend () -> Boolean,
     private val deleteAccountAction: suspend () -> Boolean = { false },
+    private val avatars: com.jdswe.estudio.data.AvatarCache? = null,
 ) : ViewModel() {
     private fun <T> stateOf(flow: Flow<T>, initial: T): StateFlow<T> =
         flow.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), initial)
@@ -199,6 +200,35 @@ class MainViewModel(
     fun sync() = viewModelScope.launch { repo.sync() }
 
     private fun afterWrite() { sync() }
+
+    // ---------- profile (#17) ----------
+    private val _profileBusy = MutableStateFlow(false)
+    val profileBusy: StateFlow<Boolean> = _profileBusy
+    private val _usernameResult = MutableStateFlow<com.jdswe.estudio.data.UsernameResult?>(null)
+    val usernameResult: StateFlow<com.jdswe.estudio.data.UsernameResult?> = _usernameResult
+
+    fun saveUsername(raw: String) = viewModelScope.launch {
+        _profileBusy.value = true
+        _usernameResult.value = repo.saveUsername(raw)
+        _profileBusy.value = false
+    }
+
+    fun clearUsernameResult() { _usernameResult.value = null }
+
+    /** [bytes] is the already resized WebP; returns false when the upload failed. */
+    suspend fun savePhoto(bytes: ByteArray): Boolean {
+        _profileBusy.value = true
+        try {
+            val ref = repo.saveAvatar(bytes, "image/webp") ?: return false
+            avatars?.put(ref, bytes)
+            return true
+        } finally { _profileBusy.value = false }
+    }
+
+    suspend fun removePhoto(): Boolean {
+        _profileBusy.value = true
+        try { return repo.removeAvatar() } finally { _profileBusy.value = false }
+    }
 
     fun setProfileBackground(background: String) = viewModelScope.launch {
         val current = repo.get(SETTINGS_ID)?.data ?: JsonObject(emptyMap())
