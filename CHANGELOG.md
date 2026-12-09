@@ -4,6 +4,9 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Security
+- The whole database schema is versioned in the repo and rebuilt from scratch in CI, where automated tests prove each user only reaches their own rows; client roles lost TRUNCATE (which skips row security) and other unused permissions (#23)
+
 ### Fixed
 - Bit no longer fails with "couldn't answer" when one AI provider is down or rejects a request: it tries the next model, then the next provider that has a key, and logs the provider's error (status and message only) so failures can be diagnosed (#38)
 
