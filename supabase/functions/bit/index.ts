@@ -8,7 +8,8 @@
 //   GROQ_MODEL         optional, defaults to "openai/gpt-oss-120b"
 //   GEMINI_API_KEY     for provider "gemini" (optional)
 //   ANTHROPIC_API_KEY  for provider "claude" (Claude Haiku 5.5, paid, optional)
-// Set at least one. If the chosen provider's key is missing, the first one that is set is used.
+// Set at least one. The chosen provider goes first; if it fails (no key, bad key, rate limit,
+// provider error), the next provider with a key answers instead (#38).
 //   GEMINI_MODEL       optional, defaults to "gemini-flash-latest"
 import Anthropic from "npm:@anthropic-ai/sdk";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -25,6 +26,13 @@ const cors = {
 };
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
+
+// Provider errors are logged with status and the provider's own message, cut short: never the
+// key, the chat or the user's data. Groq's "failed_generation" (model output) is dropped.
+function logFailure(provider: string, model: string, status: number, data: any) {
+  const message = String(data?.error?.message || data?.message || "").slice(0, 300);
+  console.error(`bit: ${provider} ${model} -> ${status} ${data?.error?.code || data?.error?.type || ""} ${message}`.trim());
+}
 
 const SYSTEM = `You are Bit, the friendly assistant inside Estudio, a study and productivity app for university students and software engineers.
 
@@ -230,8 +238,13 @@ async function callGemini(messages: Msg[]) {
       generationConfig: { maxOutputTokens: 4096 },
     }),
   });
-  const data = await res.json();
-  if (!res.ok) return json({ error: "provider_error", provider: "gemini", detail: data?.error?.message || res.status }, 502);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    logFailure("gemini", GEMINI_MODEL, res.status, data);
+    if (res.status === 429) return json({ error: "rate_limited", provider: "gemini" }, 429);
+    if (res.status === 401 || res.status === 403) return json({ error: "bad_key", provider: "gemini" }, 503);
+    return json({ error: "provider_error", provider: "gemini" }, 502);
+  }
   const parts = data?.candidates?.[0]?.content?.parts || [];
   const content: Block[] = [];
   let n = 0;
@@ -283,14 +296,16 @@ async function callGroq(messages: Msg[]) {
       body: JSON.stringify({ model, messages: toOpenAI(messages), tools, max_tokens: 4096 }),
     });
     data = await res.json().catch(() => ({}));
-    // Try the next model only when this one is unavailable or the request is too big for it.
-    if (res.ok || ![400, 404, 413].includes(res.status) || !/model|decommission|too large|context|tokens/i.test(data?.error?.message || "")) break;
+    if (res.ok) break;
+    logFailure("groq", model, res.status, data);
+    // A bad key or a rate limit applies to every model: stop. Anything else may be this model only.
+    if (res.status === 401 || res.status === 429) break;
   }
   if (!res!.ok) {
     if (res!.status === 401) return json({ error: "bad_key", provider: "groq" }, 503);
     if (res!.status === 429) return json({ error: "rate_limited", provider: "groq" }, 429);
     if (res!.status === 413) return json({ error: "too_long", provider: "groq" }, 413);
-    return json({ error: "provider_error", provider: "groq", detail: data?.error?.message || res!.status }, 502);
+    return json({ error: "provider_error", provider: "groq" }, 502);
   }
   const msg = data?.choices?.[0]?.message || {};
   const content: Block[] = [];
@@ -322,7 +337,10 @@ async function callClaude(messages: Msg[]) {
   } catch (err) {
     if (err instanceof Anthropic.RateLimitError) return json({ error: "rate_limited", provider: "claude" }, 429);
     if (err instanceof Anthropic.AuthenticationError) return json({ error: "bad_key", provider: "claude" }, 503);
-    if (err instanceof Anthropic.APIError) return json({ error: "provider_error", provider: "claude", detail: err.message }, 502);
+    if (err instanceof Anthropic.APIError) {
+      logFailure("claude", CLAUDE_MODEL, err.status ?? 0, { message: err.message });
+      return json({ error: "provider_error", provider: "claude" }, 502);
+    }
     throw err;
   }
 }
@@ -343,9 +361,30 @@ Deno.serve(async (req) => {
   if (!messages.length || messages[0].role !== "user") return json({ error: "bad_messages" }, 400);
   if (JSON.stringify(messages).length > MAX_CHARS) return json({ error: "too_long" }, 413);
 
-  // Use the provider the user picked; if its key is not set, use the first one that is.
-  const keys: Record<string, string> = { groq: "GROQ_API_KEY", gemini: "GEMINI_API_KEY", claude: "ANTHROPIC_API_KEY" };
-  let provider = keys[body.provider || ""] ? body.provider! : "groq";
-  if (!Deno.env.get(keys[provider])) provider = Object.keys(keys).find((p) => Deno.env.get(keys[p])) || provider;
-  return provider === "claude" ? callClaude(messages) : provider === "gemini" ? callGemini(messages) : callGroq(messages);
+  return answer(body.provider || "", messages);
 });
+
+const KEYS: Record<string, string> = { groq: "GROQ_API_KEY", gemini: "GEMINI_API_KEY", claude: "ANTHROPIC_API_KEY" };
+const CALLS: Record<string, (m: Msg[]) => Promise<Response>> = { groq: callGroq, gemini: callGemini, claude: callClaude };
+
+// The picked provider first, then every other provider that has a key. The first answer wins;
+// if all fail, the most useful error is returned (rate limit over a generic provider error).
+async function answer(picked: string, messages: Msg[]): Promise<Response> {
+  const order = [KEYS[picked] ? picked : "groq", ...Object.keys(KEYS)].filter((p, i, a) => a.indexOf(p) === i);
+  const ready = order.filter((p) => Deno.env.get(KEYS[p]));
+  if (!ready.length) return json({ error: "missing_key", provider: order[0] }, 503);
+  let failed: Response | null = null;
+  for (const provider of ready) {
+    let res: Response;
+    try {
+      res = await CALLS[provider](messages);
+    } catch (err) {
+      console.error(`bit: ${provider} threw ${err instanceof Error ? err.name + ": " + err.message.slice(0, 200) : "error"}`);
+      res = json({ error: "provider_error", provider }, 502);
+    }
+    if (res.ok) return res;
+    if (res.status === 400 || res.status === 413) return res; // the request itself is the problem
+    if (!failed || res.status === 429) failed = res;
+  }
+  return failed!;
+}

@@ -4,6 +4,9 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Fixed
+- Bit no longer fails with "couldn't answer" when one AI provider is down or rejects a request: it tries the next model, then the next provider that has a key, and logs the provider's error (status and message only) so failures can be diagnosed (#38)
+
 ### Changed
 - Email, Google and GitHub are separate accounts with their own data, even with the same address. Deleting one account removes only its data and sign-in method; the others stay. Email sign-up for an address used by Google or GitHub explains how to set a password (#187)
 
