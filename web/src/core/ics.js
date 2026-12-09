@@ -1,6 +1,6 @@
 /* Google Calendar links and the .ics export. Exports ICS.
-   app.js fills ICS.hooks with the data and the download helper. */
-import { U } from "../../core/util.js";
+   The app fills ICS.hooks with the data and the download helper. */
+import { U } from "./util.js";
 
 var toMin = U.toMin, fromMin = U.fromMin, dkey = U.dkey, addDays = U.addDays;
 function gcalLink(t) {

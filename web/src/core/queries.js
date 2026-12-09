@@ -1,5 +1,5 @@
 /* Read-only queries over the local store: tasks, classes, events, sessions and habits.
-   Exports Q. */
+   Exports Q, the board STATUSES and the project/note/board queries. */
 import { S, Store } from "./store.js";
 import { U } from "./util.js";
 
@@ -49,4 +49,20 @@ function streak(h) { var log = h.data.log || {}, d = new Date(), n = 0; if (!log
 function studyStreak() { var d = new Date(), n = 0; if (!pomosOn(dkey(d))) d = addDays(d, -1); while (pomosOn(dkey(d))) { n++; d = addDays(d, -1); } return n; }
 const Q = { tasks, taskDueMs, tasksOpen, tasksLate, tasksToday, weekStart, tasksThisWeek, classes, events, dayBlocks, nextItem, freeSlots, sessions, pomosOn, pomosToday, minutesOn, habits, streak, studyStreak };
 
-export { Q };
+// The board columns a task moves through.
+const STATUSES = ["todo", "doing", "done"];
+
+// Projects, notes and boards.
+function projects() { return Store.list("project").sort(function (a, b) { return (a.data.order || 0) - (b.data.order || 0) || (a.data.name || "").localeCompare(b.data.name || ""); }); }
+
+function notes() { return Store.list("note").sort(function (a, b) { return (b.data.pinned ? 1 : 0) - (a.data.pinned ? 1 : 0) || (b.updated_at || "").localeCompare(a.updated_at || ""); }); }
+
+function boards() { return Store.list("board").sort(function (a, b) { return (b.updated_at || "").localeCompare(a.updated_at || ""); }); }
+
+function projTasks(pid) { return tasks().filter(function (t) { return t.data.project === pid; }); }
+
+function taskStatus(t) { return t.data.done ? "done" : t.data.status || "todo"; }
+
+function projById(id) { var p = id ? Store.get(id) : null; return p && p.kind === "project" ? p : null; }
+
+export { Q, STATUSES, boards, notes, projById, projTasks, projects, taskStatus };

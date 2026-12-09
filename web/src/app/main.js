@@ -5,11 +5,11 @@ import { CLOCK } from "../features/focus/clock.js";
 import { ESTUDIO_CONFIG as CFG } from "../core/config.js";
 import { I18N, T } from "../core/i18n.js";
 import { ICONS } from "../shared/ui/icons.js";
-import { ICS } from "../features/calendar/ics.js";
+import { ICS } from "../core/ics.js";
 import { Lofi } from "../features/music/lofi.js";
 import { MD } from "../shared/ui/md.js";
 import { MUSIC } from "../features/music/music.js";
-import { Q } from "../core/queries.js";
+import { Q, STATUSES, boards, notes, projById, projTasks, projects, taskStatus } from "../core/queries.js";
 import { SOUND } from "../shared/ui/sound.js";
 import { SPOTIFY } from "../features/music/spotify.js";
 import { ChatSync, DEFAULTS, S, Store, setS } from "../core/store.js";
@@ -18,15 +18,15 @@ import { THEME } from "../shared/ui/theme.js";
 import { TIMER as Timer } from "../core/timer.js";
 import { UI } from "../shared/ui/ui.js";
 import { U } from "../core/util.js";
+import { $, $$, LS } from "../shared/ui/dom.js";
+import { Shell } from "../shared/ui/shell.js";
+import { cardHead, emptyBox, foot, pageHead, pickSeg, rangeLabel, subjColor, swatches, taskRow, tip } from "../shared/ui/components.js";
+import { TasksFeature } from "../features/tasks/tasks.js";
 
 // ===================== utilidades =====================
-var $ = function (s, r) { return (r || document).querySelector(s); };
-var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
-var LS = window.localStorage;
 
-
-// Version shown in Settings, read from the ?v= of this script so it never drifts.
-var APP_VERSION = (((document.querySelector('script[src*="app.js"]') || {}).src || "").match(/[?&]v=([\d.]+)/) || [, "dev"])[1];
+// Version shown in Settings, read from the ?v= this module was loaded with, so it never drifts.
+var APP_VERSION = new URL(import.meta.url).searchParams.get("v") || "dev";
 // Dates and times live in util.js (U).
 var esc = U.esc, COLORS = U.COLORS, pad = U.pad, dkey = U.dkey, hm = U.hm, parseDay = U.parseDay, addDays = U.addDays, mmss = U.mmss,
   toMin = U.toMin, fromMin = U.fromMin, dur = U.dur, fmt = U.fmt, dayName = U.dayName,
@@ -42,7 +42,6 @@ $$("[data-icon]").forEach(function (el) { el.innerHTML = icon(el.getAttribute("d
 
 // ===================== almacenamiento local =====================
 // The store, settings and defaults live in store.js (Store, S, setS, DEFAULTS).
-
 
 // ===================== tema =====================
 // Theme lives in theme.js (THEME).
@@ -77,6 +76,8 @@ function applyMode() {
 
 // Wiring between layers (dependency inversion): core exposes hooks, the app plugs in the UI.
 Store.onChange(function () { Sync.soon(); });
+Shell.render = function () { render(); };
+Shell.route = function () { return route; };
 Sync.hooks.notice = function (msg, ms) { UI.toast(msg, ms); };
 Sync.hooks.onSignedOut = function () { showAuth(); };
 Sync.hooks.onDataChanged = function () { applySynced(); if (appOn) { syncLang(); chrome(); render(); } };
@@ -325,20 +326,15 @@ function newPasswordForm() {
 }
 
 // ===================== vistas =====================
-var route = "inicio", taskFilter = "semanas";
+var route = "inicio";
 var calView = LS.getItem("es.calView") || (window.innerWidth < 700 ? "3" : "7"), calAnchor = dkey(), calScrolled = false;
 var views = {};
-function pageHead(title, sub, actions) {
-  return '<div class="page-head"><div><h1>' + title + "</h1>" + (sub ? "<p>" + sub + "</p>" : "") + "</div>" + (actions ? '<div class="actions">' + actions + "</div>" : "") + "</div>";
-}
-function cardHead(title, extra) { return '<div class="card-head"><h3>' + title + '</h3><span class="spacer"></span>' + (extra || "") + "</div>"; }
-// Empty state: icon in a soft badge, a line of text and an optional button [href, label].
-// Inline tip with an icon; onboarding tips can be dismissed and stay dismissed.
-function tip(ic, txt, key) {
-  if (key && LS.getItem("es.tip." + key)) return "";
-  return '<div class="tip">' + icon(ic) + "<span>" + txt + "</span>" + (key ? '<button data-action="tip-x" data-k="' + key + '" aria-label="' + T("close") + '">' + icon("x") + "</button>" : "") + "</div>";
-}
-function emptyBox(ic, txt, cta) { return '<div class="empty"><span class="empty-ic">' + icon(ic) + '</span><p>' + txt + "</p>" + (cta ? '<a class="btn small" href="' + cta[0] + '">' + icon("plus") + cta[1] + "</a>" : "") + "</div>"; }
+// data-action handlers contributed by the features (see FEATURES below).
+var featureActions = {};
+// Each feature exports { views, actions }; the app routes to its views and dispatches its actions.
+var FEATURES = [TasksFeature];
+FEATURES.forEach(function (f) { Object.assign(views, f.views || {}); Object.assign(featureActions, f.actions || {}); });
+function taskForm(t, preset) { return Shell.command("tasks.form", t, preset); }
 
 views.inicio = function () {
   var now = new Date(), s = S(), p = pomosToday(), hb = habits(), wk = tasksThisWeek(), late = tasksLate().length;
@@ -401,68 +397,6 @@ function activity() {
     var d = new Date(e.at); return '<div class="act"><span class="tm">' + (isNaN(d) ? "" : hm(d)) + "</span>" + icon(e.ic) + "<span>" + esc(e.msg) + "</span></div>";
   }).join("") : '<div class="small muted">' + T("act_empty") + "</div>") + "</div>";
 }
-
-function subjColor(s) {
-  if (!s) return "var(--text-3)";
-  var c = classes().filter(function (x) { return x.data.name === s; })[0]; if (c) return c.data.color;
-  var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
-  return COLORS[h % COLORS.length];
-}
-function taskRow(t) {
-  var d = t.data, cls = d.done ? "done" : "", due = taskDueMs(t), pr = d.prio || 2;
-  if (!d.done && due < Date.now()) cls += " late"; else if (!d.done && d.due === dkey()) cls += " today";
-  var when = d.due ? relDay(d.due) + (d.time ? " · " + d.time : "") : T("no_date");
-  return '<div class="item ' + cls + '"><button class="check ' + (d.done ? "on" : "") + '" data-action="toggle-task" data-id="' + t.id + '" aria-label="done">' + icon("check") + "</button>" +
-    '<div class="grow" data-action="edit-task" data-id="' + t.id + '"><div class="t">' + esc(d.title) + "</div>" +
-    '<div class="s"><span class="badge prio-' + pr + '">' + T(pr === 3 ? "high" : pr === 1 ? "low" : "medium") + '</span><span class="due">' + esc(when) + "</span>" +
-    (d.subject ? '<span class="sub"><i class="dot" style="background:' + subjColor(d.subject) + '"></i>' + esc(d.subject) + "</span>" : "") + (d.points ? "<span>" + d.points + " " + T("pts") + "</span>" : "") + "</div></div>" +
-    '<div class="acts">' + (d.url ? '<a class="btn ghost small icon-only" href="' + esc(d.url) + '" target="_blank" rel="noopener" title="' + T("open_canvas") + '">' + icon("link") + "</a>" : "") +
-    (d.done ? "" : '<button class="btn ghost small icon-only" data-action="focus-task" data-id="' + t.id + '" title="' + T("pomo_with") + '">' + icon("focus") + "</button>") + "</div></div>";
-}
-function rangeLabel(a, b) { return fmt(a, { day: "numeric", month: "short" }) + " – " + fmt(b, { day: "numeric", month: "short" }); }
-function weekGroups(list) {
-  var groups = {}, order = [], thisWeek = dkey(weekStart(dkey()));
-  list.forEach(function (t) { var key = t.data.due ? dkey(weekStart(t.data.due)) : "zz"; if (!groups[key]) { groups[key] = []; order.push(key); } groups[key].push(t); });
-  order.sort();
-  return order.map(function (key) {
-    var items = groups[key], pts = items.reduce(function (a, t) { return a + (t.data.points || 0); }, 0), ttl;
-    if (key === "zz") ttl = T("no_date");
-    else {
-      var a = parseDay(key), diff = Math.round((a - parseDay(thisWeek)) / 6048e5);
-      ttl = (diff === 0 ? T("this_week") : diff === 1 ? T("next_week") : diff < 0 ? T("overdue") : T("in_weeks", { n: diff })) + '<span class="wk-range">' + rangeLabel(a, addDays(a, 6)) + "</span>";
-    }
-    var byDay = {}, days = [], subj = {};
-    items.forEach(function (t) { var dk = t.data.due || ""; if (!byDay[dk]) { byDay[dk] = []; days.push(dk); } byDay[dk].push(t); if (t.data.subject) subj[t.data.subject] = (subj[t.data.subject] || 0) + 1; });
-    days.sort();
-    return '<section class="week-group"><div class="wk-head"><h3>' + ttl + '</h3><span class="wk-meta">' + T("n_tasks", { n: items.length }) + (pts ? " · " + pts + " " + T("pts") : "") + "</span></div>" +
-      '<div class="row wrap" style="gap:6px">' + Object.keys(subj).map(function (s) { return '<span class="chip"><i class="dot" style="background:' + subjColor(s) + '"></i>' + esc(s) + " · " + subj[s] + "</span>"; }).join("") + "</div>" +
-      days.map(function (dk) {
-        return '<div class="day-label">' + (dk ? esc(relDay(dk)) + " · " + fmt(parseDay(dk), { weekday: "long", day: "numeric" }) : "") + '</div><div class="list">' +
-          byDay[dk].sort(function (x, y) { return (x.data.subject || "").localeCompare(y.data.subject || "") || (y.data.prio || 1) - (x.data.prio || 1); }).map(taskRow).join("") + "</div>";
-      }).join("") + "</section>";
-  }).join("");
-}
-
-views.tareas = function () {
-  var k = dkey(), body, open = tasksOpen();
-  if (taskFilter === "semanas") body = open.length ? weekGroups(open) : '<div class="card">' + emptyBox("inbox", T("nothing_pending")) + "</div>";
-  else if (taskFilter === "hoy") { var l = open.filter(function (t) { return t.data.due && t.data.due <= k; }); body = '<div class="card">' + (l.length ? '<div class="list">' + l.map(taskRow).join("") + "</div>" : emptyBox("check", T("nothing_today"))) + "</div>"; }
-  else if (taskFilter === "materias") {
-    var by = {}; open.forEach(function (t) { var s = t.data.subject || T("no_subject"); (by[s] = by[s] || []).push(t); });
-    body = Object.keys(by).sort().map(function (s) {
-      var pts = by[s].reduce(function (a, t) { return a + (t.data.points || 0); }, 0);
-      return '<section class="week-group"><div class="wk-head"><h3><i class="dot" style="background:' + subjColor(s) + ';margin-right:8px"></i>' + esc(s) + '</h3><span class="wk-meta">' + T("n_pending", { n: by[s].length }) + (pts ? " · " + pts + " " + T("pts") : "") + '</span></div><div class="list">' + by[s].map(taskRow).join("") + "</div></section>";
-    }).join("") || '<div class="card">' + emptyBox("inbox", T("nothing_pending")) + "</div>";
-  } else {
-    var h = tasks().filter(function (t) { return t.data.done; }).sort(function (a, b) { return (b.data.doneAt || "").localeCompare(a.data.doneAt || ""); }).slice(0, 60);
-    body = '<div class="card">' + (h.length ? '<div class="list">' + h.map(taskRow).join("") + "</div>" : emptyBox("check", T("no_done"))) + "</div>";
-  }
-  var seg = '<div class="seg">' + [["semanas", "by_week"], ["hoy", "today"], ["materias", "by_subject"], ["hechas", "done_f"]].map(function (f) {
-    return '<button class="' + (taskFilter === f[0] ? "on" : "") + '" data-action="filter" data-f="' + f[0] + '">' + T(f[1]) + "</button>";
-  }).join("") + "</div>";
-  return pageHead(T("tasks"), T("sub_tasks", { n: open.length, l: tasksLate().length }), seg + '<button class="btn primary" data-action="new-task">' + icon("plus") + T("tile_task") + "</button>") +
-    body + '<button class="fab" data-action="new-task" aria-label="+">' + icon("plus") + "</button>";
-};
 
 views.foco = function () {
   var st = Timer.st, total = Timer.dur(st.mode), left = Timer.remaining(), frac = Math.max(0, Math.min(1, left / total));
@@ -657,28 +591,6 @@ views.ajustes = function () {
     '<p class="small muted" style="text-align:center;margin-top:18px">Estudio v' + APP_VERSION + '</p></div>';
 };
 
-// ===================== formularios =====================
-// In-app confirmation instead of the browser's native dialog. The first click on an action opens
-// the dialog and returns false; "OK" marks the element and clicks it again, which returns true.
-function foot(delAction, id, extra, saveAction) {
-  return '<div class="modal-foot">' + (id ? '<button class="btn ghost danger" data-action="' + delAction + '" data-id="' + id + '">' + T("delete") + "</button>" : "") +
-    '<span class="spacer"></span>' + (extra || "") + '<button class="btn ghost" data-action="close">' + T("cancel") + '</button><button class="btn primary" data-action="' + saveAction + '" data-id="' + (id || "") + '">' + T("save") + "</button></div>";
-}
-function taskForm(t) {
-  var d = t ? t.data : Object.assign({ title: "", subject: "", due: dkey(), time: "", prio: 2, notes: "" }, taskPreset || {}); taskPreset = null;
-  var subs = {}; tasks().forEach(function (x) { if (x.data.subject) subs[x.data.subject] = 1; }); classes().forEach(function (c) { subs[c.data.name] = 1; });
-  openModal("<h2>" + T(t ? "edit_task" : "new_task") + "</h2>" +
-    '<label class="f">' + T("what") + '</label><input id="fTitle" value="' + esc(d.title) + '" placeholder="' + T("what_ph") + '">' +
-    '<label class="f">' + T((S().mode || "student") === "engineer" ? "area" : "subject") + '</label><input id="fSub" list="subList" value="' + esc(d.subject) + '"><datalist id="subList">' + Object.keys(subs).map(function (s) { return '<option value="' + esc(s) + '">'; }).join("") + "</datalist>" +
-    '<div class="grid g2" style="gap:12px"><div><label class="f">' + T("due_date") + '</label><input id="fDue" type="date" value="' + esc(d.due || "") + '"></div><div><label class="f">' + T("time") + '</label><input id="fTime" type="time" value="' + esc(d.time || "") + '"></div></div>' +
-    '<label class="f">' + T("priority") + '</label><div class="seg" id="fPrio">' + [[1, "low"], [2, "medium"], [3, "high"]].map(function (p) { return '<button type="button" class="' + ((d.prio || 2) === p[0] ? "on" : "") + '" data-action="prio" data-p="' + p[0] + '">' + T(p[1]) + "</button>"; }).join("") + "</div>" +
-    '<div class="grid g2" style="gap:12px"><div><label class="f">' + T("project") + '</label><select id="fProj"><option value="">—</option>' + projects().map(function (p) { return '<option value="' + p.id + '"' + (d.project === p.id ? " selected" : "") + ">" + esc(p.data.name) + "</option>"; }).join("") + "</select></div>" +
-    '<div><label class="f">' + T("status") + '</label><select id="fStatus">' + STATUSES.map(function (x) { var cur = d.done ? "done" : d.status || "todo"; return '<option value="' + x + '"' + (cur === x ? " selected" : "") + ">" + T("st_" + x) + "</option>"; }).join("") + "</select></div></div>" +
-    '<label class="f">' + T("notes") + '</label><textarea id="fNotes" rows="3">' + esc(d.notes || "") + "</textarea>" +
-    foot("del-task", t && t.id, (t && d.url ? '<a class="btn ghost" target="_blank" rel="noopener" href="' + esc(d.url) + '">' + icon("link") + "Canvas</a>" : "") +
-      (t && d.due ? '<a class="btn ghost" target="_blank" rel="noopener" href="' + gcalLink(t) + '">' + icon("calendar") + "Google</a>" : ""), "save-task"));
-}
-function swatches(id, cur) { return '<div class="swatches" id="' + id + '" data-color="' + cur + '">' + COLORS.map(function (col) { return '<button type="button" class="' + (col === cur ? "on" : "") + '" style="background:' + col + '" data-action="color" data-c="' + col + '"></button>'; }).join("") + "</div>"; }
 function classForm(c) {
   var d = c ? c.data : { name: "", day: new Date().getDay() || 1, start: "08:00", end: "10:00", room: "", teacher: "", color: COLORS[classes().length % COLORS.length] };
   var wk = [1, 2, 3, 4, 5, 6, 0].map(function (i) { var x = addDays(new Date(2024, 0, 7), i); return '<option value="' + i + '"' + (d.day === i ? " selected" : "") + ">" + cap(dayName(x)) + "</option>"; }).join("");
@@ -807,14 +719,6 @@ function clock() {
 }
 function syncLang() { var l = S().lang; if (l && l !== I18N.lang) { I18N.set(l); if (appOn) chrome(); } }
 
-// ===================== proyectos, notas y pizarras =====================
-var STATUSES = ["todo", "doing", "done"], taskPreset = null;
-function projects() { return Store.list("project").sort(function (a, b) { return (a.data.order || 0) - (b.data.order || 0) || (a.data.name || "").localeCompare(b.data.name || ""); }); }
-function notes() { return Store.list("note").sort(function (a, b) { return (b.data.pinned ? 1 : 0) - (a.data.pinned ? 1 : 0) || (b.updated_at || "").localeCompare(a.updated_at || ""); }); }
-function boards() { return Store.list("board").sort(function (a, b) { return (b.updated_at || "").localeCompare(a.updated_at || ""); }); }
-function projTasks(pid) { return tasks().filter(function (t) { return t.data.project === pid; }); }
-function taskStatus(t) { return t.data.done ? "done" : t.data.status || "todo"; }
-function projById(id) { var p = id ? Store.get(id) : null; return p && p.kind === "project" ? p : null; }
 function projChip(id) { var p = projById(id); return p ? '<span class="chip"><i class="dot" style="background:' + p.data.color + '"></i>' + esc(p.data.name) + "</span>" : ""; }
 function ago(iso) {
   if (!iso) return ""; var m = Math.round((Date.now() - new Date(iso)) / 60000);
@@ -1247,7 +1151,7 @@ function studyAction(a, el, id) {
       if (!confirmed(el, T("t_del_project"), T("delete"), true)) return true;
       projTasks(id).forEach(function (t) { Store.patch(t.id, { project: "" }); });
       Store.remove(id); projSel = ""; closeModal(); render(); return true;
-    case "kadd": taskPreset = { project: projSel, status: el.getAttribute("data-st"), due: "" }; taskForm(null); return true;
+    case "kadd": taskForm(null, { project: projSel, status: el.getAttribute("data-st"), due: "" }); return true;
     case "kmove": moveTask(id, el.getAttribute("data-st")); return true;
     case "proj-notes": noteQ = ""; var pnotes = notes().filter(function (n) { return n.data.project === id; }); if (pnotes.length) { noteSel = pnotes[0].id; route = ""; location.hash = "#notas"; render(); } else newNote({ project: id, title: (projById(id) || { data: {} }).data.name || "" }); return true;
     case "proj-board": var pbs = boards().filter(function (b) { return b.data.project === id; }); if (pbs.length) { noteSel = pbs[0].id; route = ""; location.hash = "#notas"; render(); } else newDoc("board", { title: (projById(id) || { data: {} }).data.name || "", project: id }); return true;
@@ -1624,9 +1528,8 @@ function cmdAction(a, el) {
   return false;
 }
 
-// ===================== eventos =====================
-function pickSeg(el) { $$("button", el.parentNode).forEach(function (b) { b.classList.toggle("on", b === el); }); }
 document.addEventListener("submit", function (e) { if (e.target.id === "authForm") { e.preventDefault(); doAuth(); } });
+
 document.addEventListener("click", function (e) {
   unlockAudio();
   if (MUSIC.isOpen() && !e.target.closest("#musicPanel") && !e.target.closest('[data-action="music-panel"]')) togglePanel(false);
@@ -1635,6 +1538,7 @@ document.addEventListener("click", function (e) {
   if (a === "aod-exit") { aodExit(); return; }
   if (el.tagName === "SELECT" || (el.tagName === "INPUT" && el.type === "file") || a === "vol") return;
   if (el.tagName === "A" && !el.getAttribute("href")) e.preventDefault();
+  var fa = featureActions[a]; if (fa) { fa(el, id, e); return; }
   if (studyAction(a, el, id) || bitAction(a, el) || inkAction(a, el) || cmdAction(a, el)) return;
   switch (a) {
     // cuenta
@@ -1716,22 +1620,10 @@ document.addEventListener("click", function (e) {
     case "reset": Timer.reset(); break;
     case "skip": Timer.skip(); break;
     case "mode": Timer.setMode(el.getAttribute("data-m")); break;
-    case "filter": taskFilter = el.getAttribute("data-f"); render(); break;
-    case "new-task": taskForm(null); break;
-    case "edit-task": e.stopPropagation(); taskForm(Store.get(id)); break;
-    case "toggle-task": var t = Store.get(id), dn = !t.data.done; Store.patch(id, { done: dn, status: dn ? "done" : "todo", doneAt: dn ? new Date().toISOString() : "" }); if (dn) { celebrate(); chime("break"); } render(); break;
-    case "focus-task": Timer.st.taskId = id; Timer.setMode("focus"); location.hash = "#foco"; break;
     case "prio": pickSeg(el); break;
     case "color": el.parentNode.setAttribute("data-color", el.getAttribute("data-c")); pickSeg(el); break;
     case "icon": $("#hIcon").setAttribute("data-icon", el.getAttribute("data-i")); pickSeg(el); break;
     case "close": closeModal(); break;
-    case "save-task":
-      var ttl = $("#fTitle").value.trim(); if (!ttl) { toast(T("t_need_title")); return; }
-      var pb = $("#fPrio .on"), old = id ? Store.get(id) : null;
-      var fst = $("#fStatus") ? $("#fStatus").value : "todo", wasDone = old && old.data.done;
-      Store.put("task", Object.assign({}, old ? old.data : { done: false }, { title: ttl, subject: $("#fSub").value.trim(), due: $("#fDue").value, time: $("#fTime").value, prio: pb ? +pb.getAttribute("data-p") : 2, notes: $("#fNotes").value, project: $("#fProj") ? $("#fProj").value : "", status: fst, done: fst === "done", doneAt: fst === "done" ? (wasDone ? old.data.doneAt : new Date().toISOString()) : "" }), id || null);
-      closeModal(); render(); toast(T("t_task_saved")); break;
-    case "del-task": if (confirmed(el, T("t_del_task"), T("delete"), true)) { Store.remove(id); closeModal(); render(); } break;
     case "new-class": classForm(null); break;
     case "edit-class": e.stopPropagation(); classForm(Store.get(id)); break;
     case "save-class":

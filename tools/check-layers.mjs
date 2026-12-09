@@ -73,5 +73,13 @@ const added = uniq.filter((v) => !baseline.has(v));
 const fixed = [...baseline].filter((v) => !uniq.includes(v));
 for (const v of added) console.error("Forbidden: " + v);
 for (const v of fixed) console.error("Fixed, remove it from tools/layers-baseline.json: " + v);
-if (added.length || fixed.length) process.exit(1);
+// The service worker precaches the app for offline use: every module must be in its FILES list,
+// or the installed app breaks offline the first time it imports a file that isn't cached.
+const sw = readFileSync(join(root, "web", "sw.js"), "utf8");
+const cached = new Set(JSON.parse(sw.match(/var FILES = (\[[^\]]*\])/)[1]));
+const uncached = [...graph.keys()].filter((m) => !cached.has("src/" + m));
+for (const m of uncached) console.error("Not in web/sw.js FILES: src/" + m);
+const gone = [...cached].filter((f) => f.startsWith("src/") && f.endsWith(".js") && !graph.has(f.slice(4)));
+for (const f of gone) console.error("In web/sw.js FILES but missing: " + f);
+if (added.length || fixed.length || uncached.length || gone.length) process.exit(1);
 console.log(`Layers OK: ${graph.size} modules, ${baseline.size} known violations left to remove.`);
