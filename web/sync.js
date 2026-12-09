@@ -120,6 +120,7 @@
     // Deletes the account and all its synced data on the server (#26). Needs a fresh token.
     deleteAccount: function () {
       var self = this;
+      Push.forget();
       return this.refresh().then(function () {
         return fetch(CFG.supabaseUrl + "/functions/v1/delete-account", { method: "POST", headers: self.headers(true), body: JSON.stringify({ confirm: "DELETE", space: self.space() }) });
       }).then(function (r) {
@@ -134,6 +135,7 @@
     },
     signOut: function () {
       Live.stop();
+      Push.forget();
       if (this.session) fetch(CFG.supabaseUrl + "/auth/v1/logout", { method: "POST", headers: this.headers(true) }).catch(function () { });
       this.session = null; LS.removeItem("es.session"); this.lastPull = "1970-01-01T00:00:00Z"; this.setDot("");
     },
@@ -242,6 +244,81 @@
   // conflict rule and the space filter stay in one place. Only INSERT and UPDATE are
   // subscribed: those are checked against RLS; DELETE events are not, and the apps
   // never hard-delete. After a dropped connection it reconnects and pulls to catch up.
+  // Reminders when Estudio is closed (#41): this browser's Web Push subscription, saved
+  // for the signed-in account. The server sends each reminder once; while this is on, the
+  // page does not show its own reminders, so nothing appears twice.
+  var Push = {
+    supported: function () { return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window; },
+    owner: function () { return Sync.session ? Sync.session.user.id + ":" + Sync.space() : ""; },
+    on: function () { return !!Sync.session && LS.getItem("es.push") === this.owner(); },
+    device: function (sub) {
+      var j = sub.toJSON(), tz = "UTC";
+      try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; } catch (e) { }
+      var lang = (LS.getItem("es.lang") || "en").slice(0, 2);
+      return { user_id: Sync.session.user.id, space: Sync.space(), endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, tz: tz, lang: ["en", "es", "pt"].indexOf(lang) >= 0 ? lang : "en" };
+    },
+    save: function (sub) {
+      var body = this.device(sub);
+      return Sync.refresh().then(function () {
+        var h = Sync.headers(true); h.Prefer = "resolution=merge-duplicates,return=minimal";
+        return fetch(CFG.supabaseUrl + "/rest/v1/push_devices?on_conflict=user_id,space,endpoint", { method: "POST", headers: h, body: JSON.stringify(body) });
+      }).then(function (r) { if (!r.ok) throw new Error("Error " + r.status); LS.setItem("es.pushAt", String(Date.now())); });
+    },
+    enable: function () {
+      var self = this;
+      if (!this.supported() || !Sync.session) return Promise.reject(new Error("unsupported"));
+      return Notification.requestPermission().then(function (p) {
+        if (p !== "granted") throw new Error("denied");
+        return navigator.serviceWorker.ready;
+      }).then(function (reg) {
+        return reg.pushManager.getSubscription().then(function (sub) {
+          if (sub) return sub;
+          return fetch(CFG.supabaseUrl + "/functions/v1/reminders", { headers: { apikey: CFG.supabaseKey } })
+            .then(function (r) { if (!r.ok) throw new Error("Error " + r.status); return r.json(); })
+            .then(function (j) { return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: j.publicKey }); });
+        });
+      }).then(function (sub) { return self.save(sub); }).then(function () { LS.setItem("es.push", self.owner()); });
+    },
+    disable: function () {
+      var self = this;
+      return this.subscription().then(function (sub) {
+        if (!sub) return;
+        var endpoint = sub.endpoint;
+        return Sync.refresh().then(function () {
+          return fetch(CFG.supabaseUrl + "/rest/v1/push_devices?endpoint=eq." + encodeURIComponent(endpoint) + "&space=eq." + Sync.space(), { method: "DELETE", headers: Sync.headers(true) });
+        }).then(function () { return sub.unsubscribe(); });
+      }).then(function () { LS.removeItem("es.push"); LS.removeItem("es.pushAt"); self.changed(); });
+    },
+    // On sign out or account deletion: stop this browser getting that account's reminders.
+    // The row is deleted with the still valid token; unsubscribing also makes the push
+    // service reject the old endpoint, so the server drops it even if the delete is lost.
+    forget: function () {
+      if (!this.on()) return;
+      LS.removeItem("es.push"); LS.removeItem("es.pushAt");
+      var h = Sync.headers(true), space = Sync.space();
+      this.subscription().then(function (sub) {
+        if (!sub) return;
+        fetch(CFG.supabaseUrl + "/rest/v1/push_devices?endpoint=eq." + encodeURIComponent(sub.endpoint) + "&space=eq." + space, { method: "DELETE", headers: h }).catch(function () { });
+        return sub.unsubscribe();
+      }).catch(function () { });
+    },
+    subscription: function () {
+      if (!this.supported()) return Promise.resolve(null);
+      return navigator.serviceWorker.getRegistration().then(function (reg) { return reg ? reg.pushManager.getSubscription() : null; });
+    },
+    // Once a day, re-save the subscription: keeps the time zone and language current and
+    // notices when the browser dropped it.
+    check: function () {
+      var self = this;
+      if (!this.on() || Date.now() - +(LS.getItem("es.pushAt") || 0) < 864e5) return;
+      this.subscription().then(function (sub) {
+        if (sub) return self.save(sub);
+        LS.removeItem("es.push"); self.changed();
+      }).catch(function () { });
+    },
+    changed: function () { }
+  };
+
   var Live = {
     ws: null, key: "", ref: 0, beat: null, retry: 0, wait: null,
     send: function (topic, event, payload) {
@@ -301,6 +378,7 @@
     stop: function () { this.close(); this.retry = 0; }
   };
   Sync.live = Live;
+  Sync.push = Push;
   window.addEventListener("online", function () { Live.start(); });
   window.Sync = Sync;
 })();

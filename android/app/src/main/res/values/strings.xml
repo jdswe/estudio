@@ -241,4 +241,12 @@
     <string name="profile_username_saved">Username saved</string>
     <string name="profile_username_error">Couldn\'t save. Check your connection.</string>
     <string name="profile_save">Save</string>
+    <string name="reminder_channel">Class and deadline reminders</string>
+    <string name="reminder_channel_description">Before a class starts or a task is due.</string>
+    <string name="reminder_class_in">Class in %1$d min</string>
+    <string name="reminder_due_soon">Due soon: %1$s</string>
+    <string name="reminder_due_at">Due at %1$s</string>
+    <string name="reminder_due_today">Due today</string>
+    <string name="reminder_setting">Remind me when Estudio is closed</string>
+    <string name="reminder_setting_hint">Classes and deadlines, with the times set on the web. Works offline.</string>
 </resources>

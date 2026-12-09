@@ -19,6 +19,9 @@ jobs:
           node-version: 22
       - name: JavaScript syntax
         run: for f in web/*.js; do node --check "$f"; done
+      - name: Edge Function unit tests
+        # Web Push encryption against RFC 8291 Appendix A, and the reminder rules (#41).
+        run: node --experimental-strip-types --test supabase/functions/reminders/*.test.ts
       - name: No native browser dialogs
         run: |
           if grep -nE '(^|[^.a-zA-Z_])(confirm|alert|prompt)\(' web/*.js; then

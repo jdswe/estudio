@@ -1,4 +1,4 @@
-// Deletes one Estudio account (#26, #187, #17). Each sign-in method (email, Google,
+// Deletes one Estudio account (#26, #187, #17, #41). Each sign-in method (email, Google,
 // GitHub) is its own account, stored as a "space" of the Supabase user that
 // shares the email. This removes that space's rows and that method's sign-in;
 // the auth user goes away only when no method is left.
@@ -66,6 +66,12 @@ Deno.serve(async (req) => {
     return json({ error: "delete_failed" }, 500);
   }
   await admin.storage.from("avatars").remove([`${user.id}/${space}.webp`]).catch(() => {});
+  // Browsers subscribed to this account's reminders (#41).
+  const { error: pushError } = await admin.from("push_devices").delete().eq("user_id", user.id).eq("space", space);
+  if (pushError) {
+    console.error("delete-account: push", pushError.message);
+    return json({ error: "delete_failed" }, 500);
+  }
   const { data: remaining, error: methodError } = await admin.rpc("remove_sign_in_method", { p_user: user.id, p_method: space });
   if (methodError) {
     console.error("delete-account: method", methodError.message);
