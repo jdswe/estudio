@@ -22,6 +22,8 @@ class AppContainer(app: Application) {
     val focus = FocusController(app, repository, app.getSharedPreferences("focus", Context.MODE_PRIVATE), scope)
     val lofi = LofiPlayer(app.getSharedPreferences("lofi", Context.MODE_PRIVATE))
     val bitChat = BitChatStore(app.getSharedPreferences("bit", Context.MODE_PRIVATE))
+    /** Live updates while the app is visible (#40); MainActivity resumes and pauses it. */
+    val realtime = com.jdswe.estudio.data.RealtimeSync(repository.session, { repository.sync() }, scope)
     private val signOutCoordinator = SignOutCoordinator(repository::signOut) {
         focus.reset()
         lofi.pause()

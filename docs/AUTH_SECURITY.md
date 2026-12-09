@@ -102,3 +102,7 @@ Supabase links every sign-in that shares a verified email into one auth user, an
 - `supabase/tests/database/*.test.sql` (pgTAP) proves isolation between two users, anon denial, grants and constraints. CI job **Database checks** replays all migrations, runs those tests and `supabase db lint`.
 - Edge functions: `bit` and `delete-account` verify the JWT; `bit` caps the request at 60 messages and 400 000 characters.
 - Security advisor: the one open warning is *Leaked password protection* (Auth → Providers → Email), an account setting for the owner.
+
+## Realtime sync (#40)
+
+`public.items` is in the `supabase_realtime` publication. Clients (web `Live` in `web/sync.js`, Android `RealtimeSync`) join one channel per account with their access token and subscribe to `INSERT` and `UPDATE` filtered by `user_id=eq.<uid>`. Realtime checks those events against RLS with the subscriber's JWT; `anon` cannot even subscribe (no column privileges). `DELETE` events are never subscribed: they bypass RLS and filters, and the apps only soft-delete. A pushed change only triggers the normal pull, so the space filter and the conflict rule stay in one place. Web and Android tests never reach the real backend (Playwright maps `*.supabase.co` to a closed port).

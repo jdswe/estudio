@@ -56,6 +56,16 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        (application as EstudioApp).container.realtime.resume()
+    }
+
+    override fun onStop() {
+        (application as EstudioApp).container.realtime.pause()
+        super.onStop()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
