@@ -77,7 +77,7 @@
   // ===================== mascota "Bit" =====================
   // The mascot lives in bit.js (window.BIT).
   var botSVG = BIT.botSVG, currentBotState = BIT.currentBotState, refreshBots = BIT.refreshBots,
-    celebrate = BIT.celebrate, welcomeOnce = BIT.welcomeOnce,
+    celebrate = BIT.celebrate, welcomeOnce = BIT.welcomeOnce, welcomeNow = BIT.welcome,
     greeting = BIT.greeting, userName = BIT.userName, firstName = BIT.firstName, botLine = BIT.botLine, quote = BIT.quote;
 
   // ===================== consultas =====================
@@ -272,10 +272,23 @@
       : Sync.signIn(em, pw).then(function () { toast(T("t_signed_in")); enterApp(); });
     p.catch(function (err) { btn.disabled = false; toast(/invalid login/i.test(err.message) ? T("t_bad_login") : /not confirmed/i.test(err.message) ? T("t_confirm_first") : err.message, 4500); });
   }
-  function enterApp() { LS.removeItem("es.guest"); showApp(); }
+  function enterApp() { LS.removeItem("es.guest"); showApp(); greet(true); }
+  // Bit's welcome once someone is signed in (#86): right after each sign-in, and on the
+  // first load of a browser session when the session was restored. Token refreshes and
+  // moving around the app never get here. The name is escaped; nothing personal is shown
+  // before authentication.
+  function greet(justSignedIn) {
+    if (!Sync.session) { welcomeOnce(); return; }
+    var owner = Sync.session.user.id + ":" + Sync.space(), seen = [];
+    try { seen = JSON.parse(LS.getItem("es.greeted") || "[]"); } catch (e) { seen = []; }
+    var first = seen.indexOf(owner) < 0, n = firstName();
+    if (first) { seen.push(owner); LS.setItem("es.greeted", JSON.stringify(seen.slice(-20))); }
+    var title = n ? T(first ? "welcome_first" : "welcome_back", { n: "<b>" + esc(n) + "</b>" }) : T(first ? "welcome_first_anon" : "welcome_back_anon");
+    try { (justSignedIn ? welcomeNow : welcomeOnce)(title); } catch (e) { console.warn("welcome", e); }
+  }
   function readAuthRedirect() { // OAuth vuelve con ?code=; el enlace del correo, con #access_token=...
     return SPOTIFY.callback().then(function (handled) {
-      if (handled) return "login";
+      if (handled) return "spotify"; // connecting Spotify is not an Estudio sign-in
       return Sync.oauthCallback().then(function (type) {
         if (type) return type;
         var h = location.hash.slice(1); if (!/access_token=|error_description=/.test(h)) return null;
@@ -1850,13 +1863,13 @@
   // ===================== arranque =====================
   applyTheme();
   try { storageNotice(); } catch (e) { console.warn("notice", e); }
-  try { welcomeOnce(); } catch (e) { console.warn("welcome", e); }
   readAuthRedirect().then(function (type) {
     if (Sync.session || LS.getItem("es.guest")) {
       showApp();
+      if (type !== "recovery") greet(type === "login" || type === "signup" || type === "magiclink");
       if (type === "recovery") newPasswordForm();
       else if (type === "signup" || type === "magiclink") toast(T("confirmed"), 3500);
     } else if (type) showAuth("in");
-    else showLanding();
+    else { showLanding(); try { welcomeOnce(); } catch (e) { console.warn("welcome", e); } }
   });
 })();

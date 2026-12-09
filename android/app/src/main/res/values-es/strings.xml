@@ -259,4 +259,11 @@
     <string name="accent_green">Verde</string>
     <string name="accent_orange">Naranja</string>
     <string name="accent_pink">Rosa</string>
+    <string name="welcome_first">¡Te damos la bienvenida a Estudio, %1$s!</string>
+    <string name="welcome_first_anon">¡Te damos la bienvenida a Estudio!</string>
+    <string name="welcome_first_sub">Soy Bit, tu compañero de estudio</string>
+    <string name="welcome_back">¡Hola de nuevo, %1$s!</string>
+    <string name="welcome_back_anon">¡Hola de nuevo!</string>
+    <string name="welcome_back_sub">Sigamos donde lo dejaste</string>
+    <string name="welcome_skip">Saltar</string>
 </resources>
