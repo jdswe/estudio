@@ -82,13 +82,13 @@ class Repository(
     // ---------- auth ----------
 
     suspend fun signIn(email: String, password: String) = mutex.withLock {
-        acceptSession(api.signIn(email.trim(), password))
+        acceptSession(api.signIn(email.trim(), password), "email")
     }
 
     /** A signup may require email confirmation before a session is issued. */
     suspend fun signUp(email: String, password: String, name: String): Boolean = mutex.withLock {
         val auth = api.signUp(email.trim(), password, name.trim()) ?: return@withLock false
-        acceptSession(auth)
+        acceptSession(auth, "email")
         true
     }
 
@@ -97,22 +97,25 @@ class Repository(
     /** Builds the provider URL and keeps the PKCE verifier on this device for the callback. */
     suspend fun startOAuth(provider: String): String {
         val verifier = Pkce.verifier()
-        sessions.saveOAuthVerifier(verifier)
+        // The provider travels with the verifier so the session knows how it started.
+        sessions.saveOAuthVerifier("$provider|$verifier")
         return api.oauthUrl(provider, OAUTH_REDIRECT, Pkce.challenge(verifier))
     }
 
     /** Exchanges the deep-link code for a session; the verifier is single use. */
     suspend fun completeOAuth(code: String) = mutex.withLock {
-        val verifier = sessions.takeOAuthVerifier() ?: throw IllegalStateException("Missing OAuth verifier")
-        acceptSession(api.exchangeOAuthCode(code, verifier))
+        val saved = sessions.takeOAuthVerifier() ?: throw IllegalStateException("Missing OAuth verifier")
+        val provider = saved.substringBefore('|', "").ifBlank { null }
+        val verifier = saved.substringAfter('|')
+        acceptSession(api.exchangeOAuthCode(code, verifier), provider)
     }
 
     suspend fun enabledProviders(): Set<String> = runCatching { api.oauthProviders() }.getOrDefault(emptySet())
 
-    private suspend fun acceptSession(auth: AuthResponse) {
+    private suspend fun acceptSession(auth: AuthResponse, method: String?) {
         val owner = sessions.pendingOwner()
         if (owner != null && owner != auth.user.id) throw PendingAccountEditsException()
-        keep(auth)
+        keep(auth, method)
         sessions.setLastPull(SessionStore.EPOCH)
         syncLocked()
     }
@@ -129,10 +132,16 @@ class Repository(
         true
     }
 
-    private suspend fun keep(r: AuthResponse) {
+    private suspend fun keep(r: AuthResponse, method: String? = null) {
         val name = r.user.metadata?.get("name")?.jsonPrimitive?.contentOrNull.orEmpty()
+        val prev = sessions.current()?.takeIf { it.userId == r.user.id }
+        val app = r.user.appMetadata
+        val resolved = signInMethod(method, prev?.method, app?.get("provider")?.jsonPrimitive?.contentOrNull)
+        val linked = (app?.get("providers") as? kotlinx.serialization.json.JsonArray)
+            ?.mapNotNull { it.jsonPrimitive.contentOrNull }?.takeIf { it.isNotEmpty() }
+            ?: prev?.providers?.takeIf { it.isNotEmpty() } ?: listOf(resolved)
         sessions.save(
-            Session(r.accessToken, r.refreshToken, System.currentTimeMillis() + r.expiresIn * 1000, r.user.id, r.user.email.orEmpty(), name),
+            Session(r.accessToken, r.refreshToken, System.currentTimeMillis() + r.expiresIn * 1000, r.user.id, r.user.email.orEmpty(), name, resolved, linked),
         )
     }
 
@@ -362,3 +371,7 @@ class Repository(
         }
     }
 }
+
+/** The method this session started with wins; a refresh keeps the previous one. */
+internal fun signInMethod(started: String?, previous: String?, accountDefault: String?): String =
+    started?.ifBlank { null } ?: previous?.ifBlank { null } ?: accountDefault?.ifBlank { null } ?: "email"

@@ -34,18 +34,22 @@
       }
       LS.setItem("es.owner", uid);
     },
-    keep: function (j) {
+    // method: how this session started (email, google, github); a refresh keeps it.
+    keep: function (j, method) {
       this.claim(j.user.id);
-      var meta = (j.user && j.user.user_metadata) || {};
-      this.session = { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + (j.expires_in || 3600) * 1000, user: { id: j.user.id, email: j.user.email, name: meta.name || "", metadata: meta } };
+      var meta = (j.user && j.user.user_metadata) || {}, app = (j.user && j.user.app_metadata) || {};
+      var prev = this.session && this.session.user.id === j.user.id ? this.session : null;
+      method = method || (prev && prev.method) || app.provider || "email";
+      var linked = Array.isArray(app.providers) && app.providers.length ? app.providers : (prev && prev.user.providers) || [method];
+      this.session = { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + (j.expires_in || 3600) * 1000, method: method, user: { id: j.user.id, email: j.user.email, name: meta.name || "", metadata: meta, providers: linked } };
       LS.setItem("es.session", JSON.stringify(this.session));
     },
     signUp: function (email, pw, name) {
       var self = this;
       return this.auth("signup?redirect_to=" + encodeURIComponent(HOME_URL), { email: email, password: pw, data: { name: name || "", lang: I18N.lang } })
-        .then(function (j) { if (j.access_token) { self.keep(j); return "in"; } return "confirm"; });
+        .then(function (j) { if (j.access_token) { self.keep(j, "email"); return "in"; } return "confirm"; });
     },
-    signIn: function (email, pw) { var self = this; return this.auth("token?grant_type=password", { email: email, password: pw }).then(function (j) { self.keep(j); self.setLang(I18N.lang); self.lastPull = "1970-01-01T00:00:00Z"; return self.run(); }); },
+    signIn: function (email, pw) { var self = this; return this.auth("token?grant_type=password", { email: email, password: pw }).then(function (j) { self.keep(j, "email"); self.setLang(I18N.lang); self.lastPull = "1970-01-01T00:00:00Z"; return self.run(); }); },
     recover: function (email) { return this.auth("recover?redirect_to=" + encodeURIComponent(HOME_URL), { email: email }); },
     setPassword: function (pw) { return this.auth("user", { password: pw }, "PUT"); },
     // Keeps user_metadata.lang in sync so the emails can answer in the user's language.
@@ -59,7 +63,7 @@
       var self = this;
       return fetch(CFG.supabaseUrl + "/auth/v1/user", { headers: { apikey: CFG.supabaseKey, Authorization: "Bearer " + p.access_token } })
         .then(function (r) { if (!r.ok) throw new Error("bad link"); return r.json(); })
-        .then(function (u) { self.keep({ access_token: p.access_token, refresh_token: p.refresh_token, expires_in: +p.expires_in || 3600, user: u }); self.lastPull = "1970-01-01T00:00:00Z"; });
+        .then(function (u) { self.keep({ access_token: p.access_token, refresh_token: p.refresh_token, expires_in: +p.expires_in || 3600, user: u }, "email"); self.lastPull = "1970-01-01T00:00:00Z"; });
     },
     // Which OAuth providers the Supabase project has enabled (public settings, anon key only).
     providers: null, providersReq: null,
@@ -99,7 +103,7 @@
         return Promise.resolve("error");
       }
       return this.auth("token?grant_type=pkce", { auth_code: code, code_verifier: saved.verifier })
-        .then(function (j) { self.keep(j); self.setLang(I18N.lang); self.lastPull = "1970-01-01T00:00:00Z"; return self.run(); })
+        .then(function (j) { self.keep(j, saved.provider); self.setLang(I18N.lang); self.lastPull = "1970-01-01T00:00:00Z"; return self.run(); })
         .then(function () { return "login"; })
         .catch(function (e) { setTimeout(function () { UI.toast(e && e.code === "pending_owner" ? e.message : T("auth_err"), 5000); }, 300); return "error"; });
     },

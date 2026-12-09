@@ -27,6 +27,10 @@ data class Session(
     val userId: String,
     val email: String,
     val name: String = "",
+    /** How this session started: email, google or github; blank for sessions saved before #173. */
+    val method: String = "",
+    /** Every sign-in method linked to the account; they all open this same account. */
+    val providers: List<String> = emptyList(),
 )
 
 private val Context.store by preferencesDataStore("session")

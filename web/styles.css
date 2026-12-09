@@ -1258,3 +1258,12 @@ html[data-bg=dots] .welcome{background-image:radial-gradient(var(--grid-c) 1.4px
 .brand-home:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .auth-top .back-home{border:1px solid var(--border);background:var(--surface);border-radius:999px;color:var(--text)}
 .auth-top .back-home:hover{border-color:var(--accent);color:var(--text)}
+/* Sign-in methods in Settings (#173). */
+.methods{margin-top:14px;padding:12px 14px;border:1px solid var(--border);border-radius:14px;background:var(--surface-2);display:grid;gap:10px}
+.methods-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px}
+.methods-lbl{min-width:140px;font-size:12.5px;color:var(--text-3)}
+.method-chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px 0 9px;border:1px solid var(--border);border-radius:999px;background:var(--surface);font-size:12.5px;font-weight:600;color:var(--text-2)}
+.method-chip.on{border-color:var(--accent);color:var(--text)}
+.method-chip svg{width:14px;height:14px}
+.methods-note{display:flex;gap:8px;align-items:flex-start;margin:0;font-size:12px;line-height:1.5;color:var(--text-3)}
+.methods-note svg{flex:none;width:14px;height:14px;margin-top:2px}
