@@ -26,16 +26,24 @@
       '<g class="wave-arm"><path d="M96 78 Q103 77 108 70" fill="none" stroke="#7c6cff" stroke-width="4" stroke-linecap="round"/><circle cx="112" cy="65" r="6" fill="#f0abfc"/></g>' +
       '<g class="zzz" fill="#8a96ab" font-size="14" font-weight="700"><text x="96" y="20">z</text><text x="106" y="10">z</text></g></svg>';
   }
-  // Short Bit greeting on the first load of a session; tap or any key skips it.
-  function welcomeOnce() {
+  // Short Bit greeting; tap, any key or the button skips it.
+  // welcomeOnce: the first load of a browser session (#46). welcome(html): always, e.g. right
+  // after signing in (#86). [title] is trusted HTML: callers escape any user text in it.
+  function welcomeOnce(title) {
     var seen = false;
     try { seen = !!sessionStorage.getItem("es.welcomed"); sessionStorage.setItem("es.welcomed", "1"); } catch (e) { }
     if (seen) return;
+    welcome(title);
+  }
+  function welcome(title) {
+    try { sessionStorage.setItem("es.welcomed", "1"); } catch (e) { }
+    var old = document.querySelector(".welcome"); if (old) old.remove();
     var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
     var el = document.createElement("div");
-    el.className = "welcome";
+    el.className = "welcome" + (reduced ? " still" : "");
     el.setAttribute("role", "status");
-    el.innerHTML = '<div class="welcome-in">' + botSVG("happy") + '<div class="welcome-title">' + T("welcome") + '</div></div>';
+    el.innerHTML = '<div class="welcome-in">' + botSVG("happy") + '<div class="welcome-title">' + (title || T("welcome")) + '</div>' +
+      '<button type="button" class="btn ghost small welcome-skip">' + T("skip") + "</button></div>";
     document.body.appendChild(el);
     var closed = false;
     function close() {
@@ -94,6 +102,6 @@
     return q[((i % q.length) + q.length) % q.length];
   }
 
-  window.BIT = { botSVG: botSVG, currentBotState: currentBotState, refreshBots: refreshBots, celebrate: celebrate, welcomeOnce: welcomeOnce,
+  window.BIT = { botSVG: botSVG, currentBotState: currentBotState, refreshBots: refreshBots, celebrate: celebrate, welcomeOnce: welcomeOnce, welcome: welcome,
     greeting: greeting, userName: userName, firstName: firstName, botLine: botLine, quote: quote };
 })();

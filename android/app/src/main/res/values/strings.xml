@@ -260,4 +260,11 @@
     <string name="accent_green">Green</string>
     <string name="accent_orange">Orange</string>
     <string name="accent_pink">Pink</string>
+    <string name="welcome_first">Welcome to Estudio, %1$s!</string>
+    <string name="welcome_first_anon">Welcome to Estudio!</string>
+    <string name="welcome_first_sub">I’m Bit, your study companion</string>
+    <string name="welcome_back">Welcome back, %1$s!</string>
+    <string name="welcome_back_anon">Welcome back!</string>
+    <string name="welcome_back_sub">Let’s pick up where you left off</string>
+    <string name="welcome_skip">Skip</string>
 </resources>

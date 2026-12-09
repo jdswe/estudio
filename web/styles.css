@@ -1296,3 +1296,7 @@ html[data-bg=dots] .welcome{background-image:radial-gradient(var(--grid-c) 1.4px
 .uname-msg.bad{color:var(--bad,#ef4444)}
 .bm-me{align-self:flex-end;display:flex;align-items:flex-end;gap:6px;max-width:92%}
 .bm-me .bm.me{max-width:none}
+
+/* Post-login welcome (#86): a visible way out, and no motion when the system asks for less. */
+.welcome-skip{margin-top:6px;pointer-events:auto}
+.welcome.still *,.welcome.still:before{animation:none!important;transition:none!important}

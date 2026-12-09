@@ -1,6 +1,8 @@
 package com.jdswe.estudio.ui
 
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -38,6 +40,7 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -61,9 +64,15 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import android.content.Context
+import androidx.core.content.edit
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -78,6 +87,9 @@ import com.jdswe.estudio.R
 import com.jdswe.estudio.data.FocusController
 import com.jdswe.estudio.data.Repository
 import com.jdswe.estudio.data.auth.Session
+import com.jdswe.estudio.domain.Greeting
+import com.jdswe.estudio.domain.firstName
+import com.jdswe.estudio.domain.greet
 import com.jdswe.estudio.ui.theme.ThemeChoice
 
 private enum class Tab(val route: String, @StringRes val label: Int, val icon: ImageVector) {
@@ -107,6 +119,25 @@ fun EstudioRoot(
     val auth: AuthViewModel = viewModel(factory = viewModelFactory { initializer { AuthViewModel(repo) } })
     val form by auth.state.collectAsState()
     var welcome by rememberSaveable { mutableStateOf(true) }
+    // #86: who Bit greets. null = the generic launch greeting (nobody signed in).
+    var greeting by rememberSaveable { mutableStateOf<Greeting?>(null) }
+    var hadSession by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    val context = LocalContext.current
+    LaunchedEffect(session) {
+        val s = session
+        if (s == LOADING) return@LaunchedEffect
+        val signedIn = s != null
+        // Greet right after a sign-in, or on launch with a restored session. A token refresh
+        // also emits a new session, but then hadSession is already true, so it never greets.
+        val justSignedIn = hadSession == false && signedIn
+        val launch = hadSession == null && signedIn && welcome
+        if (s != null && (justSignedIn || launch)) {
+            greeting = recordGreeting(context, s)
+            welcome = true
+        }
+        if (!signedIn) greeting = null
+        hadSession = signedIn
+    }
     LaunchedEffect(oauth) {
         if (oauth != null) { auth.oauthCallback(oauth.code, oauth.error); onOAuthDone() }
     }
@@ -124,13 +155,42 @@ fun EstudioRoot(
                 }
             }
         }
-        if (welcome) WelcomeOverlay { welcome = false }
+        if (welcome) {
+            // While the saved session loads, Bit shows alone; the words fade in once we know who it is.
+            val ready = session != LOADING
+            val name = session?.let { firstName(it.name) }
+            val title = when (greeting) {
+                Greeting.First -> if (name != null) stringResource(R.string.welcome_first, name) else stringResource(R.string.welcome_first_anon)
+                Greeting.Back -> if (name != null) stringResource(R.string.welcome_back, name) else stringResource(R.string.welcome_back_anon)
+                null -> stringResource(R.string.welcome_title)
+            }
+            val subtitle = stringResource(
+                when (greeting) {
+                    Greeting.First -> R.string.welcome_first_sub
+                    Greeting.Back -> R.string.welcome_back_sub
+                    null -> R.string.welcome_subtitle
+                },
+            )
+            WelcomeOverlay(title.takeIf { ready }, subtitle) { welcome = false }
+        }
     }
 }
 
-/** A short Bit greeting when the app opens; a tap skips it and it respects the system animation setting. */
+/** Remembers on this device that [s]'s account was greeted, and says whether this is the first time. */
+private fun recordGreeting(context: Context, s: Session): Greeting {
+    val prefs = context.getSharedPreferences("welcome", Context.MODE_PRIVATE)
+    val seen = prefs.getString("greeted", "").orEmpty().split('\n').filter { it.isNotBlank() }
+    val (greeting, next) = greet(seen, s.userId + ":" + s.method)
+    prefs.edit { putString("greeted", next.joinToString("\n")) }
+    return greeting
+}
+
+/**
+ * A short Bit greeting when the app opens or someone signs in (#86). A tap, any key or Skip
+ * closes it, and it holds still when the system turns animations off.
+ */
 @Composable
-private fun WelcomeOverlay(onDone: () -> Unit) {
+private fun WelcomeOverlay(title: String?, subtitle: String, onDone: () -> Unit) {
     val context = LocalContext.current
     val focusRequester = remember { FocusRequester() }
     val accent = MaterialTheme.colorScheme.primary
@@ -142,9 +202,11 @@ private fun WelcomeOverlay(onDone: () -> Unit) {
             context.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f,
         ) == 0f
     }
-    LaunchedEffect(focusRequester) {
-        focusRequester.requestFocus()
-        delay(if (reduced) 800 else 1600)
+    LaunchedEffect(focusRequester) { focusRequester.requestFocus() }
+    // The clock starts once there is something to read.
+    LaunchedEffect(title != null) {
+        if (title == null) return@LaunchedEffect
+        delay(if (reduced) 900 else 1800)
         onDone()
     }
     Box(
@@ -166,8 +228,9 @@ private fun WelcomeOverlay(onDone: () -> Unit) {
         WelcomeDots(accent)
         Column(
             Modifier.fillMaxWidth().padding(horizontal = 24.dp).widthIn(max = 380.dp)
+                .semantics { liveRegion = LiveRegionMode.Polite }
                 .clip(RoundedCornerShape(32.dp))
-                .background(surface.copy(alpha = 0.82f))
+                .background(surface.copy(alpha = 0.96f))
                 .border(1.dp, outline.copy(alpha = 0.75f), RoundedCornerShape(32.dp))
                 .padding(horizontal = 24.dp, vertical = 30.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -179,20 +242,31 @@ private fun WelcomeOverlay(onDone: () -> Unit) {
                 )
                 Bit(BitMood.Happy, Modifier.size(156.dp), waving = !reduced)
             }
-            Spacer(Modifier.height(12.dp))
-            Text(
-                stringResource(R.string.welcome_title),
-                fontSize = 27.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = (-0.7).sp,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Spacer(Modifier.height(6.dp))
-            Text(
-                stringResource(R.string.welcome_subtitle),
-                fontSize = 14.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            AnimatedVisibility(
+                visible = title != null,
+                enter = if (reduced) EnterTransition.None else fadeIn(tween(220)),
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        title.orEmpty(),
+                        textAlign = TextAlign.Center,
+                        fontSize = 27.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = (-0.7).sp,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        subtitle,
+                        textAlign = TextAlign.Center,
+                        fontSize = 14.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    TextButton(onClick = onDone) { Text(stringResource(R.string.welcome_skip)) }
+                }
+            }
         }
     }
 }
