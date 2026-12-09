@@ -22,6 +22,8 @@ import { $, $$, LS } from "../shared/ui/dom.js";
 import { Shell } from "../shared/ui/shell.js";
 import { cardHead, emptyBox, foot, pageHead, pickSeg, rangeLabel, subjColor, swatches, taskRow, tip } from "../shared/ui/components.js";
 import { TasksFeature } from "../features/tasks/tasks.js";
+import { CalendarFeature } from "../features/calendar/calendar.js";
+import { HabitsFeature } from "../features/habits/habits.js";
 
 // ===================== utilidades =====================
 
@@ -327,14 +329,14 @@ function newPasswordForm() {
 
 // ===================== vistas =====================
 var route = "inicio";
-var calView = LS.getItem("es.calView") || (window.innerWidth < 700 ? "3" : "7"), calAnchor = dkey(), calScrolled = false;
 var views = {};
 // data-action handlers contributed by the features (see FEATURES below).
 var featureActions = {};
 // Each feature exports { views, actions }; the app routes to its views and dispatches its actions.
-var FEATURES = [TasksFeature];
+var FEATURES = [TasksFeature, CalendarFeature, HabitsFeature];
 FEATURES.forEach(function (f) { Object.assign(views, f.views || {}); Object.assign(featureActions, f.actions || {}); });
 function taskForm(t, preset) { return Shell.command("tasks.form", t, preset); }
+function eventForm(ev, preset) { return Shell.command("calendar.eventForm", ev, preset); }
 
 views.inicio = function () {
   var now = new Date(), s = S(), p = pomosToday(), hb = habits(), wk = tasksThisWeek(), late = tasksLate().length;
@@ -425,94 +427,6 @@ views.foco = function () {
   return pageHead(T("focus"), T("sub_focus")) + '<div class="focus-grid">' + timer + side + "</div>";
 };
 
-// ---------- calendario ----------
-var HOUR = 56;
-function calDays() {
-  var n = calView === "1" ? 1 : calView === "3" ? 3 : 7, start = calView === "7" ? weekStart(calAnchor) : parseDay(calAnchor), out = [];
-  for (var i = 0; i < n; i++) out.push(addDays(start, i));
-  return out;
-}
-function lanes(blocks) { // reparte bloques que se solapan en carriles
-  var groups = [], cur = null;
-  blocks.forEach(function (b) {
-    if (!cur || b.s >= cur.end) { cur = { items: [], end: b.e }; groups.push(cur); }
-    cur.items.push(b); cur.end = Math.max(cur.end, b.e);
-  });
-  groups.forEach(function (g) {
-    var laneEnds = [];
-    g.items.forEach(function (b) { var l = 0; while (laneEnds[l] > b.s) l++; laneEnds[l] = b.e; b.lane = l; });
-    g.items.forEach(function (b) { b.lanes = laneEnds.length; });
-  });
-  return blocks;
-}
-views.calendario = function () {
-  var s = S(), H0 = Math.min(s.dayFrom, 23), H1 = Math.max(s.dayTo, H0 + 1), days = calDays(), today = dkey(), nowD = new Date(), nowMin = nowD.getHours() * 60 + nowD.getMinutes();
-  var hours = ""; for (var h = H0; h < H1; h++) hours += '<div class="cal-hour" style="height:' + HOUR + 'px"><span>' + pad(h) + ":00</span></div>";
-  var head = days.map(function (d) {
-    var k = dkey(d); return '<div class="cal-dh' + (k === today ? " today" : "") + '" data-action="cal-day" data-k="' + k + '"><span>' + dayName(d, "short") + "</span><b>" + d.getDate() + "</b></div>";
-  }).join("");
-  var cols = days.map(function (d) {
-    var k = dkey(d), blocks = lanes(dayBlocks(k)), html = "";
-    freeSlots(k).forEach(function (f) { var a = Math.max(f[0], H0 * 60), b = Math.min(f[1], H1 * 60); if (b > a) html += '<div class="cal-free" style="top:' + ((a - H0 * 60) / 60 * HOUR) + "px;height:" + ((b - a) / 60 * HOUR) + 'px"></div>'; });
-    blocks.forEach(function (b) {
-      var a = Math.max(b.s, H0 * 60), e = Math.min(b.e, H1 * 60); if (e <= a) return;
-      var w = 100 / b.lanes, top = (a - H0 * 60) / 60 * HOUR, hgt = Math.max(20, (e - a) / 60 * HOUR - 2);
-      html += '<div class="cal-ev ' + b.kind + (b.type ? " t-" + b.type : "") + '" data-action="' + (b.kind === "class" ? "edit-class" : "edit-event") + '" data-id="' + b.id + '" style="top:' + top + "px;height:" + hgt + "px;left:calc(" + (b.lane * w) + "% + 2px);width:calc(" + w + "% - 4px);--c:" + b.color + '">' +
-        "<b>" + (b.kind === "event" ? icon(b.type === "meeting" ? "users" : "pin", "mini") : "") + esc(b.title) + "</b><span>" + fromMin(b.s) + "–" + fromMin(b.e) + (b.sub ? " · " + esc(b.sub) : "") + "</span></div>";
-    });
-    sessions().forEach(function (x) {
-      if (x.data.day !== k || x.data.mode !== "focus") return; var end = new Date(x.data.at), e = end.getHours() * 60 + end.getMinutes(), a = e - x.data.minutes;
-      if (e > H0 * 60 && a < H1 * 60) html += '<div class="cal-focus" title="' + T("focus_done") + '" style="top:' + ((Math.max(a, H0 * 60) - H0 * 60) / 60 * HOUR) + "px;height:" + ((Math.min(e, H1 * 60) - Math.max(a, H0 * 60)) / 60 * HOUR) + 'px"></div>';
-    });
-    var dueAt = {}, dueOrder = [];
-    tasksOpen().forEach(function (t) { if (t.data.due !== k) return; var tm = t.data.time || "23:59"; if (!dueAt[tm]) { dueAt[tm] = []; dueOrder.push(tm); } dueAt[tm].push(t); });
-    dueOrder.sort().forEach(function (tm) {
-      var list = dueAt[tm], t = list[0], m = toMin(tm); if (m < H0 * 60 || m > H1 * 60) m = Math.min(Math.max(m, H0 * 60), H1 * 60 - 20);
-      var top = (m - H0 * 60) / 60 * HOUR - 11;
-      html += list.length === 1
-        ? '<div class="cal-due" data-action="edit-task" data-id="' + t.id + '" style="top:' + top + "px;--c:" + subjColor(t.data.subject) + '">' + icon("flag", "mini") + esc(t.data.title) + "</div>"
-        : '<a class="cal-due many" href="#tareas" title="' + esc(list.map(function (x) { return x.data.title; }).join("\n")) + '" style="top:' + top + 'px">' + icon("flag", "mini") + T("n_due", { n: list.length }) + " · " + tm + "</a>";
-    });
-    if (k === today && nowMin >= H0 * 60 && nowMin <= H1 * 60) html += '<div class="cal-now" id="calNow" style="top:' + ((nowMin - H0 * 60) / 60 * HOUR) + 'px"></div>';
-    return '<div class="cal-col' + (k === today ? " today" : "") + '" data-action="cal-slot" data-k="' + k + '" style="height:' + ((H1 - H0) * HOUR) + 'px">' + html + "</div>";
-  }).join("");
-  var free = days.map(function (d) {
-    var k = dkey(d), fs = freeSlots(k); if (!fs.length) return "";
-    return '<div class="free-day"><span class="day-label">' + esc(relDay(k)) + "</span>" + fs.map(function (f) {
-      return '<button class="chip free" data-action="new-event" data-k="' + k + '" data-s="' + fromMin(f[0]) + '" data-e="' + fromMin(Math.min(f[0] + 60, f[1])) + '">' + fromMin(f[0]) + "–" + fromMin(f[1]) + " · " + dur(f[1] - f[0]) + "</button>";
-    }).join("") + "</div>";
-  }).join("");
-  var freeToday = freeSlots(today).reduce(function (a, x) { return a + x[1] - x[0]; }, 0);
-  return pageHead(T("calendar"), T("sub_cal") + ' <span class="chip on-ok" style="margin-left:6px">' + T("free_today") + " · " + dur(freeToday) + "</span>",
-    '<button class="btn ghost" data-action="ics">' + icon("download") + T("export_cal") + '</button><button class="btn" data-action="new-class">' + icon("plus") + T("new_class") + '</button><button class="btn primary" data-action="new-event">' + icon("pin") + T("new_block") + "</button>") +
-    '<div class="cal-bar"><div class="row"><button class="btn small icon-only" data-action="cal-prev" aria-label="prev">' + icon("left") + '</button><button class="btn small" data-action="cal-today">' + T("today") + '</button><button class="btn small icon-only" data-action="cal-next" aria-label="next">' + icon("right") + "</button>" +
-    '<span class="cal-range">' + rangeLabel(days[0], days[days.length - 1]) + "</span></div>" +
-    '<div class="seg">' + [["1", "day"], ["3", "three_days"], ["7", "week"]].map(function (v) { return '<button class="' + (calView === v[0] ? "on" : "") + '" data-action="cal-view" data-v="' + v[0] + '">' + T(v[1]) + "</button>"; }).join("") + "</div></div>" +
-    '<div class="card pad0" style="--n:' + days.length + '"><div class="cal-head"><div class="cal-gut"></div>' + head + '</div><div class="cal-scroll" id="calScroll"><div class="cal-body"><div class="cal-gut">' + hours + "</div>" + cols + "</div></div></div>" +
-    tip("calendar", T("cal_hint"), "cal") +
-    '<div class="card">' + cardHead(T("free_slots")) + (free || '<div class="small muted">' + T("no_free") + "</div>") + "</div>";
-};
-
-views.habitos = function () {
-  var hb = habits(), days = []; for (var i = 6; i >= 0; i--) days.push(addDays(new Date(), -i));
-  var maxP = 1, week = days.map(function (d) { var k = dkey(d), p = pomosOn(k); if (p > maxP) maxP = p; return { d: d, p: p, m: minutesOn(k) }; });
-  var totalM = week.reduce(function (a, x) { return a + x.m; }, 0), done7 = tasks().filter(function (t) { return t.data.done && t.data.doneAt && t.data.doneAt.slice(0, 10) >= dkey(days[0]); }).length;
-  var bySub = {}; sessions().forEach(function (s) { if (s.data.day >= dkey(days[0]) && s.data.mode === "focus") { var k = s.data.subject || T("no_subject"); bySub[k] = (bySub[k] || 0) + s.data.minutes; } });
-  return pageHead(T("habits"), T("sub_habits"), '<button class="btn primary" data-action="new-habit">' + icon("plus") + T("new_habit") + "</button>") +
-    '<div class="card" style="margin-bottom:16px"><div class="list">' + (hb.length ? hb.map(function (h) {
-      var log = h.data.log || {};
-      return '<div class="item habit"><div class="grow" data-action="edit-habit" data-id="' + h.id + '"><div class="t">' + esc(h.data.icon || "") + " " + esc(h.data.name) + '</div><div class="s">' + T("habit_streak", { n: streak(h) }) + '</div></div><div class="habit-days">' +
-        days.map(function (d) { var k = dkey(d); return '<button class="' + (log[k] ? "on" : "") + '" data-action="habit-day" data-id="' + h.id + '" data-k="' + k + '">' + dayName(d, "narrow") + "</button>"; }).join("") + "</div></div>";
-    }).join("") : emptyBox("habits", T("habits_empty"))) + "</div></div>" +
-    '<div class="grid g2"><div class="card">' + cardHead(T("pomos_week")) + '<div class="bars">' + week.map(function (x) {
-      return '<div class="b"><em>' + (x.p || "") + '</em><i style="height:' + Math.round(x.p / maxP * 100) + '%"></i><span>' + dayName(x.d, "short") + "</span></div>";
-    }).join("") + '</div></div><div class="card">' + cardHead(T("summary")) + '<div class="stats-row" style="margin-bottom:14px">' +
-    '<div class="stat"><b>' + Math.floor(totalM / 60) + "h " + (totalM % 60) + "</b><span>" + T("of_focus") + '</span></div><div class="stat"><b>' + done7 + "</b><span>" + T("tasks_done") + '</span></div><div class="stat"><b>' + studyStreak() + "</b><span>" + T("streak") + "</span></div></div>" +
-    '<div class="list">' + Object.keys(bySub).sort(function (a, b) { return bySub[b] - bySub[a]; }).map(function (k) {
-      return '<div class="row small" style="padding:6px 0"><i class="dot" style="background:' + subjColor(k) + '"></i><span style="flex:1">' + esc(k) + '</span><span class="muted">' + bySub[k] + " min</span></div>";
-    }).join("") + "</div></div></div>";
-};
-
 // How this session started and every method linked to the account (#173).
 function methodMark(p) { return p === "google" || p === "github" ? providerMark(p) : icon("mail"); }
 function methodName(p) { return T(p === "google" || p === "github" ? "auth_" + p : "method_email"); }
@@ -591,37 +505,6 @@ views.ajustes = function () {
     '<p class="small muted" style="text-align:center;margin-top:18px">Estudio v' + APP_VERSION + '</p></div>';
 };
 
-function classForm(c) {
-  var d = c ? c.data : { name: "", day: new Date().getDay() || 1, start: "08:00", end: "10:00", room: "", teacher: "", color: COLORS[classes().length % COLORS.length] };
-  var wk = [1, 2, 3, 4, 5, 6, 0].map(function (i) { var x = addDays(new Date(2024, 0, 7), i); return '<option value="' + i + '"' + (d.day === i ? " selected" : "") + ">" + cap(dayName(x)) + "</option>"; }).join("");
-  openModal("<h2>" + T(c ? "edit_class" : "new_class_t") + "</h2>" +
-    '<label class="f">' + T("subject") + '</label><input id="cName" value="' + esc(d.name) + '" placeholder="' + T("class_ph") + '">' +
-    '<label class="f">' + T("weekday") + '</label><select id="cDay">' + wk + "</select>" +
-    '<div class="grid g2" style="gap:12px"><div><label class="f">' + T("start_t") + '</label><input id="cStart" type="time" value="' + d.start + '"></div><div><label class="f">' + T("end_t") + '</label><input id="cEnd" type="time" value="' + d.end + '"></div></div>' +
-    '<div class="grid g2" style="gap:12px"><div><label class="f">' + T("room") + '</label><input id="cRoom" value="' + esc(d.room || "") + '"></div><div><label class="f">' + T("teacher") + '</label><input id="cTeacher" value="' + esc(d.teacher || "") + '"></div></div>' +
-    '<label class="f">' + T("color") + "</label>" + swatches("cColor", d.color) + foot("del-class", c && c.id, "", "save-class"));
-}
-function eventForm(ev, pre) {
-  var d = ev ? ev.data : Object.assign({ title: "", type: "study", date: dkey(), start: "14:00", end: "15:00", color: COLORS[0], notes: "" }, pre || {});
-  openModal("<h2>" + T(ev ? "edit_block" : "new_block_t") + "</h2>" +
-    '<label class="f">' + T("block_title") + '</label><input id="eTitle" value="' + esc(d.title) + '" placeholder="' + T("block_ph") + '">' +
-    '<label class="f">' + T("type") + '</label><div class="seg" id="eType">' + [["study", "study_block"], ["meeting", "meeting"], ["busy", "busy"], ["personal", "personal"]].map(function (x) {
-      return '<button type="button" class="' + (d.type === x[0] ? "on" : "") + '" data-action="prio" data-p="' + x[0] + '">' + T(x[1]) + "</button>";
-    }).join("") + "</div>" +
-    '<div class="g3c"><div><label class="f">' + T("date") + '</label><input id="eDate" type="date" value="' + d.date + '"></div><div><label class="f">' + T("start_t") + '</label><input id="eStart" type="time" value="' + d.start + '"></div><div><label class="f">' + T("end_t") + '</label><input id="eEnd" type="time" value="' + d.end + '"></div></div>' +
-    '<label class="f">' + T("color") + "</label>" + swatches("eColor", d.color) +
-    '<label class="f">' + T("meet_link") + '</label><input id="eLink" type="url" inputmode="url" placeholder="https://meet.google.com/…" value="' + esc(d.link || "") + '">' +
-    '<label class="f">' + T("notes") + '</label><textarea id="eNotes" rows="2">' + esc(d.notes || "") + "</textarea>" + foot("del-event", ev && ev.id, d.link ? '<a class="btn ghost" target="_blank" rel="noopener" href="' + esc(d.link) + '">' + icon("link") + T("join") + "</a>" : "", "save-event"));
-}
-function habitForm(h) {
-  var d = h ? h.data : { name: "", icon: "📖" };
-  openModal("<h2>" + T(h ? "edit_habit" : "new_habit_t") + "</h2>" +
-    '<label class="f">' + T("habit") + '</label><input id="hName" value="' + esc(d.name) + '" placeholder="' + T("habit_ph") + '">' +
-    '<label class="f">' + T("icon") + '</label><div class="swatches" id="hIcon" data-icon="' + esc(d.icon) + '">' + ["📖", "🧠", "💧", "🏃", "😴", "🧘", "✍️", "💻", "🎸", "🍎"].map(function (i) {
-      return '<button type="button" class="emoji' + (i === d.icon ? " on" : "") + '" data-action="icon" data-i="' + i + '">' + i + "</button>";
-    }).join("") + "</div>" + foot("del-habit", h && h.id, "", "save-habit"));
-}
-
 // ===================== modo reloj =====================
 // The clock mode lives in clock.js (CLOCK).
 var aodEnter = CLOCK.aodEnter, aodExit = CLOCK.aodExit, aodTick = CLOCK.aodTick, aodShift = CLOCK.aodShift, requestWake = CLOCK.requestWake;
@@ -691,18 +574,14 @@ function render() {
   var changed = r !== route; route = r;
   var v = $("#view"), y = window.scrollY;
   v.innerHTML = views[r]();
-  if (changed) { v.style.animation = "none"; v.offsetHeight; v.style.animation = ""; window.scrollTo(0, 0); calScrolled = false; } else window.scrollTo(0, y);
+  if (changed) { v.style.animation = "none"; v.offsetHeight; v.style.animation = ""; window.scrollTo(0, 0); } else window.scrollTo(0, y);
   $$("[data-route]").forEach(function (a) { a.classList.toggle("active", a.getAttribute("data-route") === r); });
   var n = tasksLate().length + tasksToday().length, nc = $("#navCount"); nc.textContent = n; nc.classList.toggle("hidden", !n);
   if (r === "notas" && $("#inkPages")) { var inb = Store.get(noteSel); if (inb) inkMount(inb); }
   if (r === "notas") { var dv = $("#diagView"), dc = $("#diagCode"); if (dv && dc) renderMermaid(dv, dc.value); renderMdDiagrams($("#notePrev")); }
-  if (r === "calendario") {
-    var sc = $("#calScroll");
-    if (sc) { if (!calScrolled) { var now = new Date(); sc.scrollTop = Math.max(0, (now.getHours() - S().dayFrom - 1) * HOUR); calScrolled = true; } else sc.scrollTop = calRender.top || 0; sc.addEventListener("scroll", function () { calRender.top = sc.scrollTop; }); }
-  }
+  FEATURES.forEach(function (f) { if (f.mounted) f.mounted(r, changed); });
   clock();
 }
-var calRender = { top: 0 };
 function clock() {
   var now = new Date();
   $("#hDate").innerHTML = esc(cap(longDate(now))) + " · <b>" + hm(now) + "</b>";
@@ -714,7 +593,7 @@ function clock() {
     if (rt) rt.textContent = mmss(Timer.remaining());
     if (rp) { var C = 2 * Math.PI * 140; rp.setAttribute("stroke-dashoffset", C * (1 - Math.max(0, Math.min(1, Timer.remaining() / Timer.dur(st.mode))))); }
   }
-  if (route === "calendario") { var cn = $("#calNow"); if (cn) cn.style.top = ((now.getHours() * 60 + now.getMinutes() - S().dayFrom * 60) / 60 * HOUR) + "px"; }
+  FEATURES.forEach(function (f) { if (f.tick) f.tick(route, now); });
   if (CLOCK.on()) aodTick();
 }
 function syncLang() { var l = S().lang; if (l && l !== I18N.lang) { I18N.set(l); if (appOn) chrome(); } }
@@ -1624,47 +1503,6 @@ document.addEventListener("click", function (e) {
     case "color": el.parentNode.setAttribute("data-color", el.getAttribute("data-c")); pickSeg(el); break;
     case "icon": $("#hIcon").setAttribute("data-icon", el.getAttribute("data-i")); pickSeg(el); break;
     case "close": closeModal(); break;
-    case "new-class": classForm(null); break;
-    case "edit-class": e.stopPropagation(); classForm(Store.get(id)); break;
-    case "save-class":
-      var nm = $("#cName").value.trim(); if (!nm) { toast(T("t_need_subject")); return; }
-      if (toMin($("#cEnd").value) <= toMin($("#cStart").value)) { toast(T("t_end_after")); return; }
-      Store.put("class", { name: nm, day: +$("#cDay").value, start: $("#cStart").value, end: $("#cEnd").value, room: $("#cRoom").value.trim(), teacher: $("#cTeacher").value.trim(), color: $("#cColor").getAttribute("data-color") }, id || null);
-      closeModal(); render(); toast(T("t_class_saved")); break;
-    case "del-class": if (confirmed(el, T("t_del_class"), T("delete"), true)) { Store.remove(id); closeModal(); render(); } break;
-    case "new-event":
-      var k0 = el.getAttribute("data-k");
-      eventForm(null, k0 ? { date: k0, start: el.getAttribute("data-s"), end: el.getAttribute("data-e") } : { date: calAnchor > dkey() ? calAnchor : dkey() }); break;
-    case "edit-event": e.stopPropagation(); eventForm(Store.get(id)); break;
-    case "save-event":
-      var et = $("#eTitle").value.trim(); if (!et) { toast(T("t_need_block")); return; }
-      if (toMin($("#eEnd").value) <= toMin($("#eStart").value)) { toast(T("t_end_after")); return; }
-      var ty = $("#eType .on");
-      Store.put("event", { title: et, type: ty ? ty.getAttribute("data-p") : "study", date: $("#eDate").value, start: $("#eStart").value, end: $("#eEnd").value, color: $("#eColor").getAttribute("data-color"), notes: $("#eNotes").value, link: ($("#eLink").value || "").trim() }, id || null);
-      closeModal(); render(); toast(T("t_block_saved")); break;
-    case "del-event": if (confirmed(el, T("t_del_block"), T("delete"), true)) { Store.remove(id); closeModal(); render(); } break;
-    case "cal-slot":
-      if (e.target !== el && !e.target.classList.contains("cal-free")) return;
-      var r = el.getBoundingClientRect(), m = S().dayFrom * 60 + (e.clientY - r.top) / HOUR * 60, st0 = Math.floor(m / 30) * 30;
-      eventForm(null, { date: el.getAttribute("data-k"), start: fromMin(st0), end: fromMin(Math.min(st0 + 60, 1439)) }); break;
-    case "cal-day": calAnchor = el.getAttribute("data-k"); calView = "1"; LS.setItem("es.calView", calView); render(); break;
-    case "cal-view": calView = el.getAttribute("data-v"); LS.setItem("es.calView", calView); render(); break;
-    case "cal-today": calAnchor = dkey(); calScrolled = false; render(); break;
-    case "cal-prev": case "cal-next":
-      var step = (calView === "7" ? 7 : +calView) * (a === "cal-prev" ? -1 : 1); calAnchor = dkey(addDays(parseDay(calAnchor), step)); render(); break;
-    case "ics": if (!classes().length && !events().length && !tasksOpen().length) toast(T("t_add_classes")); else exportICS(); break;
-    case "new-habit": habitForm(null); break;
-    case "edit-habit": habitForm(Store.get(id)); break;
-    case "save-habit":
-      var hn = $("#hName").value.trim(); if (!hn) { toast(T("t_need_habit")); return; }
-      var oh = id ? Store.get(id) : null;
-      Store.put("habit", Object.assign({ log: {}, order: habits().length }, oh ? oh.data : {}, { name: hn, icon: $("#hIcon").getAttribute("data-icon") }), id || null);
-      closeModal(); render(); break;
-    case "del-habit": if (confirmed(el, T("t_del_habit"), T("delete"), true)) { Store.remove(id); closeModal(); render(); } break;
-    case "habit-day":
-      var h = Store.get(id), log = Object.assign({}, h.data.log), k = el.getAttribute("data-k");
-      if (log[k]) delete log[k]; else { log[k] = true; celebrate(); }
-      Store.patch(id, { log: log }); render(); break;
     case "sync-now": Sync.run().then(function () { toast(T("t_synced")); }); break;
     case "notif": if ("Notification" in window) Notification.requestPermission().then(function (p) { toast(p === "granted" ? T("t_notif_on") : T("t_notif_off")); }); else toast(T("t_notif_na")); break;
     case "export": download("estudio-backup-" + dkey() + ".json", JSON.stringify(Store.items), "application/json"); break;
