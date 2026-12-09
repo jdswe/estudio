@@ -93,3 +93,12 @@ Supabase links every sign-in that shares a verified email into one auth user, an
 - The method is fixed at sign-in (password or email link: `email`; OAuth: its provider) and kept across refreshes. The local store and pending edits are owned by `user:space`, so switching method on a device never shows the other account's data.
 - `delete-account` deletes one space: its rows, then that method's sign-in via `public.remove_sign_in_method` (service role only; clears the password for `email`). The auth user is deleted only when no method is left. The token's `amr` claim must match the space (password → email, OAuth → Google/GitHub).
 - An email sign-up for an address that Google or GitHub already uses returns a user without identities; the apps explain it and point to "Forgot password" to give the email account a password.
+
+## Database schema and row level security (#23)
+
+- `supabase/migrations/` holds every migration applied to the project, named with the version the database recorded, so `supabase db start` rebuilds the schema from scratch. Change the schema only with a new migration file, applied with the Supabase connector or `supabase db push`, never by hand in the dashboard.
+- `public.items` has RLS on. Policies exist only for `authenticated` and all check `(select auth.uid()) = user_id`; `anon` has no grants. Client roles hold only `select, insert, update, delete` (TRUNCATE would skip RLS). Limits: 16 KB per row, 20 000 rows per user, `kind` and `space` allow-lists.
+- `public.remove_sign_in_method` and `public.items_limit_per_user` are `security definer` with an empty `search_path`, executable only by `service_role`.
+- `supabase/tests/database/*.test.sql` (pgTAP) proves isolation between two users, anon denial, grants and constraints. CI job **Database checks** replays all migrations, runs those tests and `supabase db lint`.
+- Edge functions: `bit` and `delete-account` verify the JWT; `bit` caps the request at 60 messages and 400 000 characters.
+- Security advisor: the one open warning is *Leaked password protection* (Auth → Providers → Email), an account setting for the owner.
