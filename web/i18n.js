@@ -229,6 +229,10 @@
   D.en.del_acct_busy = "Deleting…";
   D.en.del_acct_done = "Your account and data were deleted.";
   D.en.del_acct_err = "Couldn't delete the account. Check your connection and try again.";
+  D.en.notice_t = "Cookies and storage";
+  D.en.notice_b = "Estudio only stores what it needs to work on this device: your session, settings and an offline copy. No ads, no tracking.";
+  D.en.notice_more = "Learn more";
+  D.en.notice_ok = "Got it";
   D.en.legal_consent = "By continuing you accept the {terms} and the {privacy}.";
   D.es.back_home = "Volver";
   D.es.legal_privacy = "Privacidad";
@@ -255,6 +259,10 @@
   D.es.del_acct_busy = "Eliminando…";
   D.es.del_acct_done = "Tu cuenta y tus datos se eliminaron.";
   D.es.del_acct_err = "No se pudo eliminar la cuenta. Revisa tu conexión e inténtalo de nuevo.";
+  D.es.notice_t = "Cookies y almacenamiento";
+  D.es.notice_b = "Estudio solo guarda lo necesario para funcionar en este dispositivo: tu sesión, tus ajustes y una copia sin conexión. Sin anuncios ni rastreo.";
+  D.es.notice_more = "Más información";
+  D.es.notice_ok = "Entendido";
   D.es.legal_consent = "Al continuar aceptas los {terms} y la {privacy}.";
   D.pt.back_home = "Voltar";
   D.pt.legal_privacy = "Privacidade";
@@ -281,6 +289,10 @@
   D.pt.del_acct_busy = "Excluindo…";
   D.pt.del_acct_done = "Sua conta e seus dados foram excluídos.";
   D.pt.del_acct_err = "Não foi possível excluir a conta. Verifique a conexão e tente de novo.";
+  D.pt.notice_t = "Cookies e armazenamento";
+  D.pt.notice_b = "O Estudio só guarda o necessário para funcionar neste dispositivo: sua sessão, suas configurações e uma cópia offline. Sem anúncios nem rastreamento.";
+  D.pt.notice_more = "Saiba mais";
+  D.pt.notice_ok = "Entendi";
   D.pt.legal_consent = "Ao continuar, você aceita os {terms} e a {privacy}.";
   D.en.made_in = "Made with ♥ in Colombia";
   D.es.made_in = "Hecho con ♥ en Colombia";
