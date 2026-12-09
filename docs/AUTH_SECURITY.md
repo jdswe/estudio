@@ -105,7 +105,7 @@ Supabase links every sign-in that shares a verified email into one auth user, an
 
 ## Realtime sync (#40)
 
-`public.items` is in the `supabase_realtime` publication. Clients (web `Live` in `web/sync.js`, Android `RealtimeSync`) join one channel per account with their access token and subscribe to `INSERT` and `UPDATE` filtered by `user_id=eq.<uid>`. Realtime checks those events against RLS with the subscriber's JWT; `anon` cannot even subscribe (no column privileges). `DELETE` events are never subscribed: they bypass RLS and filters, and the apps only soft-delete. A pushed change only triggers the normal pull, so the space filter and the conflict rule stay in one place. Web and Android tests never reach the real backend (Playwright maps `*.supabase.co` to a closed port).
+`public.items` is in the `supabase_realtime` publication. Clients (web `Live` in `web/src/core/sync.js`, Android `RealtimeSync`) join one channel per account with their access token and subscribe to `INSERT` and `UPDATE` filtered by `user_id=eq.<uid>`. Realtime checks those events against RLS with the subscriber's JWT; `anon` cannot even subscribe (no column privileges). `DELETE` events are never subscribed: they bypass RLS and filters, and the apps only soft-delete. A pushed change only triggers the normal pull, so the space filter and the conflict rule stay in one place. Web and Android tests never reach the real backend (Playwright maps `*.supabase.co` to a closed port).
 
 ## Profile photo and username (#17)
 

@@ -4,6 +4,9 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Changed
+- The web code is now native ES modules organized in layers (`web/src/{core,shared,features,app}`), with assets, styles and page code out of the web root. A CI check (`tools/check-layers.mjs`) blocks imports that break the layers and import cycles. No visible change (#156)
+
 ### Added
 - Bit welcomes you by name after you sign in, on the web and Android: "Welcome to Estudio" the first time on a device, "Welcome back" after that. It can be skipped, holds still when the system asks for less motion, and never shows on token refreshes (#86)
 - Android: pick the same accent colors and backgrounds as on the web (Account → Preferences). The choice applies right away, survives restarts and follows your account to your other devices; in light mode each accent uses a darker shade so text stays readable (#85)
