@@ -5,6 +5,9 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 ## [Unreleased]
 
 ### Added
+- The Bit conversation and the look (theme, accent, background) follow your account: sign in on another device and continue where you left off; clearing the chat on one device clears it on the others. Only the visible conversation syncs; attached files stay on the device (#36)
+
+### Added
 - Live sync: a change made on one device shows up on the others in seconds, without reloading, through Supabase Realtime. It reconnects after losing the network and catches up; on Android it runs while the app is open and the periodic sync stays as the fallback (#40)
 
 ### Security

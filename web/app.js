@@ -60,7 +60,7 @@
   // The Supabase layer lives in sync.js (window.Sync).
   var Sync = window.Sync;
   Sync.hooks.onSignedOut = function () { showAuth(); };
-  Sync.hooks.onDataChanged = function () { if (appOn) { syncLang(); chrome(); render(); } };
+  Sync.hooks.onDataChanged = function () { applySynced(); if (appOn) { syncLang(); chrome(); render(); } };
 
   // ===================== sonido / notificaciones =====================
   // Sound and notifications live in sound.js (window.SOUND).
@@ -1221,7 +1221,26 @@
   // ===================== Bit con IA =====================
   // El chat se guarda en este dispositivo. Los mensajes van a la función "bit" de Supabase, que llama al modelo.
   var Chat = { msgs: JSON.parse(LS.getItem("es.chat") || "[]"), busy: false, file: null, open: false };
-  function chatSave() { if (Chat.msgs.length > 80) Chat.msgs = Chat.msgs.slice(firstUserText(Chat.msgs.length - 60)); LS.setItem("es.chat", JSON.stringify(Chat.msgs)); }
+  function chatSave() {
+    if (Chat.msgs.length > 80) Chat.msgs = Chat.msgs.slice(firstUserText(Chat.msgs.length - 60));
+    LS.setItem("es.chat", JSON.stringify(Chat.msgs));
+    if (!Chat.busy) ChatSync.save(Chat.msgs); // the other devices get the finished turn (#36)
+  }
+  // Another device changed the chat or the look: take it (#36).
+  function applySynced() {
+    var x = ChatSync.incoming();
+    if (x && !Chat.busy) {
+      Chat.msgs = x.deleted ? [] : ChatSync.toMsgs(x.data.msgs);
+      LS.setItem("es.chat", JSON.stringify(Chat.msgs)); ChatSync.seen(x); drawChat();
+    } else if (!LS.getItem("es.chat") && Chat.msgs.length && !Chat.busy) {
+      Chat.msgs = []; drawChat(); // the account changed and its local chat was wiped
+    }
+    var s = S(), look = false;
+    [["theme", "es.theme"], ["bg", "es.bg"], ["accent", "es.accent"]].forEach(function (k) {
+      if (typeof s[k[0]] === "string" && s[k[0]] && LS.getItem(k[1]) !== s[k[0]]) { LS.setItem(k[1], s[k[0]]); look = true; }
+    });
+    if (look) applyTheme();
+  }
   function firstUserText(from) { for (var i = Math.max(0, from); i < Chat.msgs.length; i++) { var m = Chat.msgs[i]; if (m.role === "user" && !(Array.isArray(m.content) && m.content[0] && m.content[0].type === "tool_result")) return i; } return 0; }
   function bitContext() {
     var now = new Date(), lines = [];
@@ -1609,11 +1628,11 @@
       case "rain": Lofi.setRain(!Lofi.rain); musicUI(); break;
       case "tip-x": LS.setItem("es.tip." + el.getAttribute("data-k"), "1"); var tp = el.closest(".tip"); if (tp) tp.remove(); break;
       case "lang": I18N.set(el.getAttribute("data-l")); if (appOn) { setS({ lang: I18N.lang }); Sync.setLang(I18N.lang); chrome(); render(); } else if (!$("#landing").classList.contains("hidden")) renderLanding(); else renderAuth(authMode); break;
-      case "theme": LS.setItem("es.theme", el.getAttribute("data-t")); applyTheme(); render(); break;
+      case "theme": LS.setItem("es.theme", el.getAttribute("data-t")); setS({ theme: el.getAttribute("data-t") }); applyTheme(); render(); break;
       case "set-sec": setSec = el.getAttribute("data-s"); LS.setItem("es.setsec", setSec); render(); break;
       case "set-mode": setS({ mode: el.getAttribute("data-m") }); applyMode(); render(); toast(T("mode_set", { m: T("mode_" + el.getAttribute("data-m")) })); break;
-      case "set-bg": LS.setItem("es.bg", el.getAttribute("data-b")); applyBg(); render(); break;
-      case "set-accent": LS.setItem("es.accent", el.getAttribute("data-a")); applyBg(); render(); break;
+      case "set-bg": LS.setItem("es.bg", el.getAttribute("data-b")); setS({ bg: el.getAttribute("data-b") }); applyBg(); render(); break;
+      case "set-accent": LS.setItem("es.accent", el.getAttribute("data-a")); setS({ accent: el.getAttribute("data-a") }); applyBg(); render(); break;
       case "start": Timer.start(); break;
       case "pause": Timer.pause(); break;
       case "reset": Timer.reset(); break;

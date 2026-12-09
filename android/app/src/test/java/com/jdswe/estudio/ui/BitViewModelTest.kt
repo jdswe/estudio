@@ -44,6 +44,8 @@ class BitViewModelTest {
             `when`(repo.observe("class")).thenReturn(flowOf(emptyList()))
             `when`(repo.observe("project")).thenReturn(flowOf(emptyList()))
             `when`(repo.observe("note")).thenReturn(flowOf(emptyList()))
+            `when`(repo.observe("chat")).thenReturn(flowOf(emptyList()))
+            `when`(store.device).thenReturn("test-device")
             `when`(store.load()).thenReturn(emptyList<ChatMessage>())
 
             val requests = mutableListOf<List<JsonObject>>()
