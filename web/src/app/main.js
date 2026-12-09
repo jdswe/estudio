@@ -12,18 +12,22 @@ import { MUSIC } from "../features/music/music.js";
 import { Q, STATUSES, boards, notes, projById, projTasks, projects, taskStatus } from "../core/queries.js";
 import { SOUND } from "../shared/ui/sound.js";
 import { SPOTIFY } from "../features/music/spotify.js";
-import { ChatSync, DEFAULTS, S, Store, setS } from "../core/store.js";
+import { ChatSync, S, Store, setS } from "../core/store.js";
 import { Sync } from "../core/sync.js";
 import { THEME } from "../shared/ui/theme.js";
 import { TIMER as Timer } from "../core/timer.js";
 import { UI } from "../shared/ui/ui.js";
 import { U } from "../core/util.js";
-import { $, $$, LS } from "../shared/ui/dom.js";
+import { $, $$, LS, download } from "../shared/ui/dom.js";
 import { Shell } from "../shared/ui/shell.js";
-import { cardHead, emptyBox, foot, pageHead, pickSeg, rangeLabel, subjColor, swatches, taskRow, tip } from "../shared/ui/components.js";
+import { emptyBox, foot, pageHead, pickSeg, providerMark, swatches } from "../shared/ui/components.js";
 import { TasksFeature } from "../features/tasks/tasks.js";
 import { CalendarFeature } from "../features/calendar/calendar.js";
 import { HabitsFeature } from "../features/habits/habits.js";
+import { HomeFeature } from "../features/home/home.js";
+import { FocusFeature } from "../features/focus/focus.js";
+import { avatarInner, ensureAvatar, handle } from "../shared/ui/avatar.js";
+import { SettingsFeature } from "../features/settings/settings.js";
 
 // ===================== utilidades =====================
 
@@ -80,6 +84,8 @@ function applyMode() {
 Store.onChange(function () { Sync.soon(); });
 Shell.render = function () { render(); };
 Shell.route = function () { return route; };
+Shell.version = APP_VERSION;
+Shell.chrome = function () { chrome(); };
 Sync.hooks.notice = function (msg, ms) { UI.toast(msg, ms); };
 Sync.hooks.onSignedOut = function () { showAuth(); };
 Sync.hooks.onDataChanged = function () { applySynced(); if (appOn) { syncLang(); chrome(); render(); } };
@@ -141,11 +147,6 @@ function checkReminders() {
 var gcalLink = ICS.gcalLink, exportICS = ICS.exportICS;
 ICS.hooks.classes = classes; ICS.hooks.events = events; ICS.hooks.tasks = tasksOpen;
 ICS.hooks.settings = S; ICS.hooks.download = download;
-
-function download(name, text, type) {
-  var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: type })); a.download = name;
-  document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
-}
 
 // ===================== pantalla de inicio de sesión =====================
 var authMode = "in", appOn = false;
@@ -240,11 +241,6 @@ function startBitShow(sel, keepMood) {
   paint();
   landingTimer = setInterval(paint, reduced ? 5200 : 4800);
 }
-function providerMark(p) {
-  return p === "google"
-    ? '<svg class="provider-mark" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.6-.1-3.1-.4-4.6H24v8.7h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-9 6.1-15.4Z"/><path fill="#34A853" d="M24 44c5.4 0 10-1.8 13.4-5l-6.6-5.1c-1.8 1.2-4.1 1.9-6.8 1.9-5.2 0-9.6-3.5-11.2-8.2H6v5.3C9.4 39.4 16.2 44 24 44Z"/><path fill="#FBBC05" d="M12.8 26.6c-.4-1.2-.7-2.6-.7-4s.3-2.8.7-4v-5.3H6.1C4.8 15.9 4 19.1 4 22.6s.8 6.7 2.1 9.3l5.2-4 1.5-1.3Z"/><path fill="#EA4335" d="M24 9.6c2.9 0 5.5 1 7.6 3l5.7-5.7C33.9 3.8 29.4 2 24 2 16.2 2 9.4 6.6 6.1 13.3l6.7 5.3c1.6-4.7 6-9 11.2-9Z"/></svg>'
-    : '<svg class="provider-mark github-mark" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.1 3.3 9.4 7.9 10.9.58.1.79-.25.79-.56v-2.02c-3.22.7-3.9-1.37-3.9-1.37-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.76 2.71 1.25 3.37.95.1-.74.4-1.25.73-1.54-2.57-.29-5.28-1.29-5.28-5.73 0-1.27.45-2.3 1.2-3.11-.12-.29-.52-1.47.11-3.06 0 0 .98-.31 3.2 1.19a11.2 11.2 0 0 1 5.82 0c2.22-1.5 3.2-1.19 3.2-1.19.63 1.59.23 2.77.11 3.06.75.81 1.2 1.84 1.2 3.11 0 4.45-2.72 5.44-5.3 5.73.42.36.78 1.06.78 2.14v3.18c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>';
-}
 function providerButton(p) {
   return '<button type="button" class="auth-provider" data-action="oauth" data-p="' + p + '" disabled>' + providerMark(p) +
     '<span class="provider-copy"><span class="provider-name">' + T("auth_" + p) + '</span><span class="provider-status">' + T("auth_provider_soon") + "</span></span></button>";
@@ -333,177 +329,13 @@ var views = {};
 // data-action handlers contributed by the features (see FEATURES below).
 var featureActions = {};
 // Each feature exports { views, actions }; the app routes to its views and dispatches its actions.
-var FEATURES = [TasksFeature, CalendarFeature, HabitsFeature];
+var FEATURES = [TasksFeature, CalendarFeature, HabitsFeature, HomeFeature, FocusFeature, SettingsFeature];
 FEATURES.forEach(function (f) { Object.assign(views, f.views || {}); Object.assign(featureActions, f.actions || {}); });
 function taskForm(t, preset) { return Shell.command("tasks.form", t, preset); }
+Shell.provide("music.player", function (big) { return playerHTML(big); });
+Shell.provide("music.rainOn", function () { return !!Lofi.rain; });
+Shell.provide("auth.show", function (mode) { showAuth(mode); });
 function eventForm(ev, preset) { return Shell.command("calendar.eventForm", ev, preset); }
-
-views.inicio = function () {
-  var now = new Date(), s = S(), p = pomosToday(), hb = habits(), wk = tasksThisWeek(), late = tasksLate().length;
-  var weekMin = 0; for (var i = 0; i < 7; i++) weekMin += minutesOn(dkey(addDays(weekStart(dkey()), i)));
-  var name = firstName();
-  var head = pageHead(esc(greeting() + (name ? ", " + name : "")),
-    esc(cap(longDate(now))) + (s.quotes ? '<span class="quote"> · “' + esc(quote()) + "”</span>" : ""),
-    '<button class="btn primary" data-action="new-task">' + icon("plus") + T("tile_task") + "</button>");
-  // Hero: a gauge with the day's progress, four stat tiles and a card to ask Bit.
-  var kd = dkey(), dueToday = tasks().filter(function (t) { return t.data.due === kd; }), doneToday = dueToday.filter(function (t) { return t.data.done; }).length;
-  var hDone = hb.filter(function (h) { return (h.data.log || {})[kd]; }).length, parts = [Math.min(1, p / Math.max(1, s.goal))];
-  if (dueToday.length) parts.push(doneToday / dueToday.length);
-  if (hb.length) parts.push(hDone / hb.length);
-  var score = Math.round(parts.reduce(function (x, y) { return x + y; }, 0) / parts.length * 100);
-  var mood = score >= 80 ? "hero_great" : score >= 45 ? "hero_good" : score > 0 ? "hero_going" : "hero_start";
-  var R = 80, L = Math.PI * R, off = L * (1 - score / 100);
-  var gauge = '<svg class="gauge" viewBox="0 0 200 112" aria-hidden="true"><path d="M20 100 A80 80 0 0 1 180 100" class="g-track"/><path d="M20 100 A80 80 0 0 1 180 100" class="g-val" style="stroke-dasharray:' + L.toFixed(1) + ";stroke-dashoffset:" + off.toFixed(1) + '"/></svg>';
-  function tile(href, ic, label, val, foot, warn) { return '<a class="tile" href="' + href + '"><span class="tile-top"><span class="tile-ic">' + icon(ic) + '</span><span class="tile-go">' + icon("arrowur") + '</span></span><b>' + val + '</b><span class="tile-l">' + label + '</span>' + (foot ? '<span class="tile-f' + (warn ? " warn" : "") + '">' + foot + "</span>" : "") + "</a>"; }
-  var kpis = '<div class="hero">' +
-    '<a class="hero-main" href="#foco"><div class="hm-top"><span>' + T("hero_today") + '</span><span class="chip">' + esc(cap(fmt(now, { weekday: "long" }))) + "</span></div>" +
-    '<div class="hm-gauge">' + gauge + '<div class="hm-val"><small>' + T(mood) + "</small><b>" + score + "<i>%</i></b></div></div>" +
-    '<div class="hm-legend"><span><i style="background:var(--accent)"></i>' + T("hero_pomos", { a: p, b: s.goal }) + "</span>" + (dueToday.length ? "<span><i style=\"background:#2e90fa\"></i>" + T("hero_tasks", { a: doneToday, b: dueToday.length }) + "</span>" : "") + (hb.length ? '<span><i style="background:#17b26a"></i>' + T("hero_habits", { a: hDone, b: hb.length }) + "</span>" : "") + "</div></a>" +
-    '<div class="tiles">' +
-    tile("#foco", "target", T("kpi_focus"), p + "<small>/" + s.goal + "</small>", "") +
-    tile("#foco", "clock", T("kpi_min"), minutesOn(dkey()), T("week_total", { t: dur(weekMin) })) +
-    tile("#habitos", "habits", T("kpi_streak"), studyStreak(), T("streak_d")) +
-    tile("#tareas", "flag", T("kpi_week"), wk.length, late ? T("overdue_x", { n: late }) : T("all_clear"), late) + "</div>" +
-    '<div class="mentor"><span class="mentor-bot">' + botSVG(currentBotState()) + '</span><div class="mentor-t"><b>' + T("hero_ask") + "</b><span>" + T("hero_ask_d") + '</span></div><button class="btn mentor-btn" data-action="bit">' + T("hero_ask_btn") + "</button></div>" +
-    "</div>";
-  var k = dkey(), nowMin = now.getHours() * 60 + now.getMinutes(), rows = [];
-  dayBlocks(k).forEach(function (b) { rows.push({ s: b.s, html: '<div class="sched-row' + (b.e <= nowMin ? " past" : b.s <= nowMin ? " now" : "") + '" data-action="' + (b.kind === "class" ? "edit-class" : "edit-event") + '" data-id="' + b.id + '" style="--c:' + b.color + '"><span class="tm">' + fromMin(b.s) + " – " + fromMin(b.e) + '</span><span class="ln"></span><div class="bd"><b>' + esc(b.title) + "</b>" + (b.sub ? "<span>" + esc(b.sub) + "</span>" : "") + "</div></div>" }); });
-  freeSlots(k).forEach(function (f) { rows.push({ s: f[0], html: '<div class="sched-row free" data-action="new-event" data-k="' + k + '" data-s="' + fromMin(f[0]) + '" data-e="' + fromMin(Math.min(f[0] + 60, f[1])) + '"><span class="tm">' + fromMin(f[0]) + " – " + fromMin(f[1]) + '</span><span class="ln"></span><div class="bd"><b>' + T("free_time") + " · " + dur(f[1] - f[0]) + "</b></div></div>" }); });
-  tasksOpen().forEach(function (t) { if (t.data.due === k) rows.push({ s: toMin(t.data.time || "23:59"), html: '<div class="sched-row" data-action="edit-task" data-id="' + t.id + '" style="--c:var(--bad)"><span class="tm">' + (t.data.time || "23:59") + '</span><span class="ln"></span><div class="bd"><b>' + esc(t.data.title) + "</b><span>" + T("due_label") + (t.data.subject ? " · " + esc(t.data.subject) : "") + "</span></div></div>" }); });
-  rows.sort(function (a, b) { return a.s - b.s; });
-  var sched = '<div class="card">' + cardHead(T("schedule_today"), '<a class="btn ghost small" href="#calendario">' + T("calendar") + icon("right") + "</a>") +
-    (rows.length ? '<div class="sched">' + rows.map(function (r) { return r.html; }).join("") + "</div>" : emptyBox("calendar", T("sched_empty"))) + "</div>";
-  var open = tasksOpen().slice(0, 6);
-  var upcoming = '<div class="card">' + cardHead(T("upcoming"), '<a class="btn ghost small" href="#tareas">' + T("see_all") + icon("right") + "</a>") +
-    (open.length ? '<div class="list">' + open.map(taskRow).join("") + "</div>" : emptyBox("inbox", T("nothing_pending"))) + "</div>";
-  var st = Timer.st;
-  var focus = '<div class="card">' + cardHead(T("tile_pomo"), '<a class="btn ghost small" href="#foco">' + T("open_focus") + icon("right") + "</a>") +
-    '<div class="focus-mini"><div style="flex:1"><div class="t" id="homeTimer">' + mmss(Timer.remaining()) + '</div><div class="m">' + T(st.mode === "focus" ? "focus" : st.mode === "short" ? "short_break" : "long_break") + "</div></div>" +
-    (st.running ? '<button class="btn" data-action="pause">' + icon("pause") + T("pause") + "</button>" : '<button class="btn primary" data-action="start">' + icon("play") + T("start") + "</button>") + "</div></div>";
-  var bit = '<div class="card">' + cardHead(T("assistant"), '<button class="btn ghost small" data-action="bit">' + icon("sparkle") + T("bit_talk") + "</button>") + '<div class="assistant" data-action="bit" style="cursor:pointer">' + botSVG(currentBotState()) + '<div class="msg">' + botLine() + "</div></div></div>";
-  var hdone = hb.filter(function (h) { return (h.data.log || {})[k]; }).length;
-  var hab = '<div class="card">' + cardHead(T("habits_today"), '<span class="chip">' + hdone + "/" + hb.length + "</span>") +
-    (hb.length ? hb.map(function (h) {
-      var on = (h.data.log || {})[k];
-      return '<div class="hab-row"><button class="check ' + (on ? "on" : "") + '" data-action="habit-day" data-id="' + h.id + '" data-k="' + k + '">' + icon("check") + '</button><span class="nm">' + esc(h.data.icon || "") + " " + esc(h.data.name) + '</span><span class="small muted">' + streak(h) + "d</span></div>";
-    }).join("") : emptyBox("habits", T("habits_empty"), ["#habitos", T("new_habit")])) + "</div>";
-  return head + kpis + '<div class="dash"><div class="stack">' + sched + upcoming + '</div><div class="stack">' + focus + hab + activity() + "</div></div>";
-};
-function activity() {
-  var k = dkey(), ev = [];
-  sessions().forEach(function (x) { if (x.data.day === k && x.data.mode === "focus") ev.push({ at: x.data.at, ic: "focus", msg: T("act_pomo", { s: x.data.subject || T("general") }) + " · " + x.data.minutes + " min" }); });
-  tasks().forEach(function (t) { if (t.data.done && (t.data.doneAt || "").slice(0, 10) === k) ev.push({ at: t.data.doneAt, ic: "check", msg: T("act_done", { t: t.data.title }) }); });
-  habits().forEach(function (h) { if ((h.data.log || {})[k]) ev.push({ at: h.updated_at, ic: "habits", msg: T("act_habit", { t: h.data.name }) }); });
-  ev.sort(function (a, b) { return (b.at || "").localeCompare(a.at || ""); });
-  return '<div class="card">' + cardHead(T("activity")) + (ev.length ? ev.slice(0, 8).map(function (e) {
-    var d = new Date(e.at); return '<div class="act"><span class="tm">' + (isNaN(d) ? "" : hm(d)) + "</span>" + icon(e.ic) + "<span>" + esc(e.msg) + "</span></div>";
-  }).join("") : '<div class="small muted">' + T("act_empty") + "</div>") + "</div>";
-}
-
-views.foco = function () {
-  var st = Timer.st, total = Timer.dur(st.mode), left = Timer.remaining(), frac = Math.max(0, Math.min(1, left / total));
-  var C = 2 * Math.PI * 140, s = S();
-  var dots = ""; for (var i = 0; i < s.longEvery; i++) dots += "<i class='" + (i < (st.count % s.longEvery) ? "on" : "") + "'></i>";
-  var label = st.mode === "focus" ? T("focus") : st.mode === "short" ? T("short_break") : T("long_break");
-  var opts = tasksOpen().map(function (x) { return '<option value="' + x.id + '"' + (x.id === st.taskId ? " selected" : "") + ">" + esc(x.data.title) + (x.data.subject ? " · " + esc(x.data.subject) : "") + "</option>"; }).join("");
-  var timer = '<div class="card pomo"><div class="seg">' + ["focus", "short", "long"].map(function (m) {
-    return '<button class="' + (st.mode === m ? "on" : "") + '" data-action="mode" data-m="' + m + '">' + T(m === "focus" ? "m_focus" : m === "short" ? "m_short" : "m_long", { n: m === "focus" ? s.focus : m === "short" ? s.short : s.long }) + "</button>";
-  }).join("") + "</div>" +
-    '<div class="ring ' + (st.mode !== "focus" ? "brk" : "") + '"><svg viewBox="0 0 300 300"><defs>' +
-    '<linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--accent)"/><stop offset="1" style="stop-color:var(--accent-2)"/></linearGradient>' +
-    '<linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22c55e"/><stop offset="1" stop-color="#38bdf8"/></linearGradient></defs>' +
-    '<circle class="track" cx="150" cy="150" r="140" fill="none" stroke-width="8"/>' +
-    '<circle class="prog" id="ringProg" cx="150" cy="150" r="140" fill="none" stroke-width="8" stroke-dasharray="' + C + '" stroke-dashoffset="' + (C * (1 - frac)) + '"/></svg>' +
-    '<div class="ring-center"><div class="ring-time" id="ringTime">' + mmss(left) + '</div><div class="ring-label">' + label + '</div><div class="dots">' + dots + "</div></div></div>" +
-    '<div class="ctrls"><button class="btn icon-only lg" data-action="reset" title="Reset">' + icon("reset") + "</button>" +
-    (st.running ? '<button class="btn lg" data-action="pause">' + icon("pause") + T("pause") + "</button>" : '<button class="btn primary lg" data-action="start">' + icon("play") + (left < total ? T("resume") : T("start")) + "</button>") +
-    '<button class="btn icon-only lg" data-action="skip" title="Skip">' + icon("skip") + "</button></div></div>";
-  var side = '<div class="stack"><div class="card">' + cardHead(T("working_on")) + '<select data-action="pick-task"><option value="">' + T("no_task") + "</option>" + opts + "</select>" +
-    '<div class="row" style="margin-top:14px"><span class="small muted">' + T("today_stats", { p: pomosToday(), m: minutesOn(dkey()) }) + "</span></div></div>" +
-    '<div class="card">' + cardHead(T("music"), '<button class="btn ghost small" data-action="music-panel">' + T("all_music") + icon("right") + "</button>") +
-    '<div id="focusPlayer">' + playerHTML(false) + "</div>" +
-    '<button id="btnRain" class="btn ghost small' + (Lofi.rain ? " on" : "") + '" data-action="rain" style="margin-top:12px">' + icon("rain") + T("rain") + "</button></div>" +
-    "</div>";
-  return pageHead(T("focus"), T("sub_focus")) + '<div class="focus-grid">' + timer + side + "</div>";
-};
-
-// How this session started and every method linked to the account (#173).
-function methodMark(p) { return p === "google" || p === "github" ? providerMark(p) : icon("mail"); }
-function methodName(p) { return T(p === "google" || p === "github" ? "auth_" + p : "method_email"); }
-// Each sign-in method is its own account (#187): say which one this is.
-function signInMethods(ses) {
-  var cur = ses.method || "email";
-  return '<div class="methods"><div class="methods-row"><span class="methods-lbl">' + T("method_current") + '</span><span class="method-chip on">' + methodMark(cur) + esc(methodName(cur)) + "</span></div>" +
-    '<p class="methods-note">' + icon("lock") + T("method_note") + "</p></div>";
-}
-function settingsAll() {
-  var s = S(), ses = Sync.session;
-  function opt(v, cur, txt) { return '<option value="' + v + '"' + (String(cur) === String(v) ? " selected" : "") + ">" + txt + "</option>"; }
-  function hoursOpt(cur) { var o = ""; for (var h = 0; h <= 24; h++) o += opt(h, cur, pad(h) + ":00"); return o; }
-  function row(label, desc, ctl, auto) { return '<div class="set-row"><div class="lbl"><b>' + label + "</b>" + (desc ? "<span>" + desc + "</span>" : "") + '</div><div class="ctl' + (auto ? " auto" : "") + '">' + ctl + "</div></div>"; }
-  function sw(k, on) { return '<input type="checkbox" class="sw" data-set="' + k + '"' + (on ? " checked" : "") + ">"; }
-  function num(k, v) { return '<input type="number" min="1" max="180" inputmode="numeric" data-set="' + k + '" value="' + v + '">'; }
-  function segs(items, cur, action, attr) { return '<div class="seg">' + items.map(function (x) { return '<button class="' + (cur === x[0] ? "on" : "") + '" data-action="' + action + '" data-' + attr + '="' + x[0] + '">' + x[1] + "</button>"; }).join("") + "</div>"; }
-  var acct = ses
-    ? '<div class="acct"><span class="avatar">' + avatarInner() + '</span><div style="flex:1;min-width:0"><b style="display:block">' + esc(userName() || ses.user.email) + '</b><span class="small muted">' + (handle() ? esc(handle()) + " · " : "") + esc(ses.user.email) + " · " + T("synced_note") + "</span></div></div>" +
-      signInMethods(ses) +
-      '<div class="row wrap" style="margin-top:14px"><button class="btn" data-action="sync-now">' + icon("sync") + T("sync_now") + '</button><button class="btn danger" data-action="logout">' + icon("logout") + T("logout") + "</button></div>" +
-      '<div class="danger-zone"><div><b>' + T("del_acct") + "</b><span>" + T("del_acct_d") + '</span></div><button class="btn danger" data-action="delete-account">' + icon("trash") + T("del_acct") + "</button></div>"
-    : '<div class="acct"><span class="avatar">' + icon("user") + '</span><div><b style="display:block">' + T("guest_t") + '</b><span class="small muted">' + T("guest_d") + "</span></div></div>" +
-      '<button class="btn primary" style="margin-top:14px" data-action="show-auth">' + T("sign_in_btn") + "</button>";
-  return '<div class="settings">' + pageHead(T("settings"), T("sub_settings")) +
-    '<div class="card set-card">' + cardHead(T("account")) + acct + "</div>" +
-    '<div class="card set-card">' + cardHead(T("appearance")) +
-    row(T("language"), T("lang_d"), segs(I18N.langs, I18N.lang, "lang", "l"), true) +
-    row(T("theme"), T("theme_d"), segs([["system", T("theme_system")], ["light", T("theme_light")], ["dark", T("theme_dark")]], theme(), "theme", "t"), true) +
-    '<div class="set-row col"><div class="lbl"><b>' + T("background") + "</b><span>" + T("background_d") + '</span></div><div class="bg-pick">' + BGS.map(function (b) { return '<button class="bg-opt' + (bgName() === b ? " on" : "") + '" data-action="set-bg" data-b="' + b + '"><span class="bg-sw bg-' + b + '"></span><small>' + T("bg_" + b) + "</small></button>"; }).join("") + "</div></div>" +
-    row(T("accent"), T("accent_d"), '<div class="acc-pick">' + Object.keys(ACCENTS).map(function (k) { return '<button class="acc' + (accentName() === k ? " on" : "") + '" data-action="set-accent" data-a="' + k + '" style="background:' + ACCENTS[k] + '" title="' + k + '"></button>'; }).join("") + "</div>", true) + "</div>" +
-
-    '<div class="card set-card">' + cardHead(T("profile")) +
-    (Sync.session ? row(T("photo"), T("photo_d"), '<div class="prof-photo"><span class="avatar xl">' + avatarInner() + '</span><label class="btn small">' + icon("plus") + T("photo_change") +
-      '<input type="file" id="avatarFile" accept="image/png,image/jpeg,image/webp,image/heic" hidden></label>' + (s.avatar ? '<button class="btn ghost small" data-action="avatar-remove">' + T("photo_remove") + "</button>" : "") + "</div>", true) +
-      row(T("username"), T("username_d"), '<form class="uname" id="unameForm"><span class="at">@</span><input id="unameIn" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false" value="' + esc(s.username || "") + '"><button class="btn small" type="submit">' + T("save") + '</button></form><span class="uname-msg" id="unameMsg" role="status"></span>', true) : "") +
-    row(T("s_name"), T("name_d"), '<input data-set="name" maxlength="40" value="' + esc(s.name) + '">') +
-    '<div class="set-row col"><div class="lbl"><b>' + T("mode") + "</b><span>" + T("mode_d") + '</span></div><div class="mode-pick">' +
-    [["student", "habits", "mode_student", "mode_student_d"], ["engineer", "code", "mode_engineer", "mode_engineer_d"]].map(function (m) { return '<button class="mode-opt' + ((s.mode || "student") === m[0] ? " on" : "") + '" data-action="set-mode" data-m="' + m[0] + '">' + icon(m[1]) + "<b>" + T(m[2]) + "</b><span>" + T(m[3]) + "</span></button>"; }).join("") + "</div></div></div>" +
-    '<div class="card set-card">' + cardHead(T("focus_set")) +
-    row(T("s_focus"), "", num("focus", s.focus)) + row(T("s_short"), "", num("short", s.short)) + row(T("s_long"), "", num("long", s.long)) +
-    row(T("s_every"), "", num("longEvery", s.longEvery)) + row(T("s_goal"), "", num("goal", s.goal)) +
-    row(T("s_auto"), "", sw("autoBreak", s.autoBreak), true) + row(T("s_sound"), "", sw("sound", s.sound), true) + "</div>" +
-    '<div class="card set-card">' + cardHead(T("calendar")) +
-    row(T("day_from"), T("day_range"), '<select data-set="dayFrom" data-num="1">' + hoursOpt(s.dayFrom) + "</select>") +
-    row(T("day_to"), "", '<select data-set="dayTo" data-num="1">' + hoursOpt(s.dayTo) + "</select>") + "</div>" +
-    '<div class="card set-card">' + cardHead(T("clock_set")) +
-    row(T("clock_mode"), T("clock_d"), '<select data-set="aodStyle">' + opt("paisaje", s.aodStyle, T("clock_color")) + opt("negro", s.aodStyle, T("clock_black")) + "</select>") +
-    row(T("scene"), "", '<select data-set="scene">' + ["auto", "amanecer", "dia", "atardecer", "noche"].map(function (v) { return opt(v, s.scene, T("scene_" + v)); }).join("") + "</select>") +
-    row(T("petals"), "", sw("petals", s.petals), true) + row(T("quotes_on"), "", sw("quotes", s.quotes), true) +
-    row(T("fullscreen"), T("fs_d"), '<button class="btn" data-action="fullscreen">' + icon("expand") + T("fullscreen") + "</button>", true) + "</div>" +
-    '<div class="card set-card">' + cardHead(T("notif")) + row(T("s_rc"), "", num("remindClass", s.remindClass)) + row(T("s_rt"), "", num("remindTask", s.remindTask)) +
-    (Sync.session && Sync.push.supported()
-      ? row(T("push_closed"), T("push_closed_d"), '<input type="checkbox" class="sw" id="pushToggle"' + (Sync.push.on() ? " checked" : "") + ">", true)
-      : row(T("allow_notif"), T(Sync.session ? "push_na" : "rem_note"), '<button class="btn" data-action="notif">' + icon("bell") + T("allow_notif") + "</button>", true)) + "</div>" +
-    '<div class="card set-card">' + cardHead(T("data")) + row(T("data"), T("data_d"), '<div class="row"><button class="btn" data-action="export">' + icon("download") + T("export") + '</button><label class="btn">' + icon("upload") + T("import") + '<input type="file" accept=".json" data-action="import" class="hidden"></label></div>', true) + "</div>" +
-    '<p class="small muted" style="text-align:center">Estudio v' + APP_VERSION + '</p></div>';
-}
-// Settings laid out like a settings app: grouped menu on the left, one section on the right.
-var SET_SECS = [["account", "user", "set_n_account", "set_g_personal"], ["appearance", "eye", "appearance", "set_g_personal"], ["profile", "habits", "profile", "set_g_personal"],
-  ["focus", "focus", "focus_set", "set_g_study"], ["calendar", "calendar", "calendar", "set_g_study"], ["clock", "clock", "clock_set", "set_g_study"], ["notif", "bell", "notif", "set_g_study"], ["data", "database", "set_n_data", "set_g_general"]];
-var setSec = LS.getItem("es.setsec") || "account";
-views.ajustes = function () {
-  var tmp = document.createElement("div"); tmp.innerHTML = settingsAll();
-  var cards = $$(".set-card", tmp), cur = 0;
-  SET_SECS.forEach(function (x, i) { if (x[0] === setSec && x[0] !== "clock" && cards[i]) cur = i; });
-  var nav = "", lastG = "";
-  SET_SECS.forEach(function (x, i) {
-    if (!cards[i] || x[0] === "clock") return;
-    if (x[3] !== lastG) { nav += (lastG ? '<div class="sn-sep"></div>' : "") + '<div class="sn-g">' + T(x[3]) + "</div>"; lastG = x[3]; }
-    nav += '<button class="sn-item' + (i === cur ? " on" : "") + '" data-action="set-sec" data-s="' + x[0] + '">' + icon(x[1]) + "<span>" + T(x[2]) + "</span></button>";
-  });
-  var card = cards[cur], head = $(".card-head", card), title = T(SET_SECS[cur][2]);
-  if (head) head.parentNode.removeChild(head);
-  return '<div class="settings v2">' + pageHead(T("settings"), T("sub_settings")) + '<div class="set-layout"><nav class="set-nav">' + nav + '</nav><section class="set-pane"><div class="sp-head"><h2>' + esc(title) + "</h2><p>" + T("set_d_" + SET_SECS[cur][0]) + "</p></div>" + card.innerHTML + "</section></div>" +
-    '<p class="small muted" style="text-align:center;margin-top:18px">Estudio v' + APP_VERSION + '</p></div>';
-};
 
 // ===================== modo reloj =====================
 // The clock mode lives in clock.js (CLOCK).
@@ -521,43 +353,6 @@ MUSIC.hooks.onRender = render;
 
 // ===================== render =====================
 var NAV = { inicio: "nav_home", foco: "nav_focus", tareas: "nav_tasks", calendario: "nav_cal", proyectos: "nav_projects", notas: "nav_notes", pizarra: "nav_board", habitos: "nav_habits", ajustes: "nav_settings", mas: "nav_more" };
-// Profile photo (#17): the setting item says which file and version; this device keeps a
-// small copy so it shows offline. Only the account's own user can read the file.
-function avatarCache() { try { return JSON.parse(LS.getItem("es.avatar") || "null"); } catch (e) { return null; } }
-function avatarInner() {
-  var c = avatarCache(), ref = Sync.session ? S().avatar : "";
-  if (ref && c && c.ref === ref && /^data:image\/(webp|jpeg|png);base64,/.test(c.src)) return '<img src="' + c.src + '" alt="">';
-  return Sync.session ? esc(initial()) : icon("user");
-}
-var avatarLoading = "";
-function ensureAvatar() {
-  var ref = Sync.session ? S().avatar : "", c = avatarCache();
-  if (!ref) { if (c) { LS.removeItem("es.avatar"); chrome(); } return; }
-  if ((c && c.ref === ref) || avatarLoading === ref) return;
-  avatarLoading = ref;
-  Sync.avatarData(ref.split("#")[0]).then(function (src) {
-    LS.setItem("es.avatar", JSON.stringify({ ref: ref, src: src })); chrome(); if (appOn) render();
-  }).catch(function (e) { console.warn("avatar", e); }).then(function () { avatarLoading = ""; });
-}
-function handle() { var u = Sync.session && S().username; return u ? "@" + u : ""; }
-// Square crop, 256 px, WebP when the browser can make it.
-function shrinkPhoto(file) {
-  return new Promise(function (ok, no) {
-    var url = URL.createObjectURL(file), img = new Image();
-    img.onload = function () {
-      var n = Math.min(img.naturalWidth, img.naturalHeight), c = document.createElement("canvas"); c.width = c.height = 256;
-      c.getContext("2d").drawImage(img, (img.naturalWidth - n) / 2, (img.naturalHeight - n) / 2, n, n, 0, 0, 256, 256);
-      URL.revokeObjectURL(url);
-      c.toBlob(function (b) {
-        if (b && b.type === "image/webp") return ok({ blob: b, src: c.toDataURL("image/webp", 0.85) });
-        c.toBlob(function (j) { j ? ok({ blob: j, src: c.toDataURL("image/jpeg", 0.85) }) : no(new Error("encode")); }, "image/jpeg", 0.85);
-      }, "image/webp", 0.85);
-    };
-    img.onerror = function () { URL.revokeObjectURL(url); no(new Error("decode")); };
-    img.src = url;
-  });
-}
-function initial() { var n = userName() || (Sync.session ? Sync.session.user.email : ""); return n ? n.trim().charAt(0).toUpperCase() : "?"; }
 function chrome() {
   $$("[data-route]").forEach(function (a) { var r = a.getAttribute("data-route"), lb = $(".lb", a); if (lb) lb.textContent = T(NAV[r]); a.setAttribute("aria-label", T(NAV[r])); });
   applyMode(); sideTitles();
@@ -1442,29 +1237,6 @@ document.addEventListener("click", function (e) {
       Sync.recover(fe).then(function () { renderAuth("in", { t: T("check_email"), b: T("reset_sent") }); }).catch(function (err) { toast(err.message, 4500); }); break;
     case "guest": LS.setItem("es.guest", "1"); showApp(); break;
     case "show-auth": LS.removeItem("es.guest"); showAuth("in"); break;
-    case "save-pw":
-      var np = $("#npw").value; if (np.length < 8) { toast(T("t_cred")); return; }
-      Sync.setPassword(np).then(function () { closeModal(); toast(T("pw_changed")); }).catch(function (err) { toast(err.message, 4500); }); break;
-    case "delete-account":
-      openModal('<h2>' + T("del_acct_q") + '</h2><p class="lead">' + T("del_acct_b", { m: "<b>" + esc(methodName((Sync.session && Sync.session.method) || "email")) + "</b>" }) + '</p><label class="f" for="delWord">' + T("del_acct_type", { w: "<b>" + T("del_acct_word") + "</b>" }) + '</label>' +
-        '<input id="delWord" autocomplete="off" autocapitalize="characters" spellcheck="false">' +
-        '<div class="modal-foot"><button class="btn" data-action="close">' + T("cancel") + '</button><span class="spacer"></span><button class="btn danger-solid" id="delGo" data-action="delete-account-go" disabled>' + icon("trash") + T("del_acct") + "</button></div>");
-      break;
-    case "delete-account-go":
-      if (($("#delWord").value || "").trim().toUpperCase() !== T("del_acct_word").toUpperCase()) return;
-      el.disabled = true; el.textContent = T("del_acct_busy");
-      Sync.deleteAccount().then(function () {
-        closeModal(); Timer.st = { mode: "focus", running: false, endAt: 0, left: 0, count: 0, taskId: "" };
-        showAuth("in"); toast(T("del_acct_done"), 5000);
-      }).catch(function () { el.disabled = false; el.innerHTML = icon("trash") + T("del_acct"); toast(T("del_acct_err"), 5000); });
-      break;
-    case "logout":
-      if (!confirmed(el, T("t_logout"), T("logout"), false)) return;
-      Sync.run().then(function () {
-        // Never drop edits the cloud has not received (offline, or the push failed).
-        if (Object.keys(Store.dirty).length) { toast(T("sign_out_pending"), 5000); return; }
-        Sync.signOut(); Store.clear(); LS.removeItem("es.owner"); Timer.st = { mode: "focus", running: false, endAt: 0, left: 0, count: 0, taskId: "" }; showAuth("in");
-      }); break;
     // generales
     case "aod": aodEnter(); break;
     case "fullscreen": toggleFullscreen(); break;
@@ -1484,51 +1256,13 @@ document.addEventListener("click", function (e) {
     case "rain": Lofi.setRain(!Lofi.rain); musicUI(); break;
     case "tip-x": LS.setItem("es.tip." + el.getAttribute("data-k"), "1"); var tp = el.closest(".tip"); if (tp) tp.remove(); break;
     case "lang": I18N.set(el.getAttribute("data-l")); if (appOn) { setS({ lang: I18N.lang }); Sync.setLang(I18N.lang); chrome(); render(); } else if (!$("#landing").classList.contains("hidden")) renderLanding(); else renderAuth(authMode); break;
-    case "theme": LS.setItem("es.theme", el.getAttribute("data-t")); setS({ theme: el.getAttribute("data-t") }); applyTheme(); render(); break;
-    case "set-sec": setSec = el.getAttribute("data-s"); LS.setItem("es.setsec", setSec); render(); break;
-    case "set-mode": setS({ mode: el.getAttribute("data-m") }); applyMode(); render(); toast(T("mode_set", { m: T("mode_" + el.getAttribute("data-m")) })); break;
-    case "set-bg": LS.setItem("es.bg", el.getAttribute("data-b")); setS({ bg: el.getAttribute("data-b") }); applyBg(); render(); break;
-    case "set-accent": LS.setItem("es.accent", el.getAttribute("data-a")); setS({ accent: el.getAttribute("data-a") }); applyBg(); render(); break;
-    case "avatar-remove":
-      el.disabled = true;
-      Sync.removeAvatar().then(function () { setS({ avatar: "" }); LS.removeItem("es.avatar"); chrome(); render(); toast(T("photo_removed")); })
-        .catch(function () { el.disabled = false; toast(T("photo_err")); });
-      break;
-    case "start": Timer.start(); break;
-    case "pause": Timer.pause(); break;
-    case "reset": Timer.reset(); break;
-    case "skip": Timer.skip(); break;
-    case "mode": Timer.setMode(el.getAttribute("data-m")); break;
     case "prio": pickSeg(el); break;
     case "color": el.parentNode.setAttribute("data-color", el.getAttribute("data-c")); pickSeg(el); break;
     case "icon": $("#hIcon").setAttribute("data-icon", el.getAttribute("data-i")); pickSeg(el); break;
     case "close": closeModal(); break;
-    case "sync-now": Sync.run().then(function () { toast(T("t_synced")); }); break;
-    case "notif": if ("Notification" in window) Notification.requestPermission().then(function (p) { toast(p === "granted" ? T("t_notif_on") : T("t_notif_off")); }); else toast(T("t_notif_na")); break;
-    case "export": download("estudio-backup-" + dkey() + ".json", JSON.stringify(Store.items), "application/json"); break;
   }
 });
-document.addEventListener("change", function (e) {
-  var el = e.target;
-  if (el.getAttribute("data-action") === "pick-task") { Timer.st.taskId = el.value; Timer.save(); render(); return; }
-  if (el.getAttribute("data-action") === "import" && el.files[0]) {
-    var rd = new FileReader();
-    rd.onload = function () {
-      try {
-        var data = JSON.parse(rd.result), n = 0;
-        Object.keys(data).forEach(function (k) { var x = data[k]; if (x && x.id && x.kind) { var cur = Store.items[x.id]; if (cur && cur.kind === "task" && cur.data.done) { x.data.done = true; x.data.doneAt = cur.data.doneAt; } Store.items[x.id] = x; Store.dirty[x.id] = 1; n++; } });
-        Store.save(); Sync.soon(); render(); toast(T("t_imported", { n: n }));
-      } catch (err) { toast(T("t_bad_file")); }
-    };
-    rd.readAsText(el.files[0]); return;
-  }
-  var k = el.getAttribute("data-set"); if (!k) return;
-  var v = el.type === "checkbox" ? el.checked : el.getAttribute("data-num") ? +el.value : el.type === "number" ? Math.max(1, Math.min(180, parseInt(el.value, 10) || DEFAULTS[k])) : el.value.trim();
-  var ch = {}; ch[k] = v; setS(ch);
-  if (!Timer.st.running && ["focus", "short", "long"].indexOf(k) >= 0) { Timer.st.left = 0; Timer.save(); }
-  if (k === "name") chrome();
-  toast(T("t_saved"), 1200);
-});
+document.addEventListener("change", function (e) { if (e.target.getAttribute("data-action") === "pick-task") { Timer.st.taskId = e.target.value; Timer.save(); render(); } });
 document.addEventListener("input", function (e) { if (e.target.getAttribute("data-action") === "vol") setVol(+e.target.value); });
 $("#modal").addEventListener("click", function (e) { if (e.target.id === "modal") closeModal(); });
 document.addEventListener("keydown", function (e) {
@@ -1541,45 +1275,6 @@ document.addEventListener("keydown", function (e) {
 window.addEventListener("hashchange", render);
 // Reminders when Estudio is closed (#41).
 Sync.push.changed = function () { if (appOn) render(); };
-document.addEventListener("change", function (e) {
-  if (e.target.id !== "pushToggle") return;
-  var box = e.target, want = box.checked;
-  box.disabled = true;
-  (want ? Sync.push.enable() : Sync.push.disable()).then(function () {
-    toast(T(want ? "push_on" : "push_off"));
-  }).catch(function (err) {
-    box.checked = !want;
-    var m = err && err.message;
-    toast(T(m === "denied" ? "t_notif_off" : m === "push_service" ? "push_service" : "push_err"), m === "push_service" ? 7000 : undefined);
-  }).then(function () { box.disabled = false; });
-});
-// Profile photo and username (#17).
-document.addEventListener("change", function (e) {
-  if (e.target.id !== "avatarFile" || !e.target.files[0]) return;
-  var file = e.target.files[0]; e.target.value = "";
-  if (!/^image\//.test(file.type) || file.size > 15 * 1024 * 1024) { toast(T("photo_err")); return; }
-  toast(T("saving"));
-  var shot;
-  shrinkPhoto(file).then(function (r) { shot = r; return Sync.uploadAvatar(r.blob); }).then(function (path) {
-    var ref = path + "#" + Date.now();
-    LS.setItem("es.avatar", JSON.stringify({ ref: ref, src: shot.src }));
-    setS({ avatar: ref }); chrome(); render(); toast(T("photo_saved"));
-  }).catch(function (err) { console.warn("avatar", err); toast(T("photo_err")); });
-});
-document.addEventListener("submit", function (e) {
-  if (e.target.id !== "unameForm") return;
-  e.preventDefault();
-  var input = $("#unameIn"), msg = $("#unameMsg"), btn = $("button", e.target);
-  var name = input.value.trim().replace(/^@/, "").toLowerCase();
-  input.value = name;
-  function say(k, bad) { msg.textContent = T(k); msg.classList.toggle("bad", !!bad); }
-  if (!/^[a-z0-9_]{3,20}$/.test(name)) { say("username_invalid", true); return; }
-  if (name === S().username) { say("username_saved"); return; }
-  btn.disabled = true; say("saving");
-  Sync.setUsername(name).then(function () { setS({ username: name }); chrome(); say("username_saved"); })
-    .catch(function (err) { say(err.code === "taken" ? "username_taken" : err.code === "invalid" ? "username_reserved" : "username_err", true); })
-    .then(function () { btn.disabled = false; });
-});
 document.addEventListener("visibilitychange", function () { if (!document.hidden && appOn) { Timer.tick(); Sync.run(); if (CLOCK.on()) requestWake(); render(); } });
 window.addEventListener("online", function () { Sync.run(); });
 

@@ -82,7 +82,6 @@ const actions = {
   },
 };
 
-
 const HabitsFeature = { views, actions };
 
 export { HabitsFeature };
