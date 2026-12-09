@@ -29,6 +29,14 @@ class AppContainer(app: Application) {
     }
 
     suspend fun signOut(): Boolean = signOutCoordinator.signOut()
+
+    /** Same background cleanup as sign-out, plus the Bit chat kept on this phone. */
+    suspend fun deleteAccount(): Boolean =
+        SignOutCoordinator(repository::deleteAccount) {
+            focus.reset()
+            lofi.pause()
+            bitChat.clear()
+        }.signOut()
 }
 
 internal class SignOutCoordinator(

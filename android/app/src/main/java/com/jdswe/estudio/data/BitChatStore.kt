@@ -18,6 +18,8 @@ class BitChatStore(private val prefs: SharedPreferences) {
         runCatching { json.decodeFromString<List<ChatMessage>>(prefs.getString("messages", null) ?: "[]") }
             .getOrDefault(emptyList())
 
+    fun clear() = prefs.edit { clear() }
+
     fun save(messages: List<ChatMessage>) {
         prefs.edit { putString("messages", json.encodeToString(messages.takeLast(80))) }
     }

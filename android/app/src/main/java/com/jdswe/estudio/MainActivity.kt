@@ -51,7 +51,7 @@ class MainActivity : ComponentActivity() {
         val repo = container.repository
         setContent {
             EstudioTheme(dark = themeChoice.isDark(isSystemInDarkTheme())) {
-                EstudioRoot(repo, container.focus, themeChoice, ::changeTheme, container::signOut, oauth) { oauth = null }
+                EstudioRoot(repo, container.focus, themeChoice, ::changeTheme, container::signOut, container::deleteAccount, oauth) { oauth = null }
             }
         }
     }

@@ -219,4 +219,12 @@
     <string name="method_linked">Métodos vinculados</string>
     <string name="method_email">E-mail</string>
     <string name="method_note">Todos os métodos desta lista abrem esta mesma conta com seu e-mail. Seus dados são privados desta conta.</string>
+    <string name="del_acct">Excluir conta</string>
+    <string name="del_acct_d">Exclui para sempre sua conta e tudo o que foi sincronizado.</string>
+    <string name="del_acct_q">Excluir sua conta?</string>
+    <string name="del_acct_b">Suas tarefas, notas, calendário, hábitos, conversas com o Bit e configurações serão apagados da nuvem e deste celular, e nenhum método de login (e-mail, Google, GitHub) funcionará mais. Não pode ser desfeito.</string>
+    <string name="del_acct_type">Digite %1$s para confirmar</string>
+    <string name="del_acct_word">EXCLUIR</string>
+    <string name="del_acct_busy">Excluindo…</string>
+    <string name="del_acct_err">Não foi possível excluir a conta. Verifique a conexão e tente de novo.</string>
 </resources>

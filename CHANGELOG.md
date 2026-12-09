@@ -4,6 +4,9 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Added
+- Delete account from Settings on web and Android: a typed confirmation word, a server function that deletes the account, its synced data and every sign-in method, then the device is cleared (#26)
+
 ### Fixed
 - The note editor shows "Saving…" while an edit waits to be written, instead of an earlier "Saved"; this also removes a flaky end-to-end test (#170)
 

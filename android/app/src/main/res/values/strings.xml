@@ -220,4 +220,12 @@
     <string name="method_linked">Linked methods</string>
     <string name="method_email">Email</string>
     <string name="method_note">Every method on this list opens this same account with your email. Your data is private to this account.</string>
+    <string name="del_acct">Delete account</string>
+    <string name="del_acct_d">Permanently delete your account and everything synced to it.</string>
+    <string name="del_acct_q">Delete your account?</string>
+    <string name="del_acct_b">Your tasks, notes, calendar, habits, Bit chats and settings will be deleted from the cloud and this phone, and every sign-in method (email, Google, GitHub) stops working. This cannot be undone.</string>
+    <string name="del_acct_type">Type %1$s to confirm</string>
+    <string name="del_acct_word">DELETE</string>
+    <string name="del_acct_busy">Deleting…</string>
+    <string name="del_acct_err">Couldn\'t delete the account. Check your connection and try again.</string>
 </resources>

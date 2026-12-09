@@ -89,4 +89,24 @@ class SignOutTest {
         assertTrue(runCatching { repo.signIn("other", "password") }.exceptionOrNull() is PendingAccountEditsException)
         verify(dao, never()).clear()
     }
+
+    @Test fun deleteAccountClearsThePhoneOnlyAfterTheServerConfirms() = runTest {
+        val repo = repository()
+        val fresh = session.copy(expiresAt = System.currentTimeMillis() + 3_600_000)
+        `when`(store.current()).thenReturn(fresh)
+        assertTrue(repo.deleteAccount())
+        verify(api).deleteAccount("access")
+        verify(dao).clear()
+        verify(store).clear()
+    }
+
+    @Test fun deleteAccountFailureKeepsEverything() = runTest {
+        val repo = repository()
+        val fresh = session.copy(expiresAt = System.currentTimeMillis() + 3_600_000)
+        `when`(store.current()).thenReturn(fresh)
+        `when`(api.deleteAccount("access")).thenThrow(IllegalStateException("server refused"))
+        assertFalse(repo.deleteAccount())
+        verify(dao, never()).clear()
+        verify(store, never()).clear()
+    }
 }

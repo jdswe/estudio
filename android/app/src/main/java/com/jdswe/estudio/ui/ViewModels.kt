@@ -177,7 +177,11 @@ class AuthViewModel(private val repo: Repository) : ViewModel() {
 }
 
 /** Everything the signed-in screens read, plus the write actions they need. */
-class MainViewModel(private val repo: Repository, private val signOutAction: suspend () -> Boolean) : ViewModel() {
+class MainViewModel(
+    private val repo: Repository,
+    private val signOutAction: suspend () -> Boolean,
+    private val deleteAccountAction: suspend () -> Boolean = { false },
+) : ViewModel() {
     private fun <T> stateOf(flow: Flow<T>, initial: T): StateFlow<T> =
         flow.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), initial)
 
@@ -250,6 +254,14 @@ class MainViewModel(private val repo: Repository, private val signOutAction: sus
 
     fun signOut() = viewModelScope.launch {
         _signOutBlocked.value = !signOutAction()
+    }
+
+    private val _deleting = MutableStateFlow(DeleteState.Idle)
+    val deleting = _deleting.asStateFlow()
+
+    fun deleteAccount() = viewModelScope.launch {
+        _deleting.value = DeleteState.Running
+        _deleting.value = if (deleteAccountAction()) DeleteState.Idle else DeleteState.Failed
     }
 }
 
@@ -490,3 +502,5 @@ class ProjectsViewModel(private val repo: Repository) : ViewModel() {
         _openId.value = null
     }
 }
+
+enum class DeleteState { Idle, Running, Failed }
