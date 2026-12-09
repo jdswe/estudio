@@ -212,7 +212,6 @@
     <string name="auth_google">Google</string>
     <string name="auth_github">GitHub</string>
     <string name="auth_provider_soon">Em desenvolvimento</string>
-    <string name="legal_consent">Ao continuar, você aceita os {terms} e a {privacy}.</string>
     <string name="legal_terms_full">Termos de uso</string>
     <string name="legal_privacy_full">Política de privacidade</string>
     <string name="method_current">Conta</string>
