@@ -98,6 +98,7 @@ fun EstudioRoot(
     theme: ThemeChoice = ThemeChoice.System,
     onTheme: (ThemeChoice) -> Unit = {},
     onSignOut: suspend () -> Boolean,
+    onDeleteAccount: suspend () -> Boolean = { false },
     oauth: OAuthCallback? = null,
     onOAuthDone: () -> Unit = {},
 ) {
@@ -113,7 +114,7 @@ fun EstudioRoot(
             when {
                 session == LOADING -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                 session == null || form.busy -> LoginScreen(auth, signedIn = session != null)
-                else -> MainScreen(viewModel(factory = viewModelFactory { initializer { MainViewModel(repo, onSignOut) } }), repo, focus, theme, onTheme)
+                else -> MainScreen(viewModel(factory = viewModelFactory { initializer { MainViewModel(repo, onSignOut, onDeleteAccount) } }), repo, focus, theme, onTheme)
             }
         }
         if (welcome) WelcomeOverlay { welcome = false }

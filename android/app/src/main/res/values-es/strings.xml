@@ -219,4 +219,12 @@
     <string name="method_linked">Métodos vinculados</string>
     <string name="method_email">Correo</string>
     <string name="method_note">Todos los métodos de esta lista abren esta misma cuenta con tu correo. Tus datos son privados de esta cuenta.</string>
+    <string name="del_acct">Eliminar cuenta</string>
+    <string name="del_acct_d">Borra para siempre tu cuenta y todo lo sincronizado.</string>
+    <string name="del_acct_q">¿Eliminar tu cuenta?</string>
+    <string name="del_acct_b">Tus tareas, notas, calendario, hábitos, chats con Bit y ajustes se borrarán de la nube y de este teléfono, y ningún método de inicio de sesión (correo, Google, GitHub) volverá a funcionar. No se puede deshacer.</string>
+    <string name="del_acct_type">Escribe %1$s para confirmar</string>
+    <string name="del_acct_word">ELIMINAR</string>
+    <string name="del_acct_busy">Eliminando…</string>
+    <string name="del_acct_err">No se pudo eliminar la cuenta. Revisa tu conexión e inténtalo de nuevo.</string>
 </resources>

@@ -107,6 +107,20 @@
         .then(function () { return "login"; })
         .catch(function (e) { setTimeout(function () { UI.toast(e && e.code === "pending_owner" ? e.message : T("auth_err"), 5000); }, 300); return "error"; });
     },
+    // Deletes the account and all its synced data on the server (#26). Needs a fresh token.
+    deleteAccount: function () {
+      var self = this;
+      return this.refresh().then(function () {
+        return fetch(CFG.supabaseUrl + "/functions/v1/delete-account", { method: "POST", headers: self.headers(true), body: JSON.stringify({ confirm: "DELETE" }) });
+      }).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.deleted) throw new Error(j.error || "Error " + r.status); });
+      }).then(function () {
+        // The server already revoked every session; only local state is left to clear.
+        self.session = null; LS.removeItem("es.session"); LS.removeItem("es.owner"); self.lastPull = "1970-01-01T00:00:00Z"; self.setDot("");
+        Store.clear();
+        Object.keys(LS).forEach(function (k) { if (k.indexOf("es.reconciled.") === 0) LS.removeItem(k); });
+      });
+    },
     signOut: function () {
       if (this.session) fetch(CFG.supabaseUrl + "/auth/v1/logout", { method: "POST", headers: this.headers(true) }).catch(function () { });
       this.session = null; LS.removeItem("es.session"); this.lastPull = "1970-01-01T00:00:00Z"; this.setDot("");
