@@ -54,9 +54,11 @@ private val Light = lightColorScheme(
 )
 
 @Composable
-fun EstudioTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
+fun EstudioTheme(dark: Boolean = isSystemInDarkTheme(), accent: Accent = Accent.Violet, content: @Composable () -> Unit) {
+    val base = if (dark) Dark else Light
+    val c = accentColors(accent, dark, base.background)
     MaterialTheme(
-        colorScheme = if (dark) Dark else Light,
+        colorScheme = base.copy(primary = c.primary, onPrimary = c.onPrimary, primaryContainer = c.container, onPrimaryContainer = c.onContainer),
         shapes = Shapes(
             small = RoundedCornerShape(10.dp),
             medium = RoundedCornerShape(14.dp),

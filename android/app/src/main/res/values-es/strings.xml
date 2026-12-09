@@ -248,4 +248,15 @@
     <string name="reminder_due_today">Vence hoy</string>
     <string name="reminder_setting">Recordarme con Estudio cerrado</string>
     <string name="reminder_setting_hint">Clases y entregas, con los tiempos configurados en la web. Funciona sin conexión.</string>
+    <string name="accent">Color de acento</string>
+    <string name="background">Fondo</string>
+    <string name="bg_plain">Liso</string>
+    <string name="bg_grid">Plano técnico</string>
+    <string name="bg_dots">Puntos</string>
+    <string name="accent_violet">Violeta</string>
+    <string name="accent_blue">Azul</string>
+    <string name="accent_teal">Turquesa</string>
+    <string name="accent_green">Verde</string>
+    <string name="accent_orange">Naranja</string>
+    <string name="accent_pink">Rosa</string>
 </resources>

@@ -4,7 +4,11 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Fixed
+- Live sync on the web now connects in Chrome and Edge: the page's security policy blocked the Realtime socket, so changes only arrived with the periodic sync (#206)
+
 ### Added
+- Android: pick the same accent colors and backgrounds as on the web (Account → Preferences). The choice applies right away, survives restarts and follows your account to your other devices; in light mode each accent uses a darker shade so text stays readable (#85)
 - Class and deadline reminders when Estudio is closed (#41). On Android they are scheduled on the phone (works offline, survives restarts); on the web, turn on "Remind me when Estudio is closed" in Settings → Notifications and the reminders arrive as notifications even with the tab closed. Lead times come from your settings, each reminder arrives once, and signing out or deleting the account stops them.
 - Profile photo and unique username, on web and Android. The photo is resized on your device, stored privately (only your account can read it) and shown in the menu, header and Bit chat; the username is 3 to 20 lowercase letters, numbers or _ and no two accounts can share it. Deleting an account removes both (#17)
 - The Bit conversation and the look (theme, accent, background) follow your account: sign in on another device and continue where you left off; clearing the chat on one device clears it on the others. Only the visible conversation syncs; attached files stay on the device (#36)
