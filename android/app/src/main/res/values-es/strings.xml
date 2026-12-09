@@ -206,12 +206,10 @@
     </plurals>
     <string name="language">Idioma</string>
     <string name="files_diagram_start_end">Inicio / fin</string>
-    <string name="auth_new_here">¿Nuevo en Estudio?</string>
-    <string name="auth_create_link">Crea una cuenta</string>
-    <string name="auth_have_account">¿Ya tienes cuenta?</string>
     <string name="auth_or">o</string>
-    <string name="auth_continue_google">Continuar con Google</string>
-    <string name="auth_continue_github">Continuar con GitHub</string>
     <string name="auth_join_title">Crea tu cuenta</string>
     <string name="auth_join_head">Planifica, concéntrate y sigue tu estudio, con Bit a tu lado.</string>
+    <string name="auth_google">Google</string>
+    <string name="auth_github">GitHub</string>
+    <string name="auth_provider_soon">En desarrollo</string>
 </resources>

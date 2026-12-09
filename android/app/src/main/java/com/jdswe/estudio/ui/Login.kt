@@ -134,6 +134,18 @@ fun LoginScreen(vm: AuthViewModel, signedIn: Boolean) {
                             )
                             PrimaryAction(R.string.auth_back, busy = false) { vm.select(AuthMode.SignIn) }
                         } else {
+                            // Same order as the web form: mode tabs, providers side by side, "or", then the fields.
+                            if (state.mode != AuthMode.Recover) {
+                                AuthModeSelector(state.mode, enabled = !state.busy, onSelect = vm::select)
+                                val open: (String) -> Unit = { url -> context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) }
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    OAuthButton(R.string.auth_google, R.drawable.ic_google, "google" in state.providers,
+                                        state.busy, Modifier.weight(1f), colorful = true) { vm.oauth("google", open) }
+                                    OAuthButton(R.string.auth_github, R.drawable.ic_github, "github" in state.providers,
+                                        state.busy, Modifier.weight(1f)) { vm.oauth("github", open) }
+                                }
+                                OrDivider()
+                            }
                             if (state.mode == AuthMode.SignUp) {
                                 AuthField(
                                     name, { name = it; vm.edit() }, R.string.auth_name, Icons.Outlined.Person,
@@ -181,14 +193,7 @@ fun LoginScreen(vm: AuthViewModel, signedIn: Boolean) {
                                 ) { Text(stringResource(R.string.auth_forgot)) }
                             }
                             PrimaryAction(action, busy = state.busy, onClick = submit)
-                            ModeSwitch(state.mode, enabled = !state.busy, onSelect = vm::select)
-                            val enabledProviders = listOf("google", "github").filter { it in state.providers }
-                            if (state.mode != AuthMode.Recover && enabledProviders.isNotEmpty()) {
-                                OrDivider()
-                                val open: (String) -> Unit = { url -> context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) }
-                                if ("google" in enabledProviders) OAuthButton(R.string.auth_continue_google, R.drawable.ic_google, state.busy, colorful = true) { vm.oauth("google", open) }
-                                if ("github" in enabledProviders) OAuthButton(R.string.auth_continue_github, R.drawable.ic_github, state.busy) { vm.oauth("github", open) }
-                            }
+                            if (state.mode == AuthMode.Recover) ModeSwitch(state.mode, enabled = !state.busy, onSelect = vm::select)
                         }
                     }
                 }
@@ -224,19 +229,11 @@ private fun PrimaryAction(label: Int, busy: Boolean, onClick: () -> Unit) {
     }
 }
 
-/** Switching mode is secondary: a sentence with a link, not a second set of tabs. */
 @Composable
 private fun ModeSwitch(mode: AuthMode, enabled: Boolean, onSelect: (AuthMode) -> Unit) {
-    val (prompt, link, target) = when (mode) {
-        AuthMode.SignIn -> Triple(R.string.auth_new_here, R.string.auth_create_link, AuthMode.SignUp)
-        AuthMode.SignUp -> Triple(R.string.auth_have_account, R.string.sign_in, AuthMode.SignIn)
-        AuthMode.Recover -> Triple(null, R.string.auth_back, AuthMode.SignIn)
-    }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-        if (prompt != null) Text(stringResource(prompt), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-        TextButton({ onSelect(target) }, Modifier.heightIn(min = 48.dp), enabled = enabled) {
-            Text(stringResource(link), fontWeight = FontWeight.SemiBold)
-        }
+    if (mode != AuthMode.Recover) return
+    TextButton({ onSelect(AuthMode.SignIn) }, Modifier.fillMaxWidth().heightIn(min = 48.dp), enabled = enabled) {
+        Text(stringResource(R.string.auth_back), fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -249,16 +246,43 @@ private fun OrDivider() {
     }
 }
 
+/** Like the web: always visible, disabled with "In development" until the provider is enabled in Supabase. */
 @Composable
-private fun OAuthButton(label: Int, icon: Int, busy: Boolean, colorful: Boolean = false, onClick: () -> Unit) {
+private fun OAuthButton(
+    label: Int, icon: Int, enabled: Boolean, busy: Boolean, modifier: Modifier = Modifier,
+    colorful: Boolean = false, onClick: () -> Unit,
+) {
     OutlinedButton(
-        onClick, Modifier.fillMaxWidth().heightIn(min = 52.dp), enabled = !busy,
-        shape = RoundedCornerShape(16.dp),
+        onClick, modifier.heightIn(min = 52.dp), enabled = enabled && !busy,
+        shape = RoundedCornerShape(12.dp),
+        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+        // Keep the card readable while disabled, as the web does (.auth-provider:disabled has opacity .84).
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+            disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.84f),
+        ),
     ) {
         Icon(painterResource(icon), null, Modifier.size(20.dp),
             tint = if (colorful) Color.Unspecified else LocalContentColor.current)
-        Spacer(Modifier.width(10.dp))
-        Text(stringResource(label), fontWeight = FontWeight.Medium, maxLines = 1)
+        Spacer(Modifier.width(8.dp))
+        Column {
+            Text(stringResource(label), fontWeight = FontWeight.Medium, maxLines = 1)
+            if (!enabled) {
+                // Pill badge, as on the web.
+                val accent = MaterialTheme.colorScheme.primary
+                Text(
+                    stringResource(R.string.auth_provider_soon),
+                    Modifier.padding(top = 2.dp).clip(CircleShape)
+                        .background(accent.copy(alpha = 0.12f))
+                        .border(1.dp, accent.copy(alpha = 0.45f), CircleShape)
+                        .padding(horizontal = 7.dp, vertical = 1.dp),
+                    fontSize = 9.sp, fontWeight = FontWeight.SemiBold, color = accent, maxLines = 1,
+                )
+            }
+        }
     }
 }
 
@@ -336,6 +360,39 @@ private fun LanguageSelector(
                         fontSize = 10.sp,
                     )
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AuthModeSelector(mode: AuthMode, enabled: Boolean, onSelect: (AuthMode) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+            .background(colors.surfaceVariant.copy(alpha = 0.82f))
+            .padding(4.dp)
+            .selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        listOf(AuthMode.SignIn to R.string.sign_in, AuthMode.SignUp to R.string.auth_create).forEach { (item, label) ->
+            val selected = item == mode
+            Box(
+                Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(14.dp))
+                    .background(if (selected) colors.surface else Color.Transparent)
+                    .then(if (selected) Modifier.border(1.dp, colors.outlineVariant.copy(alpha = 0.7f), RoundedCornerShape(14.dp)) else Modifier)
+                    .selectable(selected, enabled = enabled, role = Role.Tab) { onSelect(item) }
+                    .padding(horizontal = 8.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    stringResource(label),
+                    color = if (selected) colors.onSurface else colors.onSurfaceVariant,
+                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                    fontSize = 14.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }

@@ -5,7 +5,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 ## [Unreleased]
 
 ### Changed
-- Android sign-in redesigned: one composition with a large Bit, the form anchored within thumb reach, one primary action, mode switch as a link, and Google/GitHub shown only when enabled (#161)
+- Android sign-in redesigned: one composition with a large Bit, the form anchored within thumb reach, and the same form as the web: Sign in / Create account tabs, Google and GitHub side by side (marked "In development" until enabled), "or" divider (#161)
 
 ### Fixed
 - Android lofi: the vinyl crackle fired on half the samples and drowned the music in hiss; piano now an octave up with the same filters as the web so phone speakers can play it (#157)
