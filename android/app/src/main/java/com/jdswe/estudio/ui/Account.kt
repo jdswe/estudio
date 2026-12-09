@@ -1,5 +1,9 @@
 package com.jdswe.estudio.ui
 
+import androidx.compose.material.icons.outlined.Wallpaper
+import androidx.compose.material.icons.outlined.Brush
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.platform.testTag
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
@@ -162,6 +166,10 @@ fun AccountScreen(vm: MainViewModel, theme: ThemeChoice = ThemeChoice.System, on
                     }
                 }
             }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            AccentPicker()
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            BackdropPicker()
         }
 
         val (syncLabel, syncColor) = when (sync) {
@@ -245,6 +253,70 @@ private fun ProfileHeader(name: String, email: String, backdrop: ProfileBackdrop
         }
     }
 }
+
+/** The web's accent colors (#85); the whole app recolors as soon as one is picked. */
+@Composable
+private fun AccentPicker() {
+    val look = com.jdswe.estudio.ui.theme.LocalAppearance.current
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    PreferenceBlock(Icons.Outlined.Brush, R.string.accent) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            com.jdswe.estudio.ui.theme.Accent.entries.forEach { a ->
+                val color = if (dark) a.dark else a.light
+                val selected = a == look.accent
+                val name = stringResource(accentNames.getValue(a))
+                Box(
+                    Modifier.size(40.dp).clip(CircleShape)
+                        .border(if (selected) 3.dp else 0.dp, MaterialTheme.colorScheme.onSurface, CircleShape)
+                        .padding(if (selected) 5.dp else 0.dp).clip(CircleShape).background(color)
+                        .selectable(selected = selected, role = androidx.compose.ui.semantics.Role.RadioButton) { look.setAccent(a) }
+                        .semantics { contentDescription = name }
+                        .testTag("accent-${a.key}"),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (selected) Icon(Icons.Outlined.Check, null, Modifier.size(16.dp), tint = com.jdswe.estudio.ui.theme.readableOn(color))
+                }
+            }
+        }
+    }
+}
+
+/** Plain, blueprint grid or dots, previewed with the current accent (#85). */
+@Composable
+private fun BackdropPicker() {
+    val look = com.jdswe.estudio.ui.theme.LocalAppearance.current
+    PreferenceBlock(Icons.Outlined.Wallpaper, R.string.background) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            com.jdswe.estudio.ui.theme.Backdrop.entries.forEach { b ->
+                val selected = b == look.backdrop
+                val shape = RoundedCornerShape(14.dp)
+                Column(
+                    Modifier.weight(1f).clip(shape)
+                        .border(if (selected) 2.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant, shape)
+                        .selectable(selected = selected, role = androidx.compose.ui.semantics.Role.RadioButton) { look.setBackdrop(b) }
+                        .testTag("bg-${b.key}"),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Box(Modifier.fillMaxWidth().height(54.dp).background(MaterialTheme.colorScheme.background)) {
+                        AppBackdrop(Modifier.matchParentSize(), b)
+                    }
+                    Text(stringResource(backdropNames.getValue(b)), Modifier.padding(vertical = 7.dp), fontSize = 12.sp,
+                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal)
+                }
+            }
+        }
+    }
+}
+
+private val accentNames = mapOf(
+    com.jdswe.estudio.ui.theme.Accent.Violet to R.string.accent_violet, com.jdswe.estudio.ui.theme.Accent.Blue to R.string.accent_blue,
+    com.jdswe.estudio.ui.theme.Accent.Teal to R.string.accent_teal, com.jdswe.estudio.ui.theme.Accent.Green to R.string.accent_green,
+    com.jdswe.estudio.ui.theme.Accent.Orange to R.string.accent_orange, com.jdswe.estudio.ui.theme.Accent.Pink to R.string.accent_pink,
+)
+private val backdropNames = mapOf(
+    com.jdswe.estudio.ui.theme.Backdrop.Plain to R.string.bg_plain, com.jdswe.estudio.ui.theme.Backdrop.Grid to R.string.bg_grid,
+    com.jdswe.estudio.ui.theme.Backdrop.Dots to R.string.bg_dots,
+)
 
 /** Reminders when Estudio is closed (#41); asks for the notification permission when needed. */
 @Composable

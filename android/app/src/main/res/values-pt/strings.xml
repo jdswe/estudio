@@ -248,4 +248,15 @@
     <string name="reminder_due_today">Vence hoje</string>
     <string name="reminder_setting">Lembrar com o Estudio fechado</string>
     <string name="reminder_setting_hint">Aulas e prazos, com os tempos definidos na web. Funciona offline.</string>
+    <string name="accent">Cor de destaque</string>
+    <string name="background">Fundo</string>
+    <string name="bg_plain">Liso</string>
+    <string name="bg_grid">Planta técnica</string>
+    <string name="bg_dots">Pontos</string>
+    <string name="accent_violet">Violeta</string>
+    <string name="accent_blue">Azul</string>
+    <string name="accent_teal">Turquesa</string>
+    <string name="accent_green">Verde</string>
+    <string name="accent_orange">Laranja</string>
+    <string name="accent_pink">Rosa</string>
 </resources>
