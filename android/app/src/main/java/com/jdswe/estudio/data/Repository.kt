@@ -132,6 +132,20 @@ class Repository(
         true
     }
 
+    /** Deletes the account on the server, then everything it left on this phone. Returns false on failure. */
+    suspend fun deleteAccount(): Boolean = mutex.withLock {
+        val s = validSession() ?: return@withLock false
+        try {
+            api.deleteAccount(s.accessToken)
+        } catch (e: Exception) {
+            return@withLock false
+        }
+        dao.clear()
+        sessions.clear()
+        _state.value = SyncState.Idle
+        true
+    }
+
     private suspend fun keep(r: AuthResponse, method: String? = null) {
         val name = r.user.metadata?.get("name")?.jsonPrimitive?.contentOrNull.orEmpty()
         val prev = sessions.current()?.takeIf { it.userId == r.user.id }

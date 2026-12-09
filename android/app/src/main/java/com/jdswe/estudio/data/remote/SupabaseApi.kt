@@ -176,6 +176,17 @@ class SupabaseApi(
             parameter("limit", 5000)
         }.ensureOk().let { json.decodeFromString(kotlinx.serialization.builtins.ListSerializer(ItemRow.serializer()), it.bodyAsText()) }
 
+    /** Deletes the account and all its rows on the server (#26). The word guards against stray calls. */
+    suspend fun deleteAccount(token: String) {
+        val text = http.post("$baseUrl/functions/v1/delete-account") {
+            keys(token)
+            contentType(ContentType.Application.Json)
+            setBody(mapOf("confirm" to "DELETE"))
+        }.ensureOk().bodyAsText()
+        val deleted = runCatching { json.parseToJsonElement(text).jsonObject["deleted"]?.jsonPrimitive?.booleanOrNull }.getOrNull()
+        if (deleted != true) throw IllegalStateException("Account was not deleted")
+    }
+
     /** Calls the same `bit` Edge Function as the web. On HTTP errors the JSON comes back with `_status`. */
     suspend fun bit(token: String, body: JsonObject): JsonObject {
         val response = http.post("$baseUrl/functions/v1/bit") {

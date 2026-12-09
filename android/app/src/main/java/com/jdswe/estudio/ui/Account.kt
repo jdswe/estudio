@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.painterResource
 import androidx.compose.material.icons.outlined.Email
@@ -80,6 +81,8 @@ fun AccountScreen(vm: MainViewModel, theme: ThemeChoice = ThemeChoice.System, on
     val settings by vm.settings.collectAsState()
     val sync by vm.syncState.collectAsState()
     val signOutBlocked by vm.signOutBlocked.collectAsState()
+    val deleting by vm.deleting.collectAsState()
+    var deleteOpen by remember { mutableStateOf(false) }
     var confirm by remember { mutableStateOf(false) }
     val name = settings.name.ifBlank { session?.name.orEmpty() }
     val email = session?.email.orEmpty()
@@ -191,9 +194,11 @@ fun AccountScreen(vm: MainViewModel, theme: ThemeChoice = ThemeChoice.System, on
             Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.sign_out))
         }
+        DangerZone(deleting) { deleteOpen = true }
         Text("Estudio ${BuildConfig.VERSION_NAME}", Modifier.fillMaxWidth(), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 
+    if (deleteOpen) DeleteAccountDialog(deleting, onConfirm = vm::deleteAccount, onDismiss = { deleteOpen = false })
     if (confirm) ConfirmDialog(stringResource(R.string.sign_out_q), stringResource(R.string.sign_out), { confirm = false; vm.signOut() }, { confirm = false }, danger = false)
 }
 
@@ -333,4 +338,59 @@ private fun MethodChip(method: String, selected: Boolean) {
             fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
         )
     }
+}
+
+/** Delete account (#26): quiet until opened, then a typed word guards the irreversible step. */
+@Composable
+private fun DangerZone(state: DeleteState, onOpen: () -> Unit) {
+    val error = MaterialTheme.colorScheme.error
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(error.copy(alpha = 0.06f))
+            .border(1.dp, error.copy(alpha = 0.35f), RoundedCornerShape(20.dp)).padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.del_acct), fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+            Text(stringResource(R.string.del_acct_d), fontSize = 12.sp, lineHeight = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Spacer(Modifier.width(12.dp))
+        OutlinedButton(onOpen, enabled = state != DeleteState.Running,
+            colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = error)) {
+            Icon(Icons.Outlined.DeleteForever, null, Modifier.size(18.dp))
+        }
+    }
+}
+
+@Composable
+private fun DeleteAccountDialog(state: DeleteState, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    val word = stringResource(R.string.del_acct_word)
+    var typed by remember { mutableStateOf("") }
+    val matches = typed.trim().equals(word, ignoreCase = true)
+    val busy = state == DeleteState.Running
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = { if (!busy) onDismiss() },
+        containerColor = MaterialTheme.colorScheme.surface,
+        icon = { Icon(Icons.Outlined.DeleteForever, null, tint = MaterialTheme.colorScheme.error) },
+        title = { Text(stringResource(R.string.del_acct_q)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.del_acct_b), fontSize = 14.sp, lineHeight = 20.sp)
+                androidx.compose.material3.OutlinedTextField(
+                    typed, { typed = it }, Modifier.fillMaxWidth(),
+                    label = { Text(stringResource(R.string.del_acct_type, word)) },
+                    singleLine = true, enabled = !busy,
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                        capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Characters, autoCorrectEnabled = false),
+                )
+                if (state == DeleteState.Failed) Text(stringResource(R.string.del_acct_err), color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
+            }
+        },
+        confirmButton = {
+            androidx.compose.material3.Button(
+                onConfirm, enabled = matches && !busy,
+                colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = Color.White),
+            ) { Text(stringResource(if (busy) R.string.del_acct_busy else R.string.del_acct)) }
+        },
+        dismissButton = { androidx.compose.material3.TextButton(onDismiss, enabled = !busy) { Text(stringResource(R.string.cancel)) } },
+    )
 }

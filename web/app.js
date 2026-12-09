@@ -566,7 +566,8 @@
     var acct = ses
       ? '<div class="acct"><span class="avatar">' + esc(initial()) + '</span><div style="flex:1;min-width:0"><b style="display:block">' + esc(userName() || ses.user.email) + '</b><span class="small muted">' + esc(ses.user.email) + " · " + T("synced_note") + "</span></div></div>" +
         signInMethods(ses) +
-        '<div class="row wrap" style="margin-top:14px"><button class="btn" data-action="sync-now">' + icon("sync") + T("sync_now") + '</button><button class="btn danger" data-action="logout">' + icon("logout") + T("logout") + "</button></div>"
+        '<div class="row wrap" style="margin-top:14px"><button class="btn" data-action="sync-now">' + icon("sync") + T("sync_now") + '</button><button class="btn danger" data-action="logout">' + icon("logout") + T("logout") + "</button></div>" +
+        '<div class="danger-zone"><div><b>' + T("del_acct") + "</b><span>" + T("del_acct_d") + '</span></div><button class="btn danger" data-action="delete-account">' + icon("trash") + T("del_acct") + "</button></div>"
       : '<div class="acct"><span class="avatar">' + icon("user") + '</span><div><b style="display:block">' + T("guest_t") + '</b><span class="small muted">' + T("guest_d") + "</span></div></div>" +
         '<button class="btn primary" style="margin-top:14px" data-action="show-auth">' + T("sign_in_btn") + "</button>";
     return '<div class="settings">' + pageHead(T("settings"), T("sub_settings")) +
@@ -890,6 +891,7 @@
   document.addEventListener("input", function (e) {
     var id = e.target.id;
     if (id === "noteTitle" || id === "noteBody") { saveNoteSoon(); if (id === "noteBody" || id === "noteTitle") { var nbv = $("#noteBody"); if (!nbv) return; var pv = $("#notePrev"); if (pv) { pv.innerHTML = mdNote(nbv.value, ($("#noteTitle") || {}).value); clearTimeout(pv._mt); pv._mt = setTimeout(function () { renderMdDiagrams(pv); }, 600); } } }
+    else if (id === "delWord") { var go = $("#delGo"); if (go) go.disabled = e.target.value.trim().toUpperCase() !== T("del_acct_word").toUpperCase(); }
     else if (id === "noteQ") { noteQ = e.target.value; var pos = e.target.selectionStart; render(); var q = $("#noteQ"); if (q) { q.focus(); q.setSelectionRange(pos, pos); } }
   });
   document.addEventListener("keydown", function (e) {
@@ -1565,6 +1567,19 @@
       case "save-pw":
         var np = $("#npw").value; if (np.length < 8) { toast(T("t_cred")); return; }
         Sync.setPassword(np).then(function () { closeModal(); toast(T("pw_changed")); }).catch(function (err) { toast(err.message, 4500); }); break;
+      case "delete-account":
+        openModal('<h2>' + T("del_acct_q") + '</h2><p class="lead">' + T("del_acct_b") + '</p><label class="f" for="delWord">' + T("del_acct_type", { w: "<b>" + T("del_acct_word") + "</b>" }) + '</label>' +
+          '<input id="delWord" autocomplete="off" autocapitalize="characters" spellcheck="false">' +
+          '<div class="modal-foot"><button class="btn" data-action="close">' + T("cancel") + '</button><span class="spacer"></span><button class="btn danger-solid" id="delGo" data-action="delete-account-go" disabled>' + icon("trash") + T("del_acct") + "</button></div>");
+        break;
+      case "delete-account-go":
+        if (($("#delWord").value || "").trim().toUpperCase() !== T("del_acct_word").toUpperCase()) return;
+        el.disabled = true; el.textContent = T("del_acct_busy");
+        Sync.deleteAccount().then(function () {
+          closeModal(); Timer.st = { mode: "focus", running: false, endAt: 0, left: 0, count: 0, taskId: "" };
+          showAuth("in"); toast(T("del_acct_done"), 5000);
+        }).catch(function () { el.disabled = false; el.innerHTML = icon("trash") + T("del_acct"); toast(T("del_acct_err"), 5000); });
+        break;
       case "logout":
         if (!confirmed(el, T("t_logout"), T("logout"), false)) return;
         Sync.run().then(function () {
