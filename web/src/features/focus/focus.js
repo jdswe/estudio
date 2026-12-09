@@ -6,6 +6,7 @@ import { S } from "../../core/store.js";
 import { TIMER as Timer } from "../../core/timer.js";
 import { U } from "../../core/util.js";
 import { cardHead, pageHead } from "../../shared/ui/components.js";
+import { $ } from "../../shared/ui/dom.js";
 import { ICONS } from "../../shared/ui/icons.js";
 import { Shell } from "../../shared/ui/shell.js";
 
@@ -64,6 +65,17 @@ const actions = {
   },
 };
 
-const FocusFeature = { views, actions };
+// Every tick: the ring and the time left.
+function focusTick(r) {
+  if (r !== "foco") return;
+  var rt = $("#ringTime"), rp = $("#ringProg");
+  if (rt) rt.textContent = mmss(Timer.remaining());
+  if (rp) { var C = 2 * Math.PI * 140; rp.setAttribute("stroke-dashoffset", C * (1 - Math.max(0, Math.min(1, Timer.remaining() / Timer.dur(Timer.st.mode))))); }
+}
+
+// The task the pomodoro is linked to.
+document.addEventListener("change", function (e) { if (e.target.getAttribute("data-action") === "pick-task") { Timer.st.taskId = e.target.value; Timer.save(); Shell.render(); } });
+
+const FocusFeature = { views, actions, tick: focusTick };
 
 export { FocusFeature };
