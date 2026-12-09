@@ -249,4 +249,15 @@
     <string name="reminder_due_today">Due today</string>
     <string name="reminder_setting">Remind me when Estudio is closed</string>
     <string name="reminder_setting_hint">Classes and deadlines, with the times set on the web. Works offline.</string>
+    <string name="accent">Accent color</string>
+    <string name="background">Background</string>
+    <string name="bg_plain">Plain</string>
+    <string name="bg_grid">Blueprint</string>
+    <string name="bg_dots">Dots</string>
+    <string name="accent_violet">Violet</string>
+    <string name="accent_blue">Blue</string>
+    <string name="accent_teal">Teal</string>
+    <string name="accent_green">Green</string>
+    <string name="accent_orange">Orange</string>
+    <string name="accent_pink">Pink</string>
 </resources>
