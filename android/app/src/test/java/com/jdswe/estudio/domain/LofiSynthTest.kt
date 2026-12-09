@@ -73,4 +73,18 @@ class LofiSynthTest {
         val b = render(synth, 2048).also { LofiSynth.fade(it, fadeIn = false) }
         assertEquals(0, b.last().toInt())
     }
+
+    /** Regression: the vinyl crackle once fired on half the samples and drowned the music in hiss. */
+    @Test fun hissStaysFarBelowTheMusic() {
+        for (i in LofiTracks.all.indices) {
+            val synth = LofiSynth(sampleRate = 44_100)
+            synth.setTrack(i)
+            synth.setRain(true)
+            val x = render(synth, 44_100 * 6)
+            var lp = 0.0; var total = 0.0; var high = 0.0
+            val a = 1 - kotlin.math.exp(-2 * Math.PI * 3000.0 / 44_100)
+            for (v in x) { val d = v.toDouble(); lp += a * (d - lp); val h = d - lp; total += d * d; high += h * h }
+            assertTrue("${LofiTracks.all[i].name}: ${"%.1f".format(100 * high / total)}% above 3 kHz", high / total < 0.05)
+        }
+    }
 }

@@ -127,12 +127,14 @@ test("Bit follows the pointer with its eyes", async ({ page }) => {
   await expect.poll(() => eyes.getAttribute("transform")).not.toBe(first);
 });
 
-test("the landing footer opens the privacy, terms and cookies notes", async ({ page }) => {
+test("the landing footer links to the privacy and terms pages and opens the cookies note", async ({ page }) => {
   await page.goto("/index.html");
-  for (const [key, title] of [["privacy", "Privacy"], ["terms", "Terms"], ["cookies", "Cookies"]]) {
-    await page.locator(`.landing-foot [data-action="legal"][data-k="${key}"]`).click();
-    await expect(page.locator("#modalCard h2")).toHaveText(title);
-    await page.locator('#modalCard [data-action="close"]').click();
-    await expect(page.locator("#modal")).toBeHidden();
-  }
+  await expect(page.locator('.landing-foot a[href^="privacy.html"]')).toHaveText("Privacy");
+  await expect(page.locator('.landing-foot a[href^="terms.html"]')).toHaveText("Terms");
+  await page.locator('.landing-foot [data-action="legal"][data-k="cookies"]').click();
+  await expect(page.locator("#modalCard h2")).toHaveText("Cookies");
+  await page.locator('#modalCard [data-action="close"]').click();
+  await expect(page.locator("#modal")).toBeHidden();
+  await page.locator('.landing-foot a[href^="privacy.html"]').click();
+  await expect(page.getByRole("heading", { level: 1, name: "Privacy policy" })).toBeVisible();
 });

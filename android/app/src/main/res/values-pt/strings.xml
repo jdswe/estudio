@@ -87,9 +87,6 @@
     <string name="deadlines">Entregas</string>
     <string name="no_deadlines">Nenhuma entrega pendente</string>
     <string name="auth_head">Estude com foco. Nunca mais perca um prazo.</string>
-    <string name="auth_google">Google</string>
-    <string name="auth_github">GitHub</string>
-    <string name="auth_provider_soon">Em desenvolvimento</string>
     <string name="auth_create">Criar conta</string>
     <string name="auth_forgot">Esqueceu a senha?</string>
     <string name="auth_send">Enviar link</string>
@@ -209,4 +206,13 @@
     </plurals>
     <string name="language">Idioma</string>
     <string name="files_diagram_start_end">Início / fim</string>
+    <string name="auth_or">ou</string>
+    <string name="auth_join_title">Crie sua conta</string>
+    <string name="auth_join_head">Planeje, concentre-se e acompanhe seus estudos, com o Bit ao seu lado.</string>
+    <string name="auth_google">Google</string>
+    <string name="auth_github">GitHub</string>
+    <string name="auth_provider_soon">Em desenvolvimento</string>
+    <string name="legal_consent">Ao continuar, você aceita os {terms} e a {privacy}.</string>
+    <string name="legal_terms_full">Termos de uso</string>
+    <string name="legal_privacy_full">Política de privacidade</string>
 </resources>

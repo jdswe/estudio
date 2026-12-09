@@ -1,0 +1,9 @@
+:root{color-scheme:light dark;--bg:#0f0f14;--fg:#e9e9f1;--muted:#a3a3b5;--accent:#8b7cff;--line:#2a2a38}
+@media (prefers-color-scheme:light){:root{--bg:#fafafc;--fg:#18181f;--muted:#55556a;--accent:#5b4bdb;--line:#e3e3ec}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 "Geist",system-ui,-apple-system,"Segoe UI",sans-serif}
+@font-face{font-family:Geist;src:url(fonts/geist.woff2) format("woff2");font-display:swap}
+main{max-width:720px;margin:0 auto;padding:32px 20px 64px}header{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;margin-bottom:24px}
+a{color:var(--accent)}.brand{font-weight:700;text-decoration:none;color:var(--fg);font-size:18px}
+nav.lang a{margin-left:10px;font-size:14px;text-decoration:none;color:var(--muted)}nav.lang a[aria-current]{color:var(--fg);font-weight:600}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px}h2{font-size:19px;margin:28px 0 6px}.meta{color:var(--muted);font-size:14px}
+ul{padding-left:20px}li{margin:4px 0}section[hidden]{display:none}footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}

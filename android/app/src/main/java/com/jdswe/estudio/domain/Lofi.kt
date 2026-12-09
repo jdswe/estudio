@@ -103,6 +103,9 @@ class LofiSynth(private val sampleRate: Int = 44100) {
 
     fun setRain(on: Boolean) { rain = on }
 
+    /** Coefficient of a one-pole low-pass with its corner at [hz]. */
+    private fun onePole(hz: Double): Double = 1 - kotlin.math.exp(-2 * PI * hz / sampleRate)
+
     private fun stepLength(): Int = (sampleRate * 60.0 / track.bpm / 4).toInt()
 
     private fun note(kind: Kind, midi: Int, amp: Double, decay: Double, modIndex: Double = 0.0, modRatio: Double = 1.0, sweep: Double = 0.0) {
@@ -113,17 +116,17 @@ class LofiSynth(private val sampleRate: Int = 44100) {
         val s = step % 16
         if (s == 0) {
             chord = (chord + 1) % track.chords.size
-            track.chords[chord].forEachIndexed { i, m -> note(Kind.Piano, m, 0.09 - i * 0.01, 0.99997, 0.12, 2.0) }
-            note(Kind.Bass, track.chords[chord].first() - 12, 0.22, 0.999985)
+            track.chords[chord].forEachIndexed { i, m -> note(Kind.Piano, m + 12, 0.11 - i * 0.012, 0.99997, 0.35, 2.0) }
+            note(Kind.Bass, track.chords[chord].first() - 12, 0.18, 0.999985)
         }
-        if (s == 8) track.chords[chord].take(3).forEachIndexed { i, m -> note(Kind.Piano, m + 12, 0.045 - i * 0.01, 0.999975, 0.1, 2.0) }
+        if (s == 8) track.chords[chord].take(3).forEachIndexed { i, m -> note(Kind.Piano, m + 24, 0.05 - i * 0.012, 0.999975, 0.3, 2.0) }
         if (track.drums != Drums.None) {
-            if (s == 0 || s == 10 || (track.drums == Drums.Groove && s == 6)) note(Kind.Kick, 47, 0.40, 0.9994, sweep = 0.99985)
+            if (s == 0 || s == 10 || (track.drums == Drums.Groove && s == 6)) note(Kind.Kick, 47, 0.32, 0.9994, sweep = 0.99985)
             if (s == 4 || s == 12) note(Kind.Snare, 55, 0.09, 0.9992)
             if (s % 2 == 0) note(Kind.Hat, 0, if (s % 4 == 0) 0.035 else 0.022, 0.9975)
         }
         if (s % 4 == 2 && noise() > track.brightness - 0.2) {
-            note(Kind.Piano, track.scale[(step / 4) % track.scale.size], 0.03, 0.99996, 0.1, 2.0)
+            note(Kind.Piano, track.scale[(step / 4) % track.scale.size], 0.06, 0.99996, 0.3, 2.0)
         }
         // Swing: the on-beat 16th is longer, the off-beat shorter, like the web player.
         samplesToStep = (stepSamples * if (s % 2 == 0) 1.18 else 0.82).toInt()
@@ -160,9 +163,10 @@ class LofiSynth(private val sampleRate: Int = 44100) {
 
     /** Fills [out] with the next samples. Returns how many were written. */
     fun render(out: ShortArray): Int {
-        val cutoff = 0.16 + track.brightness * 0.22
-        // Brighter tracks open the piano more, darker ones muffle it: each track keeps its character.
-        val pianoCut = 0.05 + track.brightness * 0.18
+        // Same corners as the web player: master low-pass at 4.2 kHz, piano between 1.2 and 2.8 kHz
+        // depending on the track, so the piano keeps the harmonics a phone speaker can play.
+        val cutoff = onePole(4200.0)
+        val pianoCut = onePole(1200.0 + track.brightness * 1600.0)
         for (i in out.indices) {
             if (samplesToStep <= 0) nextStep()
             samplesToStep--
@@ -183,10 +187,10 @@ class LofiSynth(private val sampleRate: Int = 44100) {
             echo[read] = pianoLP + delayed * 0.3
             echoPos = (echoPos + 1) % delayLen
             var s = pianoLP + delayed * 0.18 + perc
-            // Vinyl: brown noise bed plus a click now and then.
+            // Vinyl: brown noise bed plus a click about three times a second (noise() is in -1..1).
             brown = (brown + 0.02 * noise()) / 1.02
-            s += brown * 0.18
-            if (noise() < 0.00025) click = 0.25
+            s += brown * 0.1
+            if (noise() < -0.99985) click = 0.12
             if (click > 0.001) { s += click * noise(); click *= 0.85 }
             // Optional rain, a soft filtered noise.
             if (rain) { rainLP += 0.25 * (noise() - rainLP); s += rainLP * 0.05 }
