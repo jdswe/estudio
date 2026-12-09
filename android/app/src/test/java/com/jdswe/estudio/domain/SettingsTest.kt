@@ -1,6 +1,6 @@
 package com.jdswe.estudio.domain
 
-import com.jdswe.estudio.data.Item
+import com.jdswe.estudio.domain.Item
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals

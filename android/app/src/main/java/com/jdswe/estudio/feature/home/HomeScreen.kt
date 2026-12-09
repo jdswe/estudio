@@ -53,7 +53,6 @@ import com.jdswe.estudio.domain.dayScore
 import com.jdswe.estudio.domain.greet
 import com.jdswe.estudio.domain.streak
 import com.jdswe.estudio.domain.weekStart
-import com.jdswe.estudio.navigation.MainViewModel
 import com.jdswe.estudio.ui.Bit
 import com.jdswe.estudio.ui.BitMood
 import com.jdswe.estudio.ui.currentLocale
@@ -66,7 +65,7 @@ import java.time.LocalTime
 import java.time.format.TextStyle
 
 @Composable
-fun HomeScreen(vm: MainViewModel, onOpenTasks: () -> Unit, onOpenHabits: () -> Unit, onOpenCalendar: () -> Unit, onOpenBit: () -> Unit, onOpenFiles: () -> Unit, onOpenProjects: () -> Unit) {
+fun HomeScreen(vm: HomeViewModel, onOpenTasks: () -> Unit, onOpenHabits: () -> Unit, onOpenCalendar: () -> Unit, onOpenBit: () -> Unit, onOpenFiles: () -> Unit, onOpenProjects: () -> Unit) {
     val classes by vm.classes.collectAsState()
     val tasks by vm.tasks.collectAsState()
     val habits by vm.habits.collectAsState()

@@ -7,25 +7,22 @@ import org.junit.Test
 /**
  * The Android layer rules from docs/adr/0001 (#156), checked from the source imports.
  *
- *  - app (root package, navigation) may use everything: it wires the app together.
+ *  - app (root package, navigation, platform) may use everything: it wires the app together and
+ *    holds the Android glue (services, workers, notifications).
  *  - feature.<x> may use its own package, ui and domain; never another feature.
  *  - ui (shared Compose building blocks) may use ui and domain.
  *  - data may use data and domain.
  *  - domain may use only domain: no Android, no data, no UI.
- *
- * Known violations sit in architecture-baseline.txt while the migration removes them. The test
- * fails on a new violation and on a listed one that is gone, so the list only shrinks.
  */
 class ArchitectureTest {
     private val base = "com.jdswe.estudio"
     private val src = File("src/main/java/com/jdswe/estudio")
-    private val baselineFile = File("architecture-baseline.txt")
 
     private fun layer(pkg: String): String {
         val rest = pkg.removePrefix(base).removePrefix(".")
         val head = rest.substringBefore('.')
         return when {
-            rest.isEmpty() || head == "navigation" -> "app"
+            rest.isEmpty() || head == "navigation" || head == "platform" -> "app"
             head == "feature" -> "feature." + rest.removePrefix("feature.").substringBefore('.')
             else -> head // domain, data, ui
         }
@@ -60,11 +57,7 @@ class ArchitectureTest {
 
     @Test fun layersOnlyDependInward() {
         val found = violations()
-        val baseline = baselineFile.readLines().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }.toSet()
-        val added = found - baseline
-        val fixed = baseline - found
-        assertTrue("Forbidden imports (see docs/adr/0001):\n" + added.joinToString("\n"), added.isEmpty())
-        assertTrue("Fixed, remove from architecture-baseline.txt:\n" + fixed.joinToString("\n"), fixed.isEmpty())
+        assertTrue("Forbidden imports (see docs/adr/0001):\n" + found.joinToString("\n"), found.isEmpty())
     }
 
     @Test fun oneViewModelPerFile() {
@@ -73,7 +66,4 @@ class ArchitectureTest {
             .map { it.name }.toList()
         assertTrue("More than one ViewModel in: $crowded", crowded.isEmpty())
     }
-
-    /** Prints the current violations; used once to write the baseline. */
-    fun dump() = violations().forEach(::println)
 }

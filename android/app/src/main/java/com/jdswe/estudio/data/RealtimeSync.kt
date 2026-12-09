@@ -1,7 +1,7 @@
 package com.jdswe.estudio.data
 
 import com.jdswe.estudio.BuildConfig
-import com.jdswe.estudio.data.auth.Session
+import com.jdswe.estudio.domain.Session
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay

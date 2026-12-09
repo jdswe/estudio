@@ -1,7 +1,16 @@
 package com.jdswe.estudio.data
 
+import com.jdswe.estudio.domain.AuthGateway
+import com.jdswe.estudio.domain.BitGateway
+import com.jdswe.estudio.domain.Item
+import com.jdswe.estudio.domain.ItemStore
+import com.jdswe.estudio.domain.PendingAccountEditsException
+import com.jdswe.estudio.domain.ProfileGateway
+import com.jdswe.estudio.domain.Session
+import com.jdswe.estudio.domain.SyncState
+import com.jdswe.estudio.domain.ToolResult
+import com.jdswe.estudio.domain.UsernameResult
 import com.jdswe.estudio.data.auth.Pkce
-import com.jdswe.estudio.data.auth.Session
 import com.jdswe.estudio.data.auth.SessionStore
 import com.jdswe.estudio.data.local.ItemDao
 import com.jdswe.estudio.data.local.ItemEntity
@@ -31,13 +40,6 @@ import java.time.LocalTime
 import java.time.OffsetDateTime
 import java.util.UUID
 
-/** A stored item with its parsed JSON fields. */
-data class Item(val id: String, val kind: String, val data: JsonObject, val updatedAt: String)
-
-class PendingAccountEditsException : Exception()
-
-enum class SyncState { Idle, Running, Ok, Error, Offline }
-
 /**
  * Single source of truth: the UI reads Room, writes go to Room marked dirty, and [sync] reconciles
  * with Supabase using the same protocol as the web (push dirty, pull since last pull, newest wins).
@@ -46,26 +48,26 @@ class Repository(
     private val dao: ItemDao,
     private val api: SupabaseApi,
     private val sessions: SessionStore,
-) {
+) : ItemStore, AuthGateway, ProfileGateway, BitGateway {
     private val json = api.json
     private val mutex = Mutex()
     private val _state = MutableStateFlow(SyncState.Idle)
-    val syncState: StateFlow<SyncState> = _state
+    override val syncState: StateFlow<SyncState> = _state
 
-    val session: Flow<Session?> = sessions.session
+    override val session: Flow<Session?> = sessions.session
 
-    fun observe(kind: String): Flow<List<Item>> = dao.observeKind(kind).map { rows -> rows.map { it.toItem() } }
+    override fun observe(kind: String): Flow<List<Item>> = dao.observeKind(kind).map { rows -> rows.map { it.toItem() } }
 
-    suspend fun get(id: String): Item? = dao.get(id)?.takeIf { !it.deleted }?.toItem()
+    override suspend fun get(id: String): Item? = dao.get(id)?.takeIf { !it.deleted }?.toItem()
 
-    suspend fun put(kind: String, data: JsonObject, id: String? = null): String? = mutex.withLock {
+    override suspend fun put(kind: String, data: JsonObject, id: String?): String? = mutex.withLock {
         if (sessions.current() == null) return@withLock null
         val key = id ?: UUID.randomUUID().toString()
         dao.upsert(listOf(ItemEntity(key, kind, data.toString(), deleted = false, updatedAt = now(), dirty = true)))
         key
     }
 
-    suspend fun patch(id: String, changes: Map<String, JsonElement>) = mutex.withLock {
+    override suspend fun patch(id: String, changes: Map<String, JsonElement>): Unit = mutex.withLock {
         if (sessions.current() == null) return@withLock
         val cur = dao.get(id) ?: return@withLock
         val merged = JsonObject(parse(cur.data) + changes)
@@ -73,7 +75,7 @@ class Repository(
     }
 
     /** Soft delete so the deletion reaches the other devices. */
-    suspend fun remove(id: String) = mutex.withLock {
+    override suspend fun remove(id: String): Unit = mutex.withLock {
         if (sessions.current() == null) return@withLock
         val cur = dao.get(id) ?: return@withLock
         dao.upsert(listOf(cur.copy(deleted = true, updatedAt = now(), dirty = true)))
@@ -81,21 +83,21 @@ class Repository(
 
     // ---------- auth ----------
 
-    suspend fun signIn(email: String, password: String) = mutex.withLock {
+    override suspend fun signIn(email: String, password: String): Unit = mutex.withLock {
         acceptSession(api.signIn(email.trim(), password), "email")
     }
 
     /** A signup may require email confirmation before a session is issued. */
-    suspend fun signUp(email: String, password: String, name: String): Boolean = mutex.withLock {
+    override suspend fun signUp(email: String, password: String, name: String): Boolean = mutex.withLock {
         val auth = api.signUp(email.trim(), password, name.trim()) ?: return@withLock false
         acceptSession(auth, "email")
         true
     }
 
-    suspend fun recover(email: String) = api.recover(email.trim())
+    override suspend fun recover(email: String) { api.recover(email.trim()) }
 
     /** Builds the provider URL and keeps the PKCE verifier on this device for the callback. */
-    suspend fun startOAuth(provider: String): String {
+    override suspend fun startOAuth(provider: String): String {
         val verifier = Pkce.verifier()
         // The provider travels with the verifier so the session knows how it started.
         sessions.saveOAuthVerifier("$provider|$verifier")
@@ -103,14 +105,14 @@ class Repository(
     }
 
     /** Exchanges the deep-link code for a session; the verifier is single use. */
-    suspend fun completeOAuth(code: String) = mutex.withLock {
+    override suspend fun completeOAuth(code: String): Unit = mutex.withLock {
         val saved = sessions.takeOAuthVerifier() ?: throw IllegalStateException("Missing OAuth verifier")
         val provider = saved.substringBefore('|', "").ifBlank { null }
         val verifier = saved.substringAfter('|')
         acceptSession(api.exchangeOAuthCode(code, verifier), provider)
     }
 
-    suspend fun enabledProviders(): Set<String> = runCatching { api.oauthProviders() }.getOrDefault(emptySet())
+    override suspend fun enabledProviders(): Set<String> = runCatching { api.oauthProviders() }.getOrDefault(emptySet())
 
     private suspend fun acceptSession(auth: AuthResponse, method: String?) {
         val resolved = signInMethod(method, null, auth.user.appMetadata?.get("provider")?.jsonPrimitive?.contentOrNull)
@@ -122,7 +124,7 @@ class Repository(
         syncLocked()
     }
 
-    suspend fun signOut(): Boolean = mutex.withLock {
+    override suspend fun signOut(): Boolean = mutex.withLock {
         if (dao.dirty().isNotEmpty()) {
             syncLocked()
             if (dao.dirty().isNotEmpty()) return@withLock false
@@ -138,7 +140,7 @@ class Repository(
     // ---------- profile (#17) ----------
 
     /** Saves a unique username for this account and mirrors it in the synced settings. */
-    suspend fun saveUsername(raw: String): UsernameResult {
+    override suspend fun saveUsername(raw: String): UsernameResult {
         val name = normalizeUsername(raw) ?: return UsernameResult.Invalid
         val s = validSession() ?: return UsernameResult.Error
         return try {
@@ -157,7 +159,7 @@ class Repository(
     }
 
     /** Uploads an already resized photo and points the settings at it; returns the new reference. */
-    suspend fun saveAvatar(bytes: ByteArray, mime: String): String? {
+    override suspend fun saveAvatar(bytes: ByteArray, mime: String): String? {
         val s = validSession() ?: return null
         val path = "${s.userId}/${s.space}.webp"
         return runCatching {
@@ -168,7 +170,7 @@ class Repository(
         }.getOrNull()
     }
 
-    suspend fun removeAvatar(): Boolean {
+    override suspend fun removeAvatar(): Boolean {
         val s = validSession() ?: return false
         return runCatching {
             api.removeAvatar(s.accessToken, "${s.userId}/${s.space}.webp")
@@ -176,7 +178,7 @@ class Repository(
         }.isSuccess
     }
 
-    suspend fun downloadAvatar(path: String): ByteArray? {
+    override suspend fun downloadAvatar(path: String): ByteArray? {
         val s = validSession() ?: return null
         return runCatching { api.downloadAvatar(s.accessToken, path) }.getOrNull()
     }
@@ -186,7 +188,7 @@ class Repository(
         put("setting", JsonObject(current + (key to value)), com.jdswe.estudio.domain.SETTINGS_ID)
     }
 
-    suspend fun deleteAccount(): Boolean = mutex.withLock {
+    override suspend fun deleteAccount(): Boolean = mutex.withLock {
         val s = validSession() ?: return@withLock false
         try {
             api.deleteAccount(s.accessToken, s.space)
@@ -237,7 +239,7 @@ class Repository(
 
     // ---------- sync ----------
 
-    suspend fun sync(): Boolean = mutex.withLock { syncLocked() }
+    override suspend fun sync(): Boolean = mutex.withLock { syncLocked() }
 
     private suspend fun syncLocked(): Boolean {
         _state.value = SyncState.Running
@@ -273,10 +275,10 @@ class Repository(
 
     // ---------- Bit ----------
 
-    suspend fun list(kind: String): List<Item> = dao.byKind(kind).map { it.toItem() }
+    override suspend fun list(kind: String): List<Item> = dao.byKind(kind).map { it.toItem() }
 
     /** Sends the conversation to the same `bit` function as the web. */
-    suspend fun bit(messages: List<JsonObject>): JsonObject = mutex.withLock {
+    override suspend fun bit(messages: List<JsonObject>): JsonObject = mutex.withLock {
         val s = validSession() ?: return@withLock buildJsonObject { put("error", "unauthorized") }
         api.bit(
             s.accessToken,
@@ -287,10 +289,8 @@ class Repository(
         )
     }
 
-    data class ToolResult(val ok: Boolean, val msg: String)
-
     /** Runs one tool call Bit asked for against the local database; call [sync] afterwards. */
-    suspend fun applyTool(name: String, input: JsonObject): ToolResult = runCatching {
+    override suspend fun applyTool(name: String, input: JsonObject): ToolResult = runCatching {
         suspend fun projectId(projectName: String, create: Boolean): String {
             if (projectName.isBlank()) return ""
             list("project").firstOrNull { it.data.field("name").equals(projectName, true) }?.let { return it.id }
@@ -445,8 +445,6 @@ internal fun signInMethod(started: String?, previous: String?, accountDefault: S
 
 /** Email, Google and GitHub are separate accounts even when Supabase links them into one user. */
 internal fun accountKey(userId: String, space: String) = "$userId:$space"
-
-enum class UsernameResult { Saved, Invalid, Taken, Reserved, Error }
 
 /** Same rule as the database: 3 to 20 of a-z, 0-9 and _. */
 internal val USERNAME = Regex("^[a-z0-9_]{3,20}$")

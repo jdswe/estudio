@@ -1,6 +1,7 @@
 package com.jdswe.estudio.data.remote
 
 import com.jdswe.estudio.BuildConfig
+import com.jdswe.estudio.domain.ServiceException
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.HttpTimeout
@@ -63,7 +64,7 @@ data class ItemRow(
 
 class EmailTakenException : Exception("Email already used by another sign-in method")
 
-class ApiException(message: String, val status: Int, val code: String? = null) : Exception(message)
+class ApiException(message: String, status: Int, code: String? = null) : ServiceException(message, status, code)
 
 /** Thin client for Supabase Auth and the `items` table, mirroring what the web app does. */
 class SupabaseApi(

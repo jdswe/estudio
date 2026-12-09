@@ -1,50 +1,37 @@
 package com.jdswe.estudio.feature.account
 
-import androidx.compose.material.icons.outlined.Wallpaper
-import androidx.compose.material.icons.outlined.Brush
-import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.platform.testTag
-import com.jdswe.estudio.ui.ConfirmDialog
-import com.jdswe.estudio.navigation.DeleteState
-import com.jdswe.estudio.navigation.MainViewModel
-import com.jdswe.estudio.ui.AppBackdrop
-import com.jdswe.estudio.ui.Avatar
-import com.jdswe.estudio.ui.currentLocale
-import com.jdswe.estudio.ui.shrinkPhoto
-import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.material.icons.outlined.DeleteForever
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.res.painterResource
-import androidx.compose.material.icons.outlined.Email
-import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
+import androidx.compose.material.icons.outlined.Brush
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.ColorLens
+import androidx.compose.material.icons.outlined.DeleteForever
+import androidx.compose.material.icons.outlined.Email
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.material.icons.outlined.Wallpaper
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -57,25 +44,35 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.activity.compose.LocalActivity
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jdswe.estudio.BuildConfig
-import com.jdswe.estudio.MainActivity
 import com.jdswe.estudio.R
-import com.jdswe.estudio.data.SyncState
+import com.jdswe.estudio.domain.SyncState
+import com.jdswe.estudio.ui.AppBackdrop
+import com.jdswe.estudio.ui.Avatar
+import com.jdswe.estudio.ui.ConfirmDialog
+import com.jdswe.estudio.ui.LocalAppServices
+import com.jdswe.estudio.ui.currentLocale
+import com.jdswe.estudio.ui.shrinkPhoto
 import com.jdswe.estudio.ui.theme.Palette
 import com.jdswe.estudio.ui.theme.ThemeChoice
+import kotlinx.coroutines.launch
 
 private data class ProfileBackdrop(val id: String, val label: Int, val colors: List<Color>)
 
@@ -89,7 +86,7 @@ private val profileBackdrops = listOf(
 )
 
 @Composable
-fun AccountScreen(vm: MainViewModel, theme: ThemeChoice = ThemeChoice.System, onTheme: (ThemeChoice) -> Unit = {}) {
+fun AccountScreen(vm: AccountViewModel, theme: ThemeChoice = ThemeChoice.System, onTheme: (ThemeChoice) -> Unit = {}) {
     val session by vm.session.collectAsState()
     val settings by vm.settings.collectAsState()
     val sync by vm.syncState.collectAsState()
@@ -138,7 +135,7 @@ fun AccountScreen(vm: MainViewModel, theme: ThemeChoice = ThemeChoice.System, on
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Text(stringResource(R.string.account_preferences), fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-            val activity = LocalActivity.current as? MainActivity
+            val services = LocalAppServices.current
             val language = currentLocale().language
             val segColors = SegmentedButtonDefaults.colors(
                 activeContainerColor = MaterialTheme.colorScheme.primary,
@@ -150,7 +147,7 @@ fun AccountScreen(vm: MainViewModel, theme: ThemeChoice = ThemeChoice.System, on
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                     listOf("en", "es", "pt").forEachIndexed { index, tag ->
                         SegmentedButton(
-                            selected = language == tag, onClick = { activity?.changeLanguage(tag) },
+                            selected = language == tag, onClick = { services.changeLanguage(tag) },
                             shape = SegmentedButtonDefaults.itemShape(index, 3),
                             modifier = Modifier.weight(1f),
                             colors = segColors,
@@ -328,8 +325,7 @@ private val backdropNames = mapOf(
 /** Reminders when Estudio is closed (#41); asks for the notification permission when needed. */
 @Composable
 private fun RemindersSwitch() {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val scheduler = (context.applicationContext as com.jdswe.estudio.EstudioApp).container.reminders
+    val scheduler = LocalAppServices.current.reminders
     val on by scheduler.enabled.collectAsState()
     val ask = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) scheduler.setEnabled(true)
@@ -345,8 +341,9 @@ private fun RemindersSwitch() {
             onCheckedChange = { want ->
                 when {
                     !want -> scheduler.setEnabled(false)
-                    com.jdswe.estudio.data.ReminderScheduler.canNotify(context) -> scheduler.setEnabled(true)
-                    else -> ask.launch(android.Manifest.permission.POST_NOTIFICATIONS) // only reached on Android 13+
+                    scheduler.canNotify() -> scheduler.setEnabled(true)
+                    // canNotify() is always true below Android 13, which has no such permission.
+                    android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU -> ask.launch(android.Manifest.permission.POST_NOTIFICATIONS)
                 }
             },
         )
@@ -355,7 +352,7 @@ private fun RemindersSwitch() {
 
 /** Photo and unique username of this account (#17). */
 @Composable
-private fun ProfileCard(vm: MainViewModel, username: String, hasPhoto: Boolean) {
+private fun ProfileCard(vm: AccountViewModel, username: String, hasPhoto: Boolean) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val busy by vm.profileBusy.collectAsState()
@@ -408,11 +405,11 @@ private fun ProfileCard(vm: MainViewModel, username: String, hasPhoto: Boolean) 
             androidx.compose.material3.Button(onClick = { vm.saveUsername(draft) }, enabled = !busy && draft != username) { Text(stringResource(R.string.profile_save)) }
         }
         val (msg, bad) = when (result) {
-            com.jdswe.estudio.data.UsernameResult.Saved -> R.string.profile_username_saved to false
-            com.jdswe.estudio.data.UsernameResult.Invalid -> R.string.profile_username_invalid to true
-            com.jdswe.estudio.data.UsernameResult.Taken -> R.string.profile_username_taken to true
-            com.jdswe.estudio.data.UsernameResult.Reserved -> R.string.profile_username_reserved to true
-            com.jdswe.estudio.data.UsernameResult.Error -> R.string.profile_username_error to true
+            com.jdswe.estudio.domain.UsernameResult.Saved -> R.string.profile_username_saved to false
+            com.jdswe.estudio.domain.UsernameResult.Invalid -> R.string.profile_username_invalid to true
+            com.jdswe.estudio.domain.UsernameResult.Taken -> R.string.profile_username_taken to true
+            com.jdswe.estudio.domain.UsernameResult.Reserved -> R.string.profile_username_reserved to true
+            com.jdswe.estudio.domain.UsernameResult.Error -> R.string.profile_username_error to true
             null -> R.string.profile_username_hint to false
         }
         Text(stringResource(msg), fontSize = 12.sp, color = if (bad) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)

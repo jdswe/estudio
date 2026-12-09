@@ -1,8 +1,8 @@
 package com.jdswe.estudio.feature.bit
 
 import com.jdswe.estudio.data.BitChatStore
-import com.jdswe.estudio.data.ChatMessage
-import com.jdswe.estudio.data.Item
+import com.jdswe.estudio.domain.ChatMessage
+import com.jdswe.estudio.domain.Item
 import com.jdswe.estudio.data.Repository
 import com.jdswe.estudio.domain.SETTINGS_ID
 import kotlinx.coroutines.Dispatchers
@@ -56,7 +56,7 @@ class BitViewModelTest {
             }.`when`(repo).bit(anyList())
             doAnswer { Unit }.`when`(repo).sync()
 
-            val viewModel = BitViewModel(repo, store)
+            val viewModel = BitViewModel(repo, repo, store)
             advanceUntilIdle()
 
             viewModel.send("First request")

@@ -44,7 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jdswe.estudio.R
-import com.jdswe.estudio.data.ChatMessage
+import com.jdswe.estudio.domain.ChatMessage
 import com.jdswe.estudio.ui.Avatar
 import com.jdswe.estudio.ui.Bit
 import com.jdswe.estudio.ui.BitMood

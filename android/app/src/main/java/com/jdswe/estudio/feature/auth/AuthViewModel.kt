@@ -2,9 +2,9 @@ package com.jdswe.estudio.feature.auth
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.jdswe.estudio.data.PendingAccountEditsException
-import com.jdswe.estudio.data.Repository
-import com.jdswe.estudio.data.remote.ApiException
+import com.jdswe.estudio.domain.AuthGateway
+import com.jdswe.estudio.domain.PendingAccountEditsException
+import com.jdswe.estudio.domain.ServiceException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -34,7 +34,7 @@ data class AuthState(
     val providers: Set<String> = emptySet(),
 )
 
-class AuthViewModel(private val repo: Repository) : ViewModel() {
+class AuthViewModel(private val repo: AuthGateway) : ViewModel() {
     private val _state = MutableStateFlow(AuthState())
     val state = _state.asStateFlow()
 
@@ -78,7 +78,7 @@ class AuthViewModel(private val repo: Repository) : ViewModel() {
                     is PendingAccountEditsException -> AuthError.PendingEdits
                     is com.jdswe.estudio.data.remote.EmailTakenException -> AuthError.EmailTaken
                     is java.io.IOException -> AuthError.Network
-                    is ApiException -> when {
+                    is ServiceException -> when {
                         e.status == 429 -> AuthError.RateLimit
                         e.code == "email_not_confirmed" -> AuthError.ConfirmEmail
                         e.code == "weak_password" -> AuthError.WeakPassword

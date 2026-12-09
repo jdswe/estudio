@@ -68,11 +68,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jdswe.estudio.R
-import com.jdswe.estudio.data.SyncState
+import com.jdswe.estudio.domain.SyncState
 import com.jdswe.estudio.domain.Task
 import com.jdswe.estudio.domain.TaskGroup
 import com.jdswe.estudio.domain.group
-import com.jdswe.estudio.navigation.MainViewModel
 import com.jdswe.estudio.ui.ConfirmDialog
 import com.jdswe.estudio.ui.EmptyState
 import com.jdswe.estudio.ui.theme.Palette
@@ -92,7 +91,7 @@ private val groupLabels = mapOf(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TasksScreen(vm: MainViewModel) {
+fun TasksScreen(vm: TasksViewModel) {
     val tasks by vm.tasks.collectAsState()
     val sync by vm.syncState.collectAsState()
     var showDone by rememberSaveable { mutableStateOf(false) }

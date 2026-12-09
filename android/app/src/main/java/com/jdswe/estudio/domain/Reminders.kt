@@ -1,6 +1,5 @@
 package com.jdswe.estudio.domain
 
-import com.jdswe.estudio.data.Item
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime

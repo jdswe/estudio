@@ -3,18 +3,21 @@ package com.jdswe.estudio.feature.bit
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jdswe.estudio.R
-import com.jdswe.estudio.data.BitChatStore
-import com.jdswe.estudio.data.ChatMessage
-import com.jdswe.estudio.data.Repository
-import com.jdswe.estudio.data.remote.ApiException
-import com.jdswe.estudio.domain.parseBitReply
-import com.jdswe.estudio.domain.toolResultJson
+import com.jdswe.estudio.domain.BitGateway
+import com.jdswe.estudio.domain.ChatHistory
+import com.jdswe.estudio.domain.ChatMessage
+import com.jdswe.estudio.domain.ItemStore
 import com.jdswe.estudio.domain.SETTINGS_ID
+import com.jdswe.estudio.domain.ServiceException
 import com.jdswe.estudio.domain.Settings
-import com.jdswe.estudio.domain.toWeeklyClass
+import com.jdswe.estudio.domain.parseBitReply
 import com.jdswe.estudio.domain.toSettings
-import com.jdswe.estudio.domain.toWeeklyClass
 import com.jdswe.estudio.domain.toTask
+import com.jdswe.estudio.domain.toWeeklyClass
+import com.jdswe.estudio.domain.toolResultJson
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.util.Locale
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -31,12 +34,9 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.util.Locale
 
 /** Bit chat: the same `bit` Edge Function as the web, with its tool calls applied on the device. */
-class BitViewModel(private val repo: Repository, private val store: BitChatStore) : ViewModel() {
+class BitViewModel(private val repo: ItemStore, private val bit: BitGateway, private val store: ChatHistory) : ViewModel() {
     private fun <T> stateOf(flow: Flow<T>, initial: T): StateFlow<T> =
         flow.stateIn(viewModelScope, SharingStarted.Eagerly, initial)
 
@@ -132,7 +132,7 @@ class BitViewModel(private val repo: Repository, private val store: BitChatStore
                 add(ChatMessage("user", t))
                 var rounds = 0
                 while (rounds++ < 6) {
-                    val raw = repo.bit(history)
+                    val raw = bit.bit(history)
                     val err = raw["error"]?.jsonPrimitive?.contentOrNull
                     if (err != null || raw["content"] == null) {
                         _error.value = errorRes(err, raw["_status"]?.jsonPrimitive?.intOrNull)
@@ -144,7 +144,7 @@ class BitViewModel(private val repo: Repository, private val store: BitChatStore
                     if (reply.text.isNotBlank()) add(ChatMessage("assistant", reply.text))
                     if (reply.tools.isEmpty()) break
                     val results = reply.tools.map { use ->
-                        val r = repo.applyTool(use.name, use.input)
+                        val r = bit.applyTool(use.name, use.input)
                         toolResultJson(use.id, r.msg, !r.ok)
                     }
                     history += buildJsonObject { put("role", "user"); put("content", JsonArray(results)) }
@@ -153,7 +153,7 @@ class BitViewModel(private val repo: Repository, private val store: BitChatStore
                 repo.sync()
             } catch (e: java.io.IOException) {
                 _error.value = R.string.err_network
-            } catch (e: ApiException) {
+            } catch (e: ServiceException) {
                 _error.value = if (e.status == 401) R.string.bit_err_auth else R.string.err_unknown
             } catch (e: Exception) {
                 _error.value = R.string.err_unknown
