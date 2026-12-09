@@ -1,6 +1,6 @@
 package com.jdswe.estudio
 
-import com.jdswe.estudio.data.Item
+import com.jdswe.estudio.domain.Item
 import com.jdswe.estudio.data.Repository
 import com.jdswe.estudio.domain.Task
 import com.jdswe.estudio.domain.TaskGroup

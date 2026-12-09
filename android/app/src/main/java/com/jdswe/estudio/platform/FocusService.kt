@@ -1,4 +1,4 @@
-package com.jdswe.estudio
+package com.jdswe.estudio.platform
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -9,6 +9,9 @@ import android.content.Context
 import android.content.Intent
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
+import com.jdswe.estudio.EstudioApp
+import com.jdswe.estudio.MainActivity
+import com.jdswe.estudio.R
 import com.jdswe.estudio.domain.FocusMode
 import com.jdswe.estudio.domain.clockText
 

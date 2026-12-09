@@ -1,6 +1,7 @@
 package com.jdswe.estudio.ui
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
 import android.net.Uri
@@ -24,7 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.jdswe.estudio.data.AvatarCache
+import androidx.core.graphics.scale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -53,7 +54,21 @@ suspend fun shrinkPhoto(context: Context, uri: Uri): ByteArray? = withContext(Di
             val opts = BitmapFactory.Options().apply { inSampleSize = 4 }
             context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, opts) }
         } ?: return@runCatching null
-        AvatarCache.encode(bitmap)
+        encodeAvatar(bitmap)
     }.getOrNull()
 }
 
+
+private const val AVATAR_SIZE = 256
+
+/** Square-crops [source] to 256 px and encodes it as WebP, the format the profile photo is stored in. */
+internal fun encodeAvatar(source: Bitmap): ByteArray {
+    val n = minOf(source.width, source.height)
+    val square = Bitmap.createBitmap(source, (source.width - n) / 2, (source.height - n) / 2, n, n)
+    val scaled = square.scale(AVATAR_SIZE, AVATAR_SIZE)
+    val out = java.io.ByteArrayOutputStream()
+    @Suppress("DEPRECATION")
+    val format = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) Bitmap.CompressFormat.WEBP_LOSSY else Bitmap.CompressFormat.WEBP
+    scaled.compress(format, 85, out)
+    return out.toByteArray()
+}

@@ -1,16 +1,8 @@
 package com.jdswe.estudio.feature.auth
 
-import androidx.activity.compose.LocalActivity
 import android.content.Intent
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.withLink
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.TextLinkStyles
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -47,26 +39,33 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
+import com.jdswe.estudio.R
 import com.jdswe.estudio.ui.AppBackdrop
 import com.jdswe.estudio.ui.Bit
 import com.jdswe.estudio.ui.BitMood
+import com.jdswe.estudio.ui.LocalAppServices
 import com.jdswe.estudio.ui.currentLocale
 import kotlinx.coroutines.flow.drop
-import com.jdswe.estudio.MainActivity
-import com.jdswe.estudio.R
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LoginScreen(vm: AuthViewModel, signedIn: Boolean) {
     val state by vm.state.collectAsState()
-    val activity = LocalActivity.current as? MainActivity
+    val services = LocalAppServices.current
     val context = LocalContext.current
     val lang = currentLocale().language
     var name by rememberSaveable { mutableStateOf("") }
@@ -118,7 +117,7 @@ fun LoginScreen(vm: AuthViewModel, signedIn: Boolean) {
                 verticalArrangement = Arrangement.SpaceBetween,
             ) {
                 Column {
-                    AuthTopBar(lang, enabled = !state.busy) { activity?.changeLanguage(it) }
+                    AuthTopBar(lang, enabled = !state.busy) { services.changeLanguage(it) }
                     AuthHero(mood, state.mode, compact = imeVisible)
                 }
                 Surface(

@@ -1,4 +1,4 @@
-package com.jdswe.estudio.data
+package com.jdswe.estudio.platform
 
 import android.Manifest
 import android.app.PendingIntent
@@ -11,13 +11,16 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
-import com.jdswe.estudio.FocusService
 import com.jdswe.estudio.MainActivity
-import com.jdswe.estudio.NotificationStyleColors
 import com.jdswe.estudio.R
+import com.jdswe.estudio.data.Repository
 import com.jdswe.estudio.domain.FocusMode
+import com.jdswe.estudio.domain.FocusState
+import com.jdswe.estudio.domain.FocusTimer
 import com.jdswe.estudio.domain.durationMinutes
 import com.jdswe.estudio.domain.nextMode
+import java.time.Instant
+import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -27,18 +30,6 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import java.time.Instant
-import java.time.LocalDate
-
-/** What the timer screen shows. When [running], [remainingMs] counts down. */
-data class FocusState(
-    val mode: FocusMode = FocusMode.Focus,
-    val running: Boolean = false,
-    val remainingMs: Long = 0,
-    val totalMs: Long = 0,
-    val taskId: String = "",
-    val focusMinutes: Int = 25,
-)
 
 /**
  * One pomodoro timer for the whole process: the screens only read it, and the
@@ -50,10 +41,10 @@ class FocusController(
     private val repo: Repository,
     private val prefs: SharedPreferences,
     private val scope: CoroutineScope,
-) {
+) : FocusTimer {
     private var endAt: Long = prefs.getLong("endAt", 0)
     private val _state = MutableStateFlow(load())
-    val state: StateFlow<FocusState> = _state
+    override val state: StateFlow<FocusState> = _state
     private var ticker: Job? = null
 
     init {
@@ -62,19 +53,19 @@ class FocusController(
         }
     }
 
-    fun selectMode(mode: FocusMode) {
+    override fun selectMode(mode: FocusMode) {
         val s = _state.value
         if (s.running || s.mode == mode) return
         save(s.copy(mode = mode, remainingMs = 0, totalMs = 0))
     }
 
-    fun selectTask(taskId: String) {
+    override fun selectTask(taskId: String) {
         val s = _state.value
         if (!s.running) save(s.copy(taskId = taskId))
     }
 
     /** Starts the selected mode, or resumes a paused one. */
-    fun start(focusMinutes: Int) {
+    override fun start(focusMinutes: Int) {
         val s = _state.value
         if (s.running) return
         val remaining = if (s.remainingMs > 0) s.remainingMs else durationMinutes(s.mode, focusMinutes) * 60_000L
@@ -84,7 +75,7 @@ class FocusController(
         startService()
     }
 
-    fun pause() {
+    override fun pause() {
         val s = _state.value
         if (!s.running) return
         stopTicker()
@@ -92,7 +83,7 @@ class FocusController(
         stopService()
     }
 
-    fun reset() {
+    override fun reset() {
         stopTicker()
         endAt = 0
         save(_state.value.copy(running = false, remainingMs = 0, totalMs = 0))

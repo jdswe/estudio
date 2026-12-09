@@ -106,16 +106,31 @@ Kotlin + Jetpack Compose, MVVM with clean layers, single activity ([ADR 0001](ad
 
 ```
 com.jdswe.estudio/
-  (root)          EstudioApp/AppContainer (manual DI), MainActivity, FocusService, LofiService
-  navigation/     EstudioRoot: login gate, tabs, Bit welcome; MainViewModel (shell, being split per feature)
+  (root)          EstudioApp/AppContainer (manual DI), MainActivity
+  navigation/     EstudioRoot: login gate, tabs, Bit welcome; builds each screen's ViewModel
+  platform/       Android glue: FocusService, LofiService, FocusController, ReminderScheduler, SyncWorker
   feature/        auth, home, tasks, habits, focus, calendar, bit, files, projects, account
-                  each: <Name>Screen.kt + <Name>ViewModel.kt
-  ui/             theme, Components (ConfirmDialog, EmptyState), Bit, AppBackdrop, Avatar, Locale
-  domain/         models and rules (pure Kotlin)
-  data/           local/ (Room), remote/ (Supabase), auth/ (session), Repository, sync, schedulers
+                  each: <Name>Screen.kt + <Name>ViewModel.kt (one ViewModel per screen)
+  ui/             theme, Components, Bit, AppBackdrop, Avatar, Locale, AppServices, stateOf
+  domain/         models, rules and the interfaces features depend on (pure Kotlin)
+  data/           local/ (Room), remote/ (Supabase), auth/ (session), Repository, sync
 ```
 
-`ArchitectureTest` (JUnit) checks the imports against the layer rules on every `testDebugUnitTest`. Violations that still exist are listed in `android/app/architecture-baseline.txt`. The list can only shrink: the next steps move rules to `domain`, put repository interfaces between features and `data`, and split `MainViewModel` per feature.
+Dependencies point inward: `app → feature → ui → domain`, and `data → domain`. Features never import `data` or the platform: a ViewModel receives the `domain` interfaces it needs, and `Repository` implements them.
+
+| Interface (`domain`) | What it covers | Implemented by |
+|---|---|---|
+| `ItemStore` | the user's items in Room, sync state, `sync()` | `data.Repository` |
+| `AuthGateway` | session, sign in/up/out, OAuth, delete account | `data.Repository` |
+| `ProfileGateway` | username and profile photo | `data.Repository` |
+| `BitGateway` | the Bit model and its tools | `data.Repository` |
+| `ChatHistory` | the Bit chat kept on the phone | `data.BitChatStore` |
+| `FocusTimer` | the pomodoro timer | `platform.FocusController` |
+| `MusicControls`, `ReminderSwitch` | study music, reminders | `platform.LofiControls`, `platform.ReminderScheduler` |
+
+Screens get the language switch, music and reminders from `LocalAppServices` (`ui`), which `MainActivity` provides. Typed lists shared by several screens (`tasks()`, `habits()`, `settings()`...) are extensions on `ItemStore` in `domain/ItemQueries.kt`.
+
+`ArchitectureTest` (JUnit) checks the imports against these rules on every `testDebugUnitTest` and fails on any violation, and on a file holding more than one ViewModel.
 
 The Android app writes to Room first and syncs with the same protocol as the web, so both clients stay consistent.
 

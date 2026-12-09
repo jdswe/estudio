@@ -3,12 +3,12 @@ package com.jdswe.estudio
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
-import java.util.Locale
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -16,18 +16,20 @@ import androidx.core.content.edit
 import androidx.lifecycle.lifecycleScope
 import com.jdswe.estudio.domain.SETTINGS_ID
 import com.jdswe.estudio.navigation.EstudioRoot
-import kotlinx.coroutines.launch
-import kotlinx.serialization.json.JsonObject
 import com.jdswe.estudio.navigation.OAuthCallback
-import com.jdswe.estudio.ui.theme.EstudioTheme
-import com.jdswe.estudio.ui.theme.ThemeChoice
+import com.jdswe.estudio.ui.AppServices
+import com.jdswe.estudio.ui.LocalAppServices
 import com.jdswe.estudio.ui.theme.Accent
 import com.jdswe.estudio.ui.theme.Appearance
 import com.jdswe.estudio.ui.theme.Backdrop
+import com.jdswe.estudio.ui.theme.EstudioTheme
 import com.jdswe.estudio.ui.theme.LocalAppearance
+import com.jdswe.estudio.ui.theme.ThemeChoice
 import com.jdswe.estudio.ui.theme.readLook
 import com.jdswe.estudio.ui.theme.withLook
-import androidx.compose.runtime.CompositionLocalProvider
+import java.util.Locale
+import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonObject
 
 class MainActivity : ComponentActivity() {
     private var themeChoice by mutableStateOf(ThemeChoice.System)
@@ -102,7 +104,10 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             EstudioTheme(dark = themeChoice.isDark(isSystemInDarkTheme()), accent = accent) {
-                CompositionLocalProvider(LocalAppearance provides Appearance(accent, backdrop, ::changeAccent, ::changeBackdrop)) {
+                CompositionLocalProvider(
+                    LocalAppearance provides Appearance(accent, backdrop, ::changeAccent, ::changeBackdrop),
+                    LocalAppServices provides AppServices(::changeLanguage, container.music, container.reminders),
+                ) {
                     EstudioRoot(repo, container.focus, themeChoice, ::changeTheme, container::signOut, container::deleteAccount, oauth) { oauth = null }
                 }
             }

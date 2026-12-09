@@ -1,4 +1,4 @@
-package com.jdswe.estudio.data
+package com.jdswe.estudio.platform
 
 import android.content.Context
 import androidx.work.Constraints

@@ -19,8 +19,8 @@
 ## 3. Android
 - [x] 3.1 Packages `app/`, `core/{domain,data,ui}`; one ViewModel per file in `feature/<name>/`
 - [x] 3.2 Screens move into their features; `Root.kt` becomes `navigation/EstudioRoot.kt`
-- [ ] 3.3 Repository interfaces in `core.domain` (auth, items, settings, chat, profile); `Repository` split into implementations; ViewModels depend on interfaces
-- [ ] 3.4 `ArchitectureTest` strict (feature ↛ data, feature ↛ feature)
+- [x] 3.3 Repository interfaces in `core.domain` (auth, items, settings, chat, profile); `Repository` split into implementations; ViewModels depend on interfaces
+- [x] 3.4 `ArchitectureTest` strict (feature ↛ data, feature ↛ feature)
 
 ## 4. Repo
 - [ ] `supabase/functions/_shared` (CORS, auth, errors)

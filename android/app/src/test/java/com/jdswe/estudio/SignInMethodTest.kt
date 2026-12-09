@@ -1,6 +1,6 @@
 package com.jdswe.estudio
 
-import com.jdswe.estudio.data.auth.Session
+import com.jdswe.estudio.domain.Session
 import com.jdswe.estudio.data.remote.AuthResponse
 import com.jdswe.estudio.data.signInMethod
 import kotlinx.serialization.json.Json

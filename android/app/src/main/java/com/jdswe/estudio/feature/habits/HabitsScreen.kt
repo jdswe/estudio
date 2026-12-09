@@ -50,7 +50,6 @@ import com.jdswe.estudio.domain.Habit
 import com.jdswe.estudio.domain.streak
 import com.jdswe.estudio.ui.ConfirmDialog
 import com.jdswe.estudio.ui.EmptyState
-import com.jdswe.estudio.navigation.MainViewModel
 import com.jdswe.estudio.ui.currentLocale
 import java.time.LocalDate
 import java.time.format.TextStyle
@@ -58,7 +57,7 @@ import java.time.format.TextStyle
 private val ICONS = listOf("📖", "🧠", "💧", "🏃", "😴", "🧘", "✍️", "💻", "🎸", "🍎")
 
 @Composable
-fun HabitsScreen(vm: MainViewModel) {
+fun HabitsScreen(vm: HabitsViewModel) {
     val habits by vm.habits.collectAsState()
     var editing by remember { mutableStateOf<Habit?>(null) }
     var creating by remember { mutableStateOf(false) }

@@ -1,11 +1,11 @@
-package com.jdswe.estudio
+package com.jdswe.estudio.platform
 
+import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
-import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
@@ -20,6 +20,9 @@ import android.os.IBinder
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.createBitmap
+import com.jdswe.estudio.EstudioApp
+import com.jdswe.estudio.MainActivity
+import com.jdswe.estudio.R
 import com.jdswe.estudio.data.audio.LofiPlayer
 
 /** Keeps the lofi playing with the screen off; the controls live here and in Focus. */

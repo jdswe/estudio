@@ -1,4 +1,4 @@
-package com.jdswe.estudio.data
+package com.jdswe.estudio.platform
 
 import android.Manifest
 import android.app.AlarmManager
@@ -18,8 +18,12 @@ import androidx.core.content.edit
 import com.jdswe.estudio.EstudioApp
 import com.jdswe.estudio.MainActivity
 import com.jdswe.estudio.R
+import com.jdswe.estudio.data.Repository
 import com.jdswe.estudio.domain.Reminder
+import com.jdswe.estudio.domain.ReminderSwitch
 import com.jdswe.estudio.domain.planReminders
+import java.time.LocalDateTime
+import java.time.ZoneId
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,8 +36,6 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import java.time.LocalDateTime
-import java.time.ZoneId
 
 /**
  * Class and deadline reminders when Estudio is closed (#41). Everything happens on the
@@ -46,9 +48,9 @@ class ReminderScheduler(
     private val repo: Repository,
     private val prefs: SharedPreferences,
     private val scope: CoroutineScope,
-) {
+) : ReminderSwitch {
     private val _enabled = MutableStateFlow(prefs.getBoolean(KEY_ON, false))
-    val enabled: StateFlow<Boolean> = _enabled
+    override val enabled: StateFlow<Boolean> = _enabled
     private val mutex = Mutex()
 
     init {
@@ -58,11 +60,13 @@ class ReminderScheduler(
             .debounce(1_000).onEach { run() }.launchIn(scope)
     }
 
-    fun setEnabled(on: Boolean) {
+    override fun setEnabled(on: Boolean) {
         prefs.edit { putBoolean(KEY_ON, on) }
         _enabled.value = on
         scope.launch { run() }
     }
+
+    override fun canNotify() = canNotify(context)
 
     /** Shows what is due now (once each) and sets the alarm for the next one. */
     suspend fun run() = mutex.withLock {

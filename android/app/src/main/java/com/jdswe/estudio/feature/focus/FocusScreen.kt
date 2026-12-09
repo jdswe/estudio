@@ -65,13 +65,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
-import com.jdswe.estudio.EstudioApp
-import com.jdswe.estudio.LofiService
 import com.jdswe.estudio.R
 import com.jdswe.estudio.domain.FocusMode
 import com.jdswe.estudio.domain.clockText
 import com.jdswe.estudio.domain.durationMinutes
 import com.jdswe.estudio.domain.progress
+import com.jdswe.estudio.ui.LocalAppServices
 import java.time.LocalDate
 
 @Composable
@@ -212,15 +211,10 @@ private fun FocusModeSelector(selectedMode: FocusMode, running: Boolean, onSelec
 /** Lofi music controls; the player itself lives in the foreground service. */
 @Composable
 private fun LofiCard(onRequestNotifications: () -> Unit) {
-    val context = LocalContext.current
-    val lofi = (context.applicationContext as EstudioApp).container.lofi
+    val lofi = LocalAppServices.current.music
     val state by lofi.state.collectAsState()
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(20.dp)
-    fun send(action: String?, foreground: Boolean) {
-        val i = Intent(context, LofiService::class.java).setAction(action)
-        if (foreground) ContextCompat.startForegroundService(context, i) else context.startService(i)
-    }
     Column(
         Modifier.fillMaxWidth().clip(shape)
             .background(Brush.linearGradient(listOf(colors.primaryContainer, colors.surfaceVariant)))
@@ -250,7 +244,7 @@ private fun LofiCard(onRequestNotifications: () -> Unit) {
             IconButton(
                 onClick = {
                     if (!state.playing) onRequestNotifications()
-                    send(if (state.playing) LofiService.ACTION_PAUSE else null, !state.playing)
+                    lofi.toggle()
                 },
                 modifier = Modifier.size(48.dp).background(colors.primary, CircleShape),
             ) {
@@ -264,7 +258,7 @@ private fun LofiCard(onRequestNotifications: () -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             FilterChip(
                 selected = state.rain,
-                onClick = { send(LofiService.ACTION_RAIN, false) },
+                onClick = { lofi.toggleRain() },
                 label = { Text(stringResource(R.string.lofi_rain), maxLines = 1) },
                 leadingIcon = {
                     Icon(
@@ -277,7 +271,7 @@ private fun LofiCard(onRequestNotifications: () -> Unit) {
             )
             Spacer(Modifier.weight(1f))
             Text(stringResource(R.string.lofi_next), fontSize = 13.sp, color = colors.onSurfaceVariant, maxLines = 1)
-            IconButton(onClick = { send(LofiService.ACTION_NEXT, false) }) {
+            IconButton(onClick = { lofi.next() }) {
                 Icon(Icons.Outlined.SkipNext, stringResource(R.string.lofi_next))
             }
         }

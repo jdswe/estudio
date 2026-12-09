@@ -1,5 +1,6 @@
 package com.jdswe.estudio.navigation
 
+import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
@@ -41,8 +42,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -58,11 +59,11 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -71,7 +72,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import android.content.Context
 import androidx.core.content.edit
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -81,7 +81,16 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.jdswe.estudio.EstudioApp
+import com.jdswe.estudio.R
+import com.jdswe.estudio.platform.FocusController
+import com.jdswe.estudio.data.Repository
+import com.jdswe.estudio.domain.Greeting
+import com.jdswe.estudio.domain.Session
+import com.jdswe.estudio.domain.firstName
+import com.jdswe.estudio.domain.greet
 import com.jdswe.estudio.feature.account.AccountScreen
+import com.jdswe.estudio.feature.account.AccountViewModel
 import com.jdswe.estudio.feature.auth.AuthViewModel
 import com.jdswe.estudio.feature.auth.LoginScreen
 import com.jdswe.estudio.feature.bit.BitChatScreen
@@ -93,25 +102,20 @@ import com.jdswe.estudio.feature.files.FilesViewModel
 import com.jdswe.estudio.feature.focus.FocusScreen
 import com.jdswe.estudio.feature.focus.FocusViewModel
 import com.jdswe.estudio.feature.habits.HabitsScreen
+import com.jdswe.estudio.feature.habits.HabitsViewModel
 import com.jdswe.estudio.feature.home.HomeScreen
+import com.jdswe.estudio.feature.home.HomeViewModel
 import com.jdswe.estudio.feature.projects.ProjectsScreen
 import com.jdswe.estudio.feature.projects.ProjectsViewModel
 import com.jdswe.estudio.feature.tasks.TasksScreen
+import com.jdswe.estudio.feature.tasks.TasksViewModel
 import com.jdswe.estudio.ui.AppBackdrop
 import com.jdswe.estudio.ui.Avatar
 import com.jdswe.estudio.ui.Bit
 import com.jdswe.estudio.ui.BitMood
 import com.jdswe.estudio.ui.LocalAvatar
-import kotlinx.coroutines.delay
-import com.jdswe.estudio.EstudioApp
-import com.jdswe.estudio.R
-import com.jdswe.estudio.data.FocusController
-import com.jdswe.estudio.data.Repository
-import com.jdswe.estudio.data.auth.Session
-import com.jdswe.estudio.domain.Greeting
-import com.jdswe.estudio.domain.firstName
-import com.jdswe.estudio.domain.greet
 import com.jdswe.estudio.ui.theme.ThemeChoice
+import kotlinx.coroutines.delay
 
 private enum class Tab(val route: String, @StringRes val label: Int, val icon: ImageVector) {
     Home("home", R.string.nav_home, Icons.Outlined.Home),
@@ -171,7 +175,7 @@ fun EstudioRoot(
                     val container = (LocalContext.current.applicationContext as EstudioApp).container
                     val photo by container.avatars.image.collectAsState()
                     CompositionLocalProvider(LocalAvatar provides photo) {
-                        MainScreen(viewModel(factory = viewModelFactory { initializer { MainViewModel(repo, onSignOut, onDeleteAccount, container.avatars) } }), repo, focus, theme, onTheme)
+                        MainScreen(repo, focus, theme, onTheme, account = { AccountViewModel(repo, repo, repo, onSignOut, onDeleteAccount, container.avatars::put) })
                     }
                 }
             }
@@ -316,7 +320,9 @@ private val LOADING = Session("", "", 0, "", "")
 internal fun shouldNavigate(currentRoute: String?, targetRoute: String): Boolean = currentRoute != targetRoute
 
 @Composable
-private fun MainScreen(vm: MainViewModel, repo: Repository, focus: FocusController, theme: ThemeChoice, onTheme: (ThemeChoice) -> Unit) {
+private fun MainScreen(repo: Repository, focus: FocusController, theme: ThemeChoice, onTheme: (ThemeChoice) -> Unit, account: () -> AccountViewModel) {
+    // Bring this account's data up to date once it is shown.
+    LaunchedEffect(Unit) { repo.sync() }
     val nav = rememberNavController()
     val current by nav.currentBackStackEntryAsState()
     Box(Modifier.fillMaxSize()) {
@@ -362,18 +368,18 @@ private fun MainScreen(vm: MainViewModel, repo: Repository, focus: FocusControll
                 popEnterTransition = { fadeIn(tween(180)) },
                 popExitTransition = { fadeOut(tween(140)) + slideOutHorizontally(tween(220)) { it / 10 } },
             ) {
-                composable(Tab.Home.route) { HomeScreen(vm, onOpenTasks = { nav.navigate(Tab.Tasks.route) }, onOpenHabits = { nav.navigate(Tab.Habits.route) }, onOpenCalendar = { nav.navigate("calendar") }, onOpenBit = { nav.navigate("bit") }, onOpenFiles = { nav.navigate("files") }, onOpenProjects = { nav.navigate("projects") }) }
-                composable(Tab.Tasks.route) { TasksScreen(vm) }
-                composable(Tab.Habits.route) { HabitsScreen(vm) }
+                composable(Tab.Home.route) { HomeScreen(viewModel(factory = viewModelFactory { initializer { HomeViewModel(repo, repo) } }), onOpenTasks = { nav.navigate(Tab.Tasks.route) }, onOpenHabits = { nav.navigate(Tab.Habits.route) }, onOpenCalendar = { nav.navigate("calendar") }, onOpenBit = { nav.navigate("bit") }, onOpenFiles = { nav.navigate("files") }, onOpenProjects = { nav.navigate("projects") }) }
+                composable(Tab.Tasks.route) { TasksScreen(viewModel(factory = viewModelFactory { initializer { TasksViewModel(repo) } })) }
+                composable(Tab.Habits.route) { HabitsScreen(viewModel(factory = viewModelFactory { initializer { HabitsViewModel(repo) } })) }
                 composable(Tab.Focus.route) { FocusScreen(viewModel(factory = viewModelFactory { initializer { FocusViewModel(repo, focus) } })) }
-                composable(Tab.Account.route) { AccountScreen(vm, theme, onTheme) }
+                composable(Tab.Account.route) { AccountScreen(viewModel(factory = viewModelFactory { initializer { account() } }), theme, onTheme) }
                 composable("calendar") { CalendarScreen(viewModel(factory = viewModelFactory { initializer { CalendarViewModel(repo) } }), onBack = { nav.popBackStack() }) }
                 composable("projects") { ProjectsScreen(viewModel(factory = viewModelFactory { initializer { ProjectsViewModel(repo) } }), onBack = { nav.popBackStack() }) }
                 composable("files") { FilesScreen(viewModel(factory = viewModelFactory { initializer { FilesViewModel(repo) } }), onBack = { nav.popBackStack() }) }
                 composable("bit") {
                     val app = LocalContext.current.applicationContext as EstudioApp
                     BitChatScreen(
-                        viewModel(factory = viewModelFactory { initializer { BitViewModel(repo, app.container.bitChat) } }),
+                        viewModel(factory = viewModelFactory { initializer { BitViewModel(repo, repo, app.container.bitChat) } }),
                         onBack = { nav.popBackStack() },
                     )
                 }
