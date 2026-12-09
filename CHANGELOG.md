@@ -4,6 +4,13 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Changed
+- Edge Functions share their CORS headers, JSON replies and bearer-token parsing (`supabase/functions/_shared/http.ts`). No visible change (#156)
+- Android code is organized by feature (`feature/<name>/` with its screen and ViewModel), with shared UI in `ui/` and the app shell in `navigation/`. `ArchitectureTest` checks the layer rules on every build. No visible change (#156)
+- Android features depend only on `domain` interfaces (`ItemStore`, `AuthGateway`, `ProfileGateway`, `BitGateway`, `FocusTimer`...), never on the data layer or Android services. The old shared `MainViewModel` is now one ViewModel per screen, the platform glue lives in `platform/`, and `ArchitectureTest` fails on any layer violation (no exceptions left). No visible change (#156)
+- The web code is now native ES modules organized in layers (`web/src/{core,shared,features,app}`), with assets, styles and page code out of the web root. A CI check (`tools/check-layers.mjs`) blocks imports that break the layers and import cycles. No visible change (#156)
+- The web app is now split into feature modules (`web/src/features/<name>/`: home, tasks, calendar, habits, focus, projects, library, bit, search, music, settings, auth) that export their views and actions; `app/` only boots, routes and dispatches. The layer check also fails when a module is missing from the offline cache list. No visible change (#156)
+
 ### Added
 - Bit welcomes you by name after you sign in, on the web and Android: "Welcome to Estudio" the first time on a device, "Welcome back" after that. It can be skipped, holds still when the system asks for less motion, and never shows on token refreshes (#86)
 - Android: pick the same accent colors and backgrounds as on the web (Account → Preferences). The choice applies right away, survives restarts and follows your account to your other devices; in light mode each accent uses a darker shade so text stays readable (#85)

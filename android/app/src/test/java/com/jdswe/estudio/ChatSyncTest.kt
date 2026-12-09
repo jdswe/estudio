@@ -1,6 +1,6 @@
 package com.jdswe.estudio
 
-import com.jdswe.estudio.data.ChatMessage
+import com.jdswe.estudio.domain.ChatMessage
 import com.jdswe.estudio.domain.ChatSync
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.Json

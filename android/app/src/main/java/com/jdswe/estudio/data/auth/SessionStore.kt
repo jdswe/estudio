@@ -7,34 +7,18 @@ import android.util.Base64
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
+import com.jdswe.estudio.domain.Session
 import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 
-@Serializable
-data class Session(
-    val accessToken: String,
-    val refreshToken: String,
-    /** Epoch millis when [accessToken] expires. */
-    val expiresAt: Long,
-    val userId: String,
-    val email: String,
-    val name: String = "",
-    /** How this session started: email, google or github; blank for sessions saved before #173. */
-    val method: String = "",
-    /** Every sign-in method linked to the account; they all open this same account. */
-    val providers: List<String> = emptyList(),
-) {
-    /** The account this session reads and writes: its sign-in method. */
-    val space: String get() = method.takeIf { it in setOf("email", "google", "github") } ?: "email"
-}
 
 private val Context.store by preferencesDataStore("session")
 

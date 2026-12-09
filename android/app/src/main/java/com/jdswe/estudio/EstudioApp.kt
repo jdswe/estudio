@@ -4,13 +4,18 @@ import android.app.Application
 import android.content.Context
 import android.content.Intent
 import com.jdswe.estudio.data.BitChatStore
-import com.jdswe.estudio.data.FocusController
-import com.jdswe.estudio.data.audio.LofiPlayer
 import com.jdswe.estudio.data.Repository
-import com.jdswe.estudio.data.SyncWorker
+import com.jdswe.estudio.data.audio.LofiPlayer
 import com.jdswe.estudio.data.auth.SessionStore
 import com.jdswe.estudio.data.local.AppDatabase
 import com.jdswe.estudio.data.remote.SupabaseApi
+import com.jdswe.estudio.platform.FocusController
+import com.jdswe.estudio.platform.FocusService
+import com.jdswe.estudio.platform.LofiControls
+import com.jdswe.estudio.platform.LofiService
+import com.jdswe.estudio.platform.NotificationStyleColors
+import com.jdswe.estudio.platform.ReminderScheduler
+import com.jdswe.estudio.platform.SyncWorker
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -24,7 +29,9 @@ class AppContainer(app: Application) {
     /** Profile photo kept on the device (#17). */
     val avatars = com.jdswe.estudio.data.AvatarCache(app.filesDir, repository, scope)
     /** Class and deadline reminders scheduled on the device (#41). */
-    val reminders = com.jdswe.estudio.data.ReminderScheduler(app, repository, app.getSharedPreferences("reminders", Context.MODE_PRIVATE), scope)
+    val reminders = ReminderScheduler(app, repository, app.getSharedPreferences("reminders", Context.MODE_PRIVATE), scope)
+    /** The study music as screens control it. */
+    val music = LofiControls(app, lofi, scope)
     val bitChat = BitChatStore(app.getSharedPreferences("bit", Context.MODE_PRIVATE))
     /** Live updates while the app is visible (#40); MainActivity resumes and pauses it. */
     val realtime = com.jdswe.estudio.data.RealtimeSync(repository.session, { repository.sync() }, scope)

@@ -1,9 +1,9 @@
 package com.jdswe.estudio
 
-import com.jdswe.estudio.data.PendingAccountEditsException
+import com.jdswe.estudio.domain.PendingAccountEditsException
 import com.jdswe.estudio.data.Repository
-import com.jdswe.estudio.data.SyncState
-import com.jdswe.estudio.data.auth.Session
+import com.jdswe.estudio.domain.SyncState
+import com.jdswe.estudio.domain.Session
 import com.jdswe.estudio.data.auth.SessionStore
 import com.jdswe.estudio.data.local.ItemDao
 import com.jdswe.estudio.data.local.ItemEntity

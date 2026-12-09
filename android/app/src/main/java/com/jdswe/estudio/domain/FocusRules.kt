@@ -1,6 +1,28 @@
 package com.jdswe.estudio.domain
 
+import kotlinx.coroutines.flow.StateFlow
+
 enum class FocusMode { Focus, ShortBreak, LongBreak }
+
+/** What the timer screen shows. When [running], [remainingMs] counts down. */
+data class FocusState(
+    val mode: FocusMode = FocusMode.Focus,
+    val running: Boolean = false,
+    val remainingMs: Long = 0,
+    val totalMs: Long = 0,
+    val taskId: String = "",
+    val focusMinutes: Int = 25,
+)
+
+/** The pomodoro timer as the screens use it; the data layer runs it with a foreground service. */
+interface FocusTimer {
+    val state: StateFlow<FocusState>
+    fun selectMode(mode: FocusMode)
+    fun selectTask(taskId: String)
+    fun start(focusMinutes: Int)
+    fun pause()
+    fun reset()
+}
 
 /** Focus uses the synced setting; the breaks are fixed, like on the web. */
 fun durationMinutes(mode: FocusMode, focusMinutes: Int): Int = when (mode) {

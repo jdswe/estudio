@@ -46,7 +46,7 @@
         <!-- Reminders when Estudio is closed (#41): the alarm, plus reboots and clock changes,
              which clear or shift alarms. It only recomputes from local data. -->
         <receiver
-            android:name=".data.ReminderReceiver"
+            android:name=".platform.ReminderReceiver"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
@@ -57,7 +57,7 @@
         </receiver>
 
         <service
-            android:name=".FocusService"
+            android:name=".platform.FocusService"
             android:exported="false"
             android:foregroundServiceType="specialUse">
             <property
@@ -65,7 +65,7 @@
                 android:value="pomodoro focus timer" />
         </service>
         <service
-            android:name=".LofiService"
+            android:name=".platform.LofiService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
     </application>

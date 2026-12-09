@@ -41,82 +41,107 @@ Main `data` shapes:
 
 ## Web (`web/`)
 
-No build step, ES5 in a single IIFE:
+Native ES modules, no build step, served as static files. The layers and their rules come from [ADR 0001](adr/0001-feature-layered-architecture.md):
 
-| Module | Responsibility |
+```
+web/
+  index.html, sw.js, manifest.webmanifest   entry points (must stay at the root: the service worker scope)
+  privacy.html, terms.html                  public URLs linked from the OAuth consent screens
+  assets/     fonts and icons
+  src/
+    app/        main.js: boot, routing, the data-action dispatcher, wiring between layers
+                chrome.js: header, sidebar, mode switch, notices · reminders.js: in-app reminders
+    features/   home, tasks, calendar, habits, focus, projects, library, bit, search, music, settings, auth
+    shared/ui/  building blocks: dom, components (headers, empty states, form parts), avatar, shell,
+                toast and dialog, icons, Markdown, Bit the mascot, theme, sound
+    core/       config, i18n, store (localStorage), queries, diagrams, ics, sync (Supabase), timer, util
+    pages/      standalone pages' code (legal)
+    styles/     app.css
+```
+
+| Layer | May import |
 |---|---|
-| `Store` (`store.js`) | local item store (localStorage `es.items`), dirty tracking, settings |
-| `Sync` | Supabase auth + push/pull |
-| `Timer` | pomodoro state machine |
-| `views.<route>` | one render function per screen, returns HTML |
-| action dispatcher | `data-action` clicks routed to `studyAction`, `bitAction`, `inkAction`, `cmdAction`… |
-| `Chat` / `bitLoop` | Bit chat, tool calls applied locally |
-| `T()` (`i18n.js`) | translations en / es / pt |
+| `core` | `core` |
+| `shared` | `shared`, `core` |
+| `features/<x>` | its own folder, `shared`, `core` (never another feature) |
+| `app` | anything |
 
-`sw.js` caches the app shell for offline use; bump `VERSION` and `?v=` on every release.
+`node tools/check-layers.mjs` enforces the table and rejects import cycles in CI.
+
+Lower layers don't call upward. They expose hooks that `app/main.js` fills (dependency inversion):
+
+- `Store.onChange` → schedule a sync
+- `Sync.hooks.notice` → toast
+- `TIMER.hooks.chime/notify` → sound
+- `CLOCK.hooks.musicPlaying` → music state
+
+### Features
+
+Each feature folder exports one object, for example `TasksFeature`, and `app/main.js` lists them in `FEATURES`:
+
+| Field | Called |
+|---|---|
+| `views` | `{ route: () => html }` — the app renders `views[route]()` into `#view` |
+| `actions` | `{ "data-action": (el, id, event) => … }` — the click dispatcher calls these first |
+| `mounted(route, changed)` | after each render (scroll the calendar, mount a notebook canvas, draw diagrams) |
+| `tick(route, now)` | every 500 ms while the app is open (the timer ring, the calendar's now line) |
+| `synced()` | after data arrives from another device (Bit's chat) |
+
+A feature registers its own `input`/`change`/`submit` listeners when it loads, matching by element id.
+
+Features never import each other or the app. They reach them through `shared/ui/shell.js`:
+
+- `Shell.render()`, `Shell.chrome()`, `Shell.route()`, `Shell.reroute()`, `Shell.version`, filled in by the app;
+- `Shell.provide(name, fn)` / `Shell.command(name, ...args)`: a feature publishes a command and others call it by name, for example `tasks.form`, `calendar.eventForm`, `projects.open`, `library.open`, `library.newDoc`, `bit.toggle`, `music.player`, `auth.show`, `app.show`.
+
+A large feature splits into files inside its folder (`bit/chat.js` + `bit/tools.js`, `library/library.js` + `notebook.js` + `diagrams.js`).
+
+`window.Sync`, `window.MD`, `window.Store` and `window.Lofi` are set only as hooks for tests and debugging.
+
+`sw.js` caches the app shell, including every module under `src/`; the layer check fails when a module is missing from its list. Bump `VERSION` and `?v=` on every release.
 
 ## Android (`android/`)
 
-Kotlin + Jetpack Compose, MVVM, single activity:
+Kotlin + Jetpack Compose, MVVM with clean layers, single activity ([ADR 0001](adr/0001-feature-layered-architecture.md)):
 
 ```
-ui/         Compose screens + ViewModels (StateFlow)
-domain/     models (Task, Habit, …) mapped from Item
-data/
-  local/    Room database: items table mirroring Supabase + dirty flag
-  remote/   Ktor client for Supabase Auth and REST
-  sync/     SyncRepository (push dirty, pull since) + WorkManager periodic job
-  auth/     session store (encrypted DataStore)
+com.jdswe.estudio/
+  (root)          EstudioApp/AppContainer (manual DI), MainActivity
+  navigation/     EstudioRoot: login gate, tabs, Bit welcome; builds each screen's ViewModel
+  platform/       Android glue: FocusService, LofiService, FocusController, ReminderScheduler, SyncWorker
+  feature/        auth, home, tasks, habits, focus, calendar, bit, files, projects, account
+                  each: <Name>Screen.kt + <Name>ViewModel.kt (one ViewModel per screen)
+  ui/             theme, Components, Bit, AppBackdrop, Avatar, Locale, AppServices, stateOf
+  domain/         models, rules and the interfaces features depend on (pure Kotlin)
+  data/           local/ (Room), remote/ (Supabase), auth/ (session), Repository, sync
 ```
+
+Dependencies point inward: `app → feature → ui → domain`, and `data → domain`. Features never import `data` or the platform: a ViewModel receives the `domain` interfaces it needs, and `Repository` implements them.
+
+| Interface (`domain`) | What it covers | Implemented by |
+|---|---|---|
+| `ItemStore` | the user's items in Room, sync state, `sync()` | `data.Repository` |
+| `AuthGateway` | session, sign in/up/out, OAuth, delete account | `data.Repository` |
+| `ProfileGateway` | username and profile photo | `data.Repository` |
+| `BitGateway` | the Bit model and its tools | `data.Repository` |
+| `ChatHistory` | the Bit chat kept on the phone | `data.BitChatStore` |
+| `FocusTimer` | the pomodoro timer | `platform.FocusController` |
+| `MusicControls`, `ReminderSwitch` | study music, reminders | `platform.LofiControls`, `platform.ReminderScheduler` |
+
+Screens get the language switch, music and reminders from `LocalAppServices` (`ui`), which `MainActivity` provides. Typed lists shared by several screens (`tasks()`, `habits()`, `settings()`...) are extensions on `ItemStore` in `domain/ItemQueries.kt`.
+
+`ArchitectureTest` (JUnit) checks the imports against these rules on every `testDebugUnitTest` and fails on any violation, and on a file holding more than one ViewModel.
 
 The Android app writes to Room first and syncs with the same protocol as the web, so both clients stay consistent.
+
+## Edge Functions (`supabase/functions/`)
+
+`bit`, `delete-account` and `reminders` run on Deno. `_shared/http.ts` gives each one the same CORS headers, JSON replies and bearer-token parsing: `const { json, preflight } = http("POST")`.
 
 ## Bit (`supabase/functions/bit`)
 
 Deno edge function. Receives Anthropic-style messages and tool definitions, calls Groq (OpenAI-compatible), and returns tool calls that the client executes locally (`create_task`, `create_note`, `create_diagram`, `update_note`…). The client keeps the data; the function never writes to the database.
 
-## Web client architecture decision
+## Web client architecture decision (superseded)
 
-### ADR: Keep a framework-free, modular JavaScript client
-
-- **Status:** Accepted
-- **Date:** 2026-12-05
-- **Scope:** `web/`
-
-#### Context
-
-The web app is a static PWA hosted on GitHub Pages. It has no build step, and its service worker caches the app shell for offline use. `app.js` still owns several responsibilities—storage, sync, timer, views and actions—and is being split incrementally under issue #21. The Markdown, date/time, icon, theme, UI, store, sound, sync, timer, music, Bit, queries and calendar helpers have already been extracted;
-
-The extracted files are currently classic scripts loaded in dependency order by `index.html`. Each uses an IIFE and, where needed, exposes a narrow API on `window`. They are responsibility-based modules, but they do **not** yet use native ES module `import`/`export` syntax.
-
-#### Options considered
-
-1. Continue with vanilla JavaScript, extracting focused files and keeping the static, no-build deployment.
-2. Convert the files to native browser ES modules (`import`/`export`) without adopting a framework.
-3. Adopt a UI framework and its associated build and dependency toolchain.
-
-#### Decision
-
-Choose option 1 for now. Continue splitting `app.js` by responsibility without changing behavior or adding a framework, bundler or runtime dependency. Keep the existing local-first data model and hash-based navigation. Treat conversion to native ES module syntax as a separate decision if the current script-loading pattern becomes a practical constraint; the current files should not be described as native ES modules.
-
-#### State model
-
-- **Domain data:** `Store` owns the user's items in local storage (`es.items`), including dirty state. Views read and update items through this layer.
-- **Remote sync:** `Sync` manages Supabase authentication and pushes/pulls item records. Local writes remain available offline; remote changes reconcile through the shared item model.
-- **Settings and timer:** settings and timer state are persisted locally. `S()` supplies app settings, while `Timer` owns the active Pomodoro state; completed focus sessions are stored as `session` items and sync like other data.
-- **Transient UI state:** the current route, selected records and other view interaction state live in the running page and are not a second domain-data store.
-
-#### Routing
-
-Navigation uses URL hashes, for example `#inicio`, `#foco` and `#tareas`. Links carry their route in the hash; the `hashchange` listener calls `render()`, which normalizes legacy aliases, selects the matching entry in `views`, and updates the `#view` container. Unknown routes fall back to Home. This keeps deep links and browser back/forward behavior without a client-side routing dependency.
-
-#### Testing strategy
-
-- Run `node --check` for each `web/*.js` file to catch syntax errors.
-- Run the Playwright suite in `tests/`. Smoke tests exercise every route at desktop (1280 px), tablet (768 px) and phone (375 px) widths and check console errors, horizontal overflow, untranslated keys and seeded XSS payloads.
-- Playwright interaction tests cover CRUD flows, the in-app confirmation dialog, Pomodoro start/pause/reset and command-palette search.
-- For each extraction in issue #21, verify script ordering and service-worker asset coverage as well as running the browser suite; keep the refactor behavior-neutral.
-
-#### Consequences
-
-This keeps deployment, offline behavior and the current small dependency surface simple, and lets the existing Playwright suite validate the app without introducing a framework-specific test layer. The trade-off is that script order and shared `window` APIs must remain explicit, and the large `app.js` continues to require disciplined incremental extraction. Revisit this decision if measured maintenance or feature needs justify a native-module migration or framework; do so in a separate issue with migration scope and tests defined first.
+The 2026-12-05 decision kept classic scripts with `window` globals and deferred ES modules to a separate decision. [ADR 0001](adr/0001-feature-layered-architecture.md) (#156) is that decision: native ES modules, feature folders and enforced layers, still with no framework, bundler or build step. The state model, hash routing and testing strategy described there still apply.

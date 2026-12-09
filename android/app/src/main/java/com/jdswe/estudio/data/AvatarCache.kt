@@ -1,11 +1,8 @@
 package com.jdswe.estudio.data
 
-import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.os.Build
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.core.graphics.scale
 import com.jdswe.estudio.domain.SETTINGS_ID
 import com.jdswe.estudio.domain.toSettings
 import kotlinx.coroutines.CoroutineScope
@@ -63,18 +60,5 @@ class AvatarCache(private val dir: File, private val repo: Repository, scope: Co
 
     companion object {
         private const val PREFIX = "avatar-"
-        const val SIZE = 256
-
-        /** Square-crops [source] to 256 px and encodes it as WebP. */
-        fun encode(source: Bitmap): ByteArray {
-            val n = minOf(source.width, source.height)
-            val square = Bitmap.createBitmap(source, (source.width - n) / 2, (source.height - n) / 2, n, n)
-            val scaled = square.scale(SIZE, SIZE)
-            val out = java.io.ByteArrayOutputStream()
-            @Suppress("DEPRECATION")
-            val format = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) Bitmap.CompressFormat.WEBP_LOSSY else Bitmap.CompressFormat.WEBP
-            scaled.compress(format, 85, out)
-            return out.toByteArray()
-        }
     }
 }

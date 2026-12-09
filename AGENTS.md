@@ -18,7 +18,7 @@ Rules for AI agents (and people) working in this repo. Read this before changing
 
 ## Checks before a PR
 
-- web: `for f in web/*.js; do node --check "$f"; done` and the Playwright suite (`cd tests && npx playwright test`)
+- web: `for f in web/*.js $(find web/src -name '*.js'); do node --check "$f"; done`, `node tools/check-layers.mjs` and the Playwright suite (`cd tests && npx playwright test`)
 - android: `cd android && ./gradlew testDebugUnitTest lintDebug assembleDebug` (lint treats warnings as errors)
 - supabase: review the migration and RLS policies; never apply secrets
 
@@ -43,7 +43,8 @@ Small fixes (typo, one-line bug) skip the spec.
 
 ## Architecture at a glance
 
-- `android/`: Kotlin + Compose, MVVM (screen → ViewModel → Repository → Room/Supabase), manual DI in `EstudioApp`. Text in `values/`, `values-es/`, `values-pt/`.
-- `web/`: vanilla JS modules (`app.js` views + `md.js`, `util.js`, `icons.js`, `theme.js`, `ui.js`, `lofi.js`, `scene.js`, `i18n.js`), localStorage-first with a Supabase sync layer, CSP in `index.html`.
+- `android/`: Kotlin + Compose, MVVM with clean layers: `feature/<name>/` (Screen + its own ViewModel), `ui/` (shared UI, `LocalAppServices`), `domain/` (models, rules and the interfaces ViewModels depend on), `data/` (Room, Supabase, `Repository` implementing those interfaces), `platform/` (services, workers, schedulers), `navigation/` and the root package (entry points, manual DI in `EstudioApp`). Features never import `data` or `platform`; `ArchitectureTest` fails on any layer violation. Text in `values/`, `values-es/`, `values-pt/`.
+- `web/`: native ES modules in `web/src/{app,features,shared/ui,core}` (layer rules in `docs/adr/0001-feature-layered-architecture.md`, checked by `node tools/check-layers.mjs`), localStorage-first with a Supabase sync layer, CSP in `index.html`.
 - `supabase/`: migrations, RLS policies, `bit` Edge Function. Templates in `supabase/templates/`.
+- `supabase/functions/`: Edge Functions; CORS, JSON replies and the bearer token come from `_shared/http.ts`.
 - `docs/`: architecture and guides. `tests/`: Playwright e2e for the web.

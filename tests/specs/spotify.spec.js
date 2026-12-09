@@ -2,7 +2,7 @@
 const { test, expect } = require("@playwright/test");
 const { seed, open } = require("../helpers");
 
-const CONFIG = 'window.ESTUDIO_CONFIG={supabaseUrl:"https://example.supabase.co",supabaseKey:"test-key",spotifyClientId:"test-client"};';
+const CONFIG = 'export const ESTUDIO_CONFIG={supabaseUrl:"https://example.supabase.co",supabaseKey:"test-key",spotifyClientId:"test-client"};';
 
 async function withClientId(page) {
   await page.route("**/config.js*", (route) => route.fulfill({ contentType: "application/javascript", body: CONFIG }));
