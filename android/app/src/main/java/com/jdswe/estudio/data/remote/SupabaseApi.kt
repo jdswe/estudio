@@ -30,7 +30,13 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 @Serializable
-data class AuthUser(val id: String, val email: String? = null, @SerialName("user_metadata") val metadata: JsonObject? = null)
+data class AuthUser(
+    val id: String,
+    val email: String? = null,
+    @SerialName("user_metadata") val metadata: JsonObject? = null,
+    /** Supabase puts the linked sign-in methods here (`providers`). */
+    @SerialName("app_metadata") val appMetadata: JsonObject? = null,
+)
 
 @Serializable
 data class AuthResponse(

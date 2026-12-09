@@ -215,6 +215,10 @@
   D.en.legal_privacy_full = "Privacy policy";
   D.en.err_pending_owner = "Sign in with the account that made the pending changes in this browser.";
   D.en.sign_out_pending = "Some changes have not synced yet. Connect to the internet and sync before signing out.";
+  D.en.method_current = "Signed in with";
+  D.en.method_linked = "Linked methods";
+  D.en.method_email = "Email";
+  D.en.method_note = "Every method on this list opens this same account with your email. Your data is private to this account.";
   D.en.legal_consent = "By continuing you accept the {terms} and the {privacy}.";
   D.es.back_home = "Volver";
   D.es.legal_privacy = "Privacidad";
@@ -227,6 +231,10 @@
   D.es.legal_privacy_full = "Política de privacidad";
   D.es.err_pending_owner = "Inicia sesión con la cuenta que hizo los cambios pendientes en este navegador.";
   D.es.sign_out_pending = "Hay cambios sin sincronizar. Conéctate a internet y sincroniza antes de cerrar sesión.";
+  D.es.method_current = "Sesión iniciada con";
+  D.es.method_linked = "Métodos vinculados";
+  D.es.method_email = "Correo";
+  D.es.method_note = "Todos los métodos de esta lista abren esta misma cuenta con tu correo. Tus datos son privados de esta cuenta.";
   D.es.legal_consent = "Al continuar aceptas los {terms} y la {privacy}.";
   D.pt.back_home = "Voltar";
   D.pt.legal_privacy = "Privacidade";
@@ -239,6 +247,10 @@
   D.pt.legal_privacy_full = "Política de privacidade";
   D.pt.err_pending_owner = "Entre com a conta que fez as alterações pendentes neste navegador.";
   D.pt.sign_out_pending = "Há alterações não sincronizadas. Conecte-se à internet e sincronize antes de sair.";
+  D.pt.method_current = "Conectado com";
+  D.pt.method_linked = "Métodos vinculados";
+  D.pt.method_email = "E-mail";
+  D.pt.method_note = "Todos os métodos desta lista abrem esta mesma conta com seu e-mail. Seus dados são privados desta conta.";
   D.pt.legal_consent = "Ao continuar, você aceita os {terms} e a {privacy}.";
   D.en.made_in = "Made with ♥ in Colombia";
   D.es.made_in = "Hecho con ♥ en Colombia";

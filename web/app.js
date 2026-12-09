@@ -545,6 +545,16 @@
       }).join("") + "</div></div></div>";
   };
 
+  // How this session started and every method linked to the account (#173).
+  function methodMark(p) { return p === "google" || p === "github" ? providerMark(p) : icon("mail"); }
+  function methodName(p) { return T(p === "google" || p === "github" ? "auth_" + p : "method_email"); }
+  function signInMethods(ses) {
+    var cur = ses.method || "email", all = (ses.user.providers || [cur]).filter(function (p) { return /^(email|google|github)$/.test(p); });
+    if (all.indexOf(cur) < 0) all.unshift(cur);
+    return '<div class="methods"><div class="methods-row"><span class="methods-lbl">' + T("method_current") + '</span><span class="method-chip on">' + methodMark(cur) + esc(methodName(cur)) + "</span></div>" +
+      '<div class="methods-row"><span class="methods-lbl">' + T("method_linked") + "</span>" + all.map(function (p) { return '<span class="method-chip">' + methodMark(p) + esc(methodName(p)) + "</span>"; }).join("") + "</div>" +
+      '<p class="methods-note">' + icon("lock") + T("method_note") + "</p></div>";
+  }
   function settingsAll() {
     var s = S(), ses = Sync.session;
     function opt(v, cur, txt) { return '<option value="' + v + '"' + (String(cur) === String(v) ? " selected" : "") + ">" + txt + "</option>"; }
@@ -555,6 +565,7 @@
     function segs(items, cur, action, attr) { return '<div class="seg">' + items.map(function (x) { return '<button class="' + (cur === x[0] ? "on" : "") + '" data-action="' + action + '" data-' + attr + '="' + x[0] + '">' + x[1] + "</button>"; }).join("") + "</div>"; }
     var acct = ses
       ? '<div class="acct"><span class="avatar">' + esc(initial()) + '</span><div style="flex:1;min-width:0"><b style="display:block">' + esc(userName() || ses.user.email) + '</b><span class="small muted">' + esc(ses.user.email) + " · " + T("synced_note") + "</span></div></div>" +
+        signInMethods(ses) +
         '<div class="row wrap" style="margin-top:14px"><button class="btn" data-action="sync-now">' + icon("sync") + T("sync_now") + '</button><button class="btn danger" data-action="logout">' + icon("logout") + T("logout") + "</button></div>"
       : '<div class="acct"><span class="avatar">' + icon("user") + '</span><div><b style="display:block">' + T("guest_t") + '</b><span class="small muted">' + T("guest_d") + "</span></div></div>" +
         '<button class="btn primary" style="margin-top:14px" data-action="show-auth">' + T("sign_in_btn") + "</button>";

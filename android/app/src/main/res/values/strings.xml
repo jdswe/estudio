@@ -216,4 +216,8 @@
     <string name="legal_consent">By continuing you accept the {terms} and the {privacy}.</string>
     <string name="legal_terms_full">Terms of use</string>
     <string name="legal_privacy_full">Privacy policy</string>
+    <string name="method_current">Signed in with</string>
+    <string name="method_linked">Linked methods</string>
+    <string name="method_email">Email</string>
+    <string name="method_note">Every method on this list opens this same account with your email. Your data is private to this account.</string>
 </resources>

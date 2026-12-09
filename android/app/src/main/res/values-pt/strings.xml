@@ -215,4 +215,8 @@
     <string name="legal_consent">Ao continuar, você aceita os {terms} e a {privacy}.</string>
     <string name="legal_terms_full">Termos de uso</string>
     <string name="legal_privacy_full">Política de privacidade</string>
+    <string name="method_current">Conectado com</string>
+    <string name="method_linked">Métodos vinculados</string>
+    <string name="method_email">E-mail</string>
+    <string name="method_note">Todos os métodos desta lista abrem esta mesma conta com seu e-mail. Seus dados são privados desta conta.</string>
 </resources>
