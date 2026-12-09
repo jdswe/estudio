@@ -1,8 +1,5 @@
-package com.jdswe.estudio
+package com.jdswe.estudio.feature.auth
 
-import com.jdswe.estudio.ui.AuthError
-import com.jdswe.estudio.ui.AuthMode
-import com.jdswe.estudio.ui.validateAuth
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

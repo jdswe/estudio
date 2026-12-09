@@ -1,4 +1,4 @@
-package com.jdswe.estudio.ui
+package com.jdswe.estudio.feature.calendar
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -53,6 +53,7 @@ import com.jdswe.estudio.domain.dayBlocks
 import com.jdswe.estudio.domain.durationLabel
 import com.jdswe.estudio.domain.freeSlots
 import com.jdswe.estudio.domain.weekDays
+import com.jdswe.estudio.ui.currentLocale
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter

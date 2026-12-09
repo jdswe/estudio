@@ -43,7 +43,7 @@ Small fixes (typo, one-line bug) skip the spec.
 
 ## Architecture at a glance
 
-- `android/`: Kotlin + Compose, MVVM (screen → ViewModel → Repository → Room/Supabase), manual DI in `EstudioApp`. Text in `values/`, `values-es/`, `values-pt/`.
+- `android/`: Kotlin + Compose, MVVM with clean layers: `feature/<name>/` (Screen + ViewModel), `ui/` (shared UI), `domain/` (pure rules), `data/` (Room, Supabase, repositories), `navigation/` and the root package (entry points, manual DI in `EstudioApp`). `ArchitectureTest` enforces the layer rules. Text in `values/`, `values-es/`, `values-pt/`.
 - `web/`: native ES modules in `web/src/{app,features,shared/ui,core}` (layer rules in `docs/adr/0001-feature-layered-architecture.md`, checked by `node tools/check-layers.mjs`), localStorage-first with a Supabase sync layer, CSP in `index.html`.
 - `supabase/`: migrations, RLS policies, `bit` Edge Function. Templates in `supabase/templates/`.
 - `docs/`: architecture and guides. `tests/`: Playwright e2e for the web.

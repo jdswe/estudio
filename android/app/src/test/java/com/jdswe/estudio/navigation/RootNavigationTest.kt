@@ -1,4 +1,4 @@
-package com.jdswe.estudio.ui
+package com.jdswe.estudio.navigation
 
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

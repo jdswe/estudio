@@ -1,4 +1,4 @@
-package com.jdswe.estudio.ui
+package com.jdswe.estudio.feature.home
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -50,7 +50,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jdswe.estudio.R
 import com.jdswe.estudio.domain.dayScore
+import com.jdswe.estudio.domain.greet
+import com.jdswe.estudio.domain.streak
 import com.jdswe.estudio.domain.weekStart
+import com.jdswe.estudio.navigation.MainViewModel
+import com.jdswe.estudio.ui.Bit
+import com.jdswe.estudio.ui.BitMood
+import com.jdswe.estudio.ui.currentLocale
 import com.jdswe.estudio.ui.theme.Palette
 import java.time.LocalDate
 import java.time.LocalDateTime

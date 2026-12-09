@@ -1,10 +1,17 @@
-package com.jdswe.estudio.ui
+package com.jdswe.estudio.feature.account
 
 import androidx.compose.material.icons.outlined.Wallpaper
 import androidx.compose.material.icons.outlined.Brush
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.platform.testTag
+import com.jdswe.estudio.ui.ConfirmDialog
+import com.jdswe.estudio.navigation.DeleteState
+import com.jdswe.estudio.navigation.MainViewModel
+import com.jdswe.estudio.ui.AppBackdrop
+import com.jdswe.estudio.ui.Avatar
+import com.jdswe.estudio.ui.currentLocale
+import com.jdswe.estudio.ui.shrinkPhoto
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border

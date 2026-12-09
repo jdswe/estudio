@@ -1,4 +1,4 @@
-package com.jdswe.estudio.ui
+package com.jdswe.estudio.feature.bit
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -45,6 +45,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jdswe.estudio.R
 import com.jdswe.estudio.data.ChatMessage
+import com.jdswe.estudio.ui.Avatar
+import com.jdswe.estudio.ui.Bit
+import com.jdswe.estudio.ui.BitMood
+import com.jdswe.estudio.ui.LocalAvatar
 
 @Composable
 fun BitChatScreen(vm: BitViewModel, onBack: () -> Unit) {

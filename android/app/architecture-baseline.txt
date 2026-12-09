@@ -1,0 +1,27 @@
+# Known layer violations (#156). Each line must disappear as the migration removes it;
+# ArchitectureTest fails on any new violation and on a line that no longer applies.
+data/FocusController.kt -> com.jdswe.estudio
+data/ReminderScheduler.kt -> com.jdswe.estudio
+data/SyncWorker.kt -> com.jdswe.estudio
+domain/ChatSync.kt -> com.jdswe.estudio.data
+domain/Models.kt -> com.jdswe.estudio.data
+domain/Reminders.kt -> com.jdswe.estudio.data
+feature/account/AccountScreen.kt -> com.jdswe.estudio
+feature/account/AccountScreen.kt -> com.jdswe.estudio.data
+feature/account/AccountScreen.kt -> com.jdswe.estudio.navigation
+feature/auth/AuthScreen.kt -> com.jdswe.estudio
+feature/auth/AuthViewModel.kt -> com.jdswe.estudio.data
+feature/auth/AuthViewModel.kt -> com.jdswe.estudio.data.remote
+feature/bit/BitChatScreen.kt -> com.jdswe.estudio.data
+feature/bit/BitViewModel.kt -> com.jdswe.estudio.data
+feature/bit/BitViewModel.kt -> com.jdswe.estudio.data.remote
+feature/calendar/CalendarViewModel.kt -> com.jdswe.estudio.data
+feature/files/FilesViewModel.kt -> com.jdswe.estudio.data
+feature/focus/FocusScreen.kt -> com.jdswe.estudio
+feature/focus/FocusViewModel.kt -> com.jdswe.estudio.data
+feature/habits/HabitsScreen.kt -> com.jdswe.estudio.navigation
+feature/home/HomeScreen.kt -> com.jdswe.estudio.navigation
+feature/projects/ProjectsViewModel.kt -> com.jdswe.estudio.data
+feature/tasks/TasksScreen.kt -> com.jdswe.estudio.data
+feature/tasks/TasksScreen.kt -> com.jdswe.estudio.navigation
+ui/Avatar.kt -> com.jdswe.estudio.data

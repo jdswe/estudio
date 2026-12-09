@@ -1,4 +1,4 @@
-package com.jdswe.estudio.ui
+package com.jdswe.estudio.navigation
 
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
@@ -81,6 +81,27 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.jdswe.estudio.feature.account.AccountScreen
+import com.jdswe.estudio.feature.auth.AuthViewModel
+import com.jdswe.estudio.feature.auth.LoginScreen
+import com.jdswe.estudio.feature.bit.BitChatScreen
+import com.jdswe.estudio.feature.bit.BitViewModel
+import com.jdswe.estudio.feature.calendar.CalendarScreen
+import com.jdswe.estudio.feature.calendar.CalendarViewModel
+import com.jdswe.estudio.feature.files.FilesScreen
+import com.jdswe.estudio.feature.files.FilesViewModel
+import com.jdswe.estudio.feature.focus.FocusScreen
+import com.jdswe.estudio.feature.focus.FocusViewModel
+import com.jdswe.estudio.feature.habits.HabitsScreen
+import com.jdswe.estudio.feature.home.HomeScreen
+import com.jdswe.estudio.feature.projects.ProjectsScreen
+import com.jdswe.estudio.feature.projects.ProjectsViewModel
+import com.jdswe.estudio.feature.tasks.TasksScreen
+import com.jdswe.estudio.ui.AppBackdrop
+import com.jdswe.estudio.ui.Avatar
+import com.jdswe.estudio.ui.Bit
+import com.jdswe.estudio.ui.BitMood
+import com.jdswe.estudio.ui.LocalAvatar
 import kotlinx.coroutines.delay
 import com.jdswe.estudio.EstudioApp
 import com.jdswe.estudio.R
