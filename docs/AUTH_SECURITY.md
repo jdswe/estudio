@@ -84,3 +84,12 @@ as soon as the code is exchanged. The verifier is what makes a spoofed callback 
 
 With the Supabase CLI installed, `supabase start` runs the stack and the emails land in
 Inbucket (`http://localhost:54324`). `supabase stop` shuts it down.
+
+## One account per sign-in method (#187)
+
+Supabase links every sign-in that shares a verified email into one auth user, and this cannot be turned off. Estudio treats each method as its own account instead:
+
+- `public.items.space` (`email`, `google`, `github`) is part of the primary key `(user_id, space, id)`. Clients read, write and delete only the space of the method the session started with; RLS still limits every row to `auth.uid()`.
+- The method is fixed at sign-in (password or email link: `email`; OAuth: its provider) and kept across refreshes. The local store and pending edits are owned by `user:space`, so switching method on a device never shows the other account's data.
+- `delete-account` deletes one space: its rows, then that method's sign-in via `public.remove_sign_in_method` (service role only; clears the password for `email`). The auth user is deleted only when no method is left. The token's `amr` claim must match the space (password → email, OAuth → Google/GitHub).
+- An email sign-up for an address that Google or GitHub already uses returns a user without identities; the apps explain it and point to "Forgot password" to give the email account a password.

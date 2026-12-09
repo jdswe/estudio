@@ -166,9 +166,9 @@
       '<footer class="landing-foot">' +
       '<div class="landing-foot-brand"><span class="brand"><span class="logo">' + icon("logo") + "</span>Estudio</span></div>" +
       '<div class="landing-foot-col"><b>' + T("footer_app") + "</b>" +
-      '<button type="button" class="linkbtn" data-action="landing-auth" data-m="in">' + T("login") + "</button>" +
-      '<button type="button" class="linkbtn" data-action="landing-auth" data-m="up">' + T("signup") + "</button>" +
-      '<button type="button" class="linkbtn" data-action="guest">' + T("offline") + "</button></div>" +
+      '<button type="button" class="legal-chip" data-action="landing-auth" data-m="in">' + icon("user") + T("login") + "</button>" +
+      '<button type="button" class="legal-chip" data-action="landing-auth" data-m="up">' + icon("plus") + T("signup") + "</button>" +
+      '<button type="button" class="legal-chip" data-action="guest">' + icon("arrow") + T("offline") + "</button></div>" +
       '<div class="landing-foot-col"><b>' + T("footer_legal") + "</b>" +
       // Privacy and terms are real pages (Google OAuth links to them); cookies stays a short note.
       ["privacy", "terms"].map(function (k) { return '<a class="legal-chip" href="' + k + ".html?lang=" + I18N.lang + '">' + icon(k === "privacy" ? "lock" : "file") + T("legal_" + k) + "</a>"; }).join("") +
@@ -548,11 +548,10 @@
   // How this session started and every method linked to the account (#173).
   function methodMark(p) { return p === "google" || p === "github" ? providerMark(p) : icon("mail"); }
   function methodName(p) { return T(p === "google" || p === "github" ? "auth_" + p : "method_email"); }
+  // Each sign-in method is its own account (#187): say which one this is.
   function signInMethods(ses) {
-    var cur = ses.method || "email", all = (ses.user.providers || [cur]).filter(function (p) { return /^(email|google|github)$/.test(p); });
-    if (all.indexOf(cur) < 0) all.unshift(cur);
+    var cur = ses.method || "email";
     return '<div class="methods"><div class="methods-row"><span class="methods-lbl">' + T("method_current") + '</span><span class="method-chip on">' + methodMark(cur) + esc(methodName(cur)) + "</span></div>" +
-      '<div class="methods-row"><span class="methods-lbl">' + T("method_linked") + "</span>" + all.map(function (p) { return '<span class="method-chip">' + methodMark(p) + esc(methodName(p)) + "</span>"; }).join("") + "</div>" +
       '<p class="methods-note">' + icon("lock") + T("method_note") + "</p></div>";
   }
   function settingsAll() {
@@ -1549,6 +1548,10 @@
       // cuenta
       case "landing-auth": showAuth(el.getAttribute("data-m") || "in"); break;
       case "show-landing": showLanding(); break;
+      case "notice-ok":
+        LS.setItem("es.notice", "1");
+        var sn = $("#storageNotice"); if (sn) { sn.classList.remove("in"); setTimeout(function () { sn.remove(); }, 250); }
+        break;
       case "legal": var lk = el.getAttribute("data-k"); openModal("<h2>" + T("legal_" + lk) + '</h2><div class="legal-body">' + T("legal_" + lk + "_b") + '</div><div class="modal-foot"><span class="spacer"></span><button class="btn primary" data-action="close">' + T("close") + "</button></div>"); break;
       case "auth-mode": renderAuth(el.getAttribute("data-m")); break;
       case "oauth":
@@ -1568,7 +1571,7 @@
         var np = $("#npw").value; if (np.length < 8) { toast(T("t_cred")); return; }
         Sync.setPassword(np).then(function () { closeModal(); toast(T("pw_changed")); }).catch(function (err) { toast(err.message, 4500); }); break;
       case "delete-account":
-        openModal('<h2>' + T("del_acct_q") + '</h2><p class="lead">' + T("del_acct_b") + '</p><label class="f" for="delWord">' + T("del_acct_type", { w: "<b>" + T("del_acct_word") + "</b>" }) + '</label>' +
+        openModal('<h2>' + T("del_acct_q") + '</h2><p class="lead">' + T("del_acct_b", { m: "<b>" + esc(methodName((Sync.session && Sync.session.method) || "email")) + "</b>" }) + '</p><label class="f" for="delWord">' + T("del_acct_type", { w: "<b>" + T("del_acct_word") + "</b>" }) + '</label>' +
           '<input id="delWord" autocomplete="off" autocapitalize="characters" spellcheck="false">' +
           '<div class="modal-foot"><button class="btn" data-action="close">' + T("cancel") + '</button><span class="spacer"></span><button class="btn danger-solid" id="delGo" data-action="delete-account-go" disabled>' + icon("trash") + T("del_acct") + "</button></div>");
         break;
@@ -1723,8 +1726,21 @@
   setInterval(function () { Sync.run(); }, 60000);
   if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(function (e) { console.warn("sw", e); });
 
+  // One-time storage notice (#185). Estudio keeps only what it needs to work (session, settings,
+  // offline cache) and has no tracking, so there is nothing to consent to: it informs, once.
+  function storageNotice() {
+    if (LS.getItem("es.notice") || $("#storageNotice")) return;
+    var n = document.createElement("aside");
+    n.id = "storageNotice"; n.className = "storage-notice"; n.setAttribute("role", "region"); n.setAttribute("aria-label", T("notice_t"));
+    n.innerHTML = '<span class="sn-ic">' + icon("info") + '</span><div class="sn-txt"><b>' + T("notice_t") + "</b><span>" + T("notice_b") + "</span></div>" +
+      '<div class="sn-act"><button type="button" class="btn small ghost" data-action="legal" data-k="cookies">' + T("notice_more") + '</button><button type="button" class="btn small primary" data-action="notice-ok">' + T("notice_ok") + "</button></div>";
+    document.body.appendChild(n);
+    requestAnimationFrame(function () { n.classList.add("in"); });
+  }
+
   // ===================== arranque =====================
   applyTheme();
+  try { storageNotice(); } catch (e) { console.warn("notice", e); }
   try { welcomeOnce(); } catch (e) { console.warn("welcome", e); }
   readAuthRedirect().then(function (type) {
     if (Sync.session || LS.getItem("es.guest")) {

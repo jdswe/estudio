@@ -11,6 +11,8 @@ module.exports = defineConfig({
     serviceWorkers: "block",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
+    // The one-time storage notice is dismissed; storage-notice.spec.js covers it on a clean profile.
+    storageState: { cookies: [], origins: [{ origin: "http://127.0.0.1:4173", localStorage: [{ name: "es.notice", value: "1" }] }] },
   },
   webServer: {
     command: "python3 -m http.server 4173 --bind 127.0.0.1 --directory ../web",

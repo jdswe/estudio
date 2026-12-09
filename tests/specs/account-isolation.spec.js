@@ -36,7 +36,7 @@ test("another account's synced items are dropped, never shown or uploaded", asyn
   const pushed = await setup(page, { owner: A, items: [item("a1", "A's secret task")], dirty: {} });
   await expect(page.locator("#auth")).toBeHidden();
   expect(await page.evaluate(() => Object.keys(Store.items))).toEqual([]);
-  expect(await page.evaluate(() => localStorage.getItem("es.owner"))).toBe(B);
+  expect(await page.evaluate(() => localStorage.getItem("es.owner"))).toBe(B + ":email");
   expect(pushed).toEqual([]);
 });
 
@@ -61,7 +61,7 @@ test("signing out with unsynced edits keeps them and stays signed in", async ({ 
     if (sessionStorage.getItem("seeded")) return;
     sessionStorage.setItem("seeded", "1");
     localStorage.setItem("es.lang", "en");
-    localStorage.setItem("es.owner", B);
+    localStorage.setItem("es.owner", B + ":email");
     localStorage.setItem("es.session", JSON.stringify({ access_token: "tb", refresh_token: "rb", expires_at: Date.now() + 3600e3, user: { id: B, email: "b@example.com", name: "Bea", metadata: {} } }));
     localStorage.setItem("es.items", JSON.stringify({ d1: { id: "d1", kind: "task", data: { title: "Draft" }, deleted: false, updated_at: "2026-12-01T10:00:00Z" } }));
     localStorage.setItem("es.dirty", JSON.stringify({ d1: 1 }));
@@ -75,4 +75,30 @@ test("signing out with unsynced edits keeps them and stays signed in", async ({ 
   expect(await page.evaluate(() => localStorage.getItem("es.session"))).not.toBeNull();
   expect(await page.evaluate(() => Object.keys(Store.dirty))).toEqual(["d1"]);
   await page.context().setOffline(false);
+});
+
+test("the same person's Google account never sees their email account's items (#187)", async ({ page }) => {
+  const pulls = [];
+  await page.route("**/auth/v1/settings", (r) => r.fulfill({ json: { external: { google: true } } }));
+  await page.route("**/auth/v1/token?grant_type=pkce", (r) => r.fulfill({ json: {
+    access_token: "tg", refresh_token: "rg", expires_in: 3600,
+    user: { id: B, email: "b@example.com", user_metadata: {}, app_metadata: { provider: "email", providers: ["email", "google"] } } } }));
+  await page.route("**/rest/v1/items**", (r) => {
+    if (r.request().method() === "GET") pulls.push(r.request().url());
+    return r.request().method() === "POST" ? r.fulfill({ status: 201, body: "" }) : r.fulfill({ json: [] });
+  });
+  await page.addInitScript(([B]) => {
+    if (sessionStorage.getItem("seeded")) return;
+    sessionStorage.setItem("seeded", "1");
+    localStorage.setItem("es.lang", "en");
+    localStorage.setItem("es.owner", B + ":email");
+    localStorage.setItem("es.items", JSON.stringify({ e1: { id: "e1", kind: "task", data: { title: "Email account task" }, deleted: false, updated_at: "2026-12-01T10:00:00Z" } }));
+    localStorage.setItem("es.dirty", "{}");
+    sessionStorage.setItem("es.oauth", JSON.stringify({ provider: "google", verifier: "v".repeat(43) }));
+  }, [B]);
+  await page.goto("/index.html?code=abc");
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("es.owner"))).toBe(B + ":google");
+  expect(await page.evaluate(() => Object.keys(Store.items))).toEqual([]);
+  expect(pulls.length).toBeGreaterThan(0);
+  pulls.forEach((u) => expect(u).toContain("space=eq.google"));
 });

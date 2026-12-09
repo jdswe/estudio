@@ -215,16 +215,16 @@
     <string name="legal_consent">Ao continuar, você aceita os {terms} e a {privacy}.</string>
     <string name="legal_terms_full">Termos de uso</string>
     <string name="legal_privacy_full">Política de privacidade</string>
-    <string name="method_current">Conectado com</string>
-    <string name="method_linked">Métodos vinculados</string>
+    <string name="method_current">Conta</string>
     <string name="method_email">E-mail</string>
-    <string name="method_note">Todos os métodos desta lista abrem esta mesma conta com seu e-mail. Seus dados são privados desta conta.</string>
+    <string name="method_note">E-mail, Google e GitHub são contas do Estudio separadas, cada uma com seus próprios dados.</string>
     <string name="del_acct">Excluir conta</string>
     <string name="del_acct_d">Exclui para sempre sua conta e tudo o que foi sincronizado.</string>
     <string name="del_acct_q">Excluir sua conta?</string>
-    <string name="del_acct_b">Suas tarefas, notas, calendário, hábitos, conversas com o Bit e configurações serão apagados da nuvem e deste celular, e nenhum método de login (e-mail, Google, GitHub) funcionará mais. Não pode ser desfeito.</string>
+    <string name="del_acct_b">Sua conta de %1$s será excluída: tarefas, notas, calendário, hábitos, conversas com o Bit e configurações, na nuvem e neste celular, e você não poderá mais entrar nela. Suas outras contas do Estudio, se tiver, não são afetadas. Não pode ser desfeito.</string>
     <string name="del_acct_type">Digite %1$s para confirmar</string>
     <string name="del_acct_word">EXCLUIR</string>
     <string name="del_acct_busy">Excluindo…</string>
     <string name="del_acct_err">Não foi possível excluir a conta. Verifique a conexão e tente de novo.</string>
+    <string name="email_taken">Este e-mail já pertence a uma conta do Estudio criada com Google ou GitHub. Para criar sua conta com e-mail, use “Esqueceu a senha?” e defina uma senha.</string>
 </resources>
