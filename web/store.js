@@ -25,7 +25,7 @@
     },
     patch: function (id, ch) { var x = this.items[id]; if (!x) return; return this.put(x.kind, Object.assign({}, x.data, ch), id); },
     remove: function (id) { var x = this.items[id]; if (!x) return; x.deleted = true; x.updated_at = new Date().toISOString(); this.dirty[id] = 1; this.save(); window.Sync.soon(); },
-    clear: function () { this.items = {}; this.dirty = {}; this.save(); LS.removeItem("es.lastPull"); LS.removeItem("es.timer"); LS.removeItem("es.notified"); LS.removeItem("es.chat"); LS.removeItem("es.chatSeen"); }
+    clear: function () { this.items = {}; this.dirty = {}; this.save(); LS.removeItem("es.lastPull"); LS.removeItem("es.timer"); LS.removeItem("es.notified"); LS.removeItem("es.chat"); LS.removeItem("es.chatSeen"); LS.removeItem("es.avatar"); }
   };
 
   var SETTINGS_ID = "00000000-0000-4000-8000-000000000001";

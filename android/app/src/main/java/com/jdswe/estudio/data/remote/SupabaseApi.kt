@@ -7,6 +7,8 @@ import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.get
+import io.ktor.client.statement.readRawBytes
+import io.ktor.client.request.delete
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
 import io.ktor.client.request.post
@@ -88,7 +90,10 @@ class SupabaseApi(
             val o = json.parseToJsonElement(text).jsonObject
             listOf("msg", "error_description", "message", "error").firstNotNullOfOrNull { o[it]?.jsonPrimitive?.content }
         }.getOrNull()
-        val code = runCatching { json.parseToJsonElement(text).jsonObject["error_code"]?.jsonPrimitive?.content }.getOrNull()
+        val code = runCatching {
+            val o = json.parseToJsonElement(text).jsonObject
+            (o["error_code"] ?: o["code"])?.jsonPrimitive?.content // auth uses error_code, PostgREST code
+        }.getOrNull()
         throw ApiException(msg ?: "Error ${status.value}", status.value, code)
     }
 
@@ -194,6 +199,38 @@ class SupabaseApi(
         }.ensureOk().bodyAsText()
         val deleted = runCatching { json.parseToJsonElement(text).jsonObject["deleted"]?.jsonPrimitive?.booleanOrNull }.getOrNull()
         if (deleted != true) throw IllegalStateException("Account was not deleted")
+    }
+
+    // ---------- profile (#17) ----------
+
+    /** Claims [username] for this account. A taken name fails with code 23505, an invalid one with 23514. */
+    suspend fun setUsername(token: String, userId: String, space: String, username: String) {
+        http.post("$baseUrl/rest/v1/profiles") {
+            keys(token)
+            parameter("on_conflict", "user_id,space")
+            header("Prefer", "resolution=merge-duplicates,return=minimal")
+            contentType(ContentType.Application.Json)
+            setBody(buildJsonObject { put("user_id", userId); put("space", space); put("username", username) })
+        }.ensureOk()
+    }
+
+    /** Private photo at avatars/<user id>/<space>.webp; only the owner can read or write it. */
+    suspend fun uploadAvatar(token: String, path: String, bytes: ByteArray, mime: String) {
+        http.post("$baseUrl/storage/v1/object/avatars/$path") {
+            keys(token)
+            header("x-upsert", "true")
+            header("Cache-Control", "no-cache")
+            contentType(ContentType.parse(mime))
+            setBody(bytes)
+        }.ensureOk()
+    }
+
+    suspend fun downloadAvatar(token: String, path: String): ByteArray =
+        http.get("$baseUrl/storage/v1/object/authenticated/avatars/$path") { keys(token) }.ensureOk().readRawBytes()
+
+    suspend fun removeAvatar(token: String, path: String) {
+        val r = http.delete("$baseUrl/storage/v1/object/avatars/$path") { keys(token) }
+        if (r.status.value != 404) r.ensureOk()
     }
 
     /** Calls the same `bit` Edge Function as the web. On HTTP errors the JSON comes back with `_status`. */

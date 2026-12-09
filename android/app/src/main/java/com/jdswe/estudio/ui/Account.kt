@@ -1,5 +1,7 @@
 package com.jdswe.estudio.ui
 
+import androidx.compose.ui.platform.testTag
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.selection.selectable
@@ -97,7 +99,9 @@ fun AccountScreen(vm: MainViewModel, theme: ThemeChoice = ThemeChoice.System, on
             Text(stringResource(R.string.account_subtitle), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
-        ProfileHeader(name, email, profileBackground)
+        ProfileHeader(name, if (settings.username.isNotBlank()) "@" + settings.username else email, profileBackground)
+
+        ProfileCard(vm, settings.username, settings.avatar.isNotBlank())
 
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(MaterialTheme.colorScheme.surface)
@@ -217,13 +221,11 @@ private fun ProfileHeader(name: String, email: String, backdrop: ProfileBackdrop
             Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(20.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(
-                Modifier.size(58.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.18f))
-                    .border(2.dp, Color.White.copy(alpha = 0.8f), CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text((name.ifBlank { email }.ifBlank { "E" }).take(1).uppercase(), color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Bold)
-            }
+            Avatar(
+                name.ifBlank { email.removePrefix("@") }.ifBlank { "E" }, 58.dp,
+                Modifier.border(2.dp, Color.White.copy(alpha = 0.8f), CircleShape),
+                background = Color.White.copy(alpha = 0.18f), content = Color.White,
+            )
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(
@@ -239,6 +241,72 @@ private fun ProfileHeader(name: String, email: String, backdrop: ProfileBackdrop
                 }
             }
         }
+    }
+}
+
+/** Photo and unique username of this account (#17). */
+@Composable
+private fun ProfileCard(vm: MainViewModel, username: String, hasPhoto: Boolean) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val busy by vm.profileBusy.collectAsState()
+    val result by vm.usernameResult.collectAsState()
+    var photoError by remember { mutableStateOf(false) }
+    var draft by remember(username) { mutableStateOf(username) }
+    val picker = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) scope.launch {
+            val bytes = shrinkPhoto(context, uri)
+            photoError = bytes == null || !vm.savePhoto(bytes)
+        }
+    }
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(MaterialTheme.colorScheme.surface)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(22.dp)).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Avatar(draft.ifBlank { "?" }, 52.dp)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(stringResource(R.string.profile_photo), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Text(
+                    stringResource(if (photoError) R.string.profile_photo_error else R.string.profile_photo_hint), fontSize = 12.sp,
+                    color = if (photoError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            androidx.compose.material3.FilledTonalButton(
+                onClick = { photoError = false; picker.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                enabled = !busy,
+            ) { Text(stringResource(R.string.profile_photo_change)) }
+            if (hasPhoto) TextButton(onClick = { scope.launch { photoError = !vm.removePhoto() } }, enabled = !busy) { Text(stringResource(R.string.profile_photo_remove)) }
+        }
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        Text(stringResource(R.string.profile_username), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            androidx.compose.material3.OutlinedTextField(
+                value = draft,
+                onValueChange = { draft = it.lowercase().filter { c -> c.isLetterOrDigit() || c == '_' }.take(20); vm.clearUsernameResult() },
+                prefix = { Text("@") },
+                singleLine = true,
+                modifier = Modifier.weight(1f).testTag("username"),
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                    capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.None,
+                    autoCorrectEnabled = false,
+                    imeAction = androidx.compose.ui.text.input.ImeAction.Done,
+                ),
+            )
+            androidx.compose.material3.Button(onClick = { vm.saveUsername(draft) }, enabled = !busy && draft != username) { Text(stringResource(R.string.profile_save)) }
+        }
+        val (msg, bad) = when (result) {
+            com.jdswe.estudio.data.UsernameResult.Saved -> R.string.profile_username_saved to false
+            com.jdswe.estudio.data.UsernameResult.Invalid -> R.string.profile_username_invalid to true
+            com.jdswe.estudio.data.UsernameResult.Taken -> R.string.profile_username_taken to true
+            com.jdswe.estudio.data.UsernameResult.Reserved -> R.string.profile_username_reserved to true
+            com.jdswe.estudio.data.UsernameResult.Error -> R.string.profile_username_error to true
+            null -> R.string.profile_username_hint to false
+        }
+        Text(stringResource(msg), fontSize = 12.sp, color = if (bad) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

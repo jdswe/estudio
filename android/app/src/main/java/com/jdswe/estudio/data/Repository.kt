@@ -135,6 +135,57 @@ class Repository(
     }
 
     /** Deletes the account on the server, then everything it left on this phone. Returns false on failure. */
+    // ---------- profile (#17) ----------
+
+    /** Saves a unique username for this account and mirrors it in the synced settings. */
+    suspend fun saveUsername(raw: String): UsernameResult {
+        val name = normalizeUsername(raw) ?: return UsernameResult.Invalid
+        val s = validSession() ?: return UsernameResult.Error
+        return try {
+            api.setUsername(s.accessToken, s.userId, s.space, name)
+            patchSetting("username", JsonPrimitive(name)); sync()
+            UsernameResult.Saved
+        } catch (e: ApiException) {
+            when {
+                e.code == "23505" || e.status == 409 -> UsernameResult.Taken
+                e.code == "23514" -> UsernameResult.Reserved
+                else -> UsernameResult.Error
+            }
+        } catch (e: java.io.IOException) {
+            UsernameResult.Error
+        }
+    }
+
+    /** Uploads an already resized photo and points the settings at it; returns the new reference. */
+    suspend fun saveAvatar(bytes: ByteArray, mime: String): String? {
+        val s = validSession() ?: return null
+        val path = "${s.userId}/${s.space}.webp"
+        return runCatching {
+            api.uploadAvatar(s.accessToken, path, bytes, mime)
+            val ref = "$path#${System.currentTimeMillis()}"
+            patchSetting("avatar", JsonPrimitive(ref)); sync()
+            ref
+        }.getOrNull()
+    }
+
+    suspend fun removeAvatar(): Boolean {
+        val s = validSession() ?: return false
+        return runCatching {
+            api.removeAvatar(s.accessToken, "${s.userId}/${s.space}.webp")
+            patchSetting("avatar", JsonPrimitive("")); sync()
+        }.isSuccess
+    }
+
+    suspend fun downloadAvatar(path: String): ByteArray? {
+        val s = validSession() ?: return null
+        return runCatching { api.downloadAvatar(s.accessToken, path) }.getOrNull()
+    }
+
+    private suspend fun patchSetting(key: String, value: JsonPrimitive) {
+        val current = get(com.jdswe.estudio.domain.SETTINGS_ID)?.data ?: JsonObject(emptyMap())
+        put("setting", JsonObject(current + (key to value)), com.jdswe.estudio.domain.SETTINGS_ID)
+    }
+
     suspend fun deleteAccount(): Boolean = mutex.withLock {
         val s = validSession() ?: return@withLock false
         try {
@@ -394,3 +445,11 @@ internal fun signInMethod(started: String?, previous: String?, accountDefault: S
 
 /** Email, Google and GitHub are separate accounts even when Supabase links them into one user. */
 internal fun accountKey(userId: String, space: String) = "$userId:$space"
+
+enum class UsernameResult { Saved, Invalid, Taken, Reserved, Error }
+
+/** Same rule as the database: 3 to 20 of a-z, 0-9 and _. */
+internal val USERNAME = Regex("^[a-z0-9_]{3,20}$")
+
+/** "@Ana_1 " becomes "ana_1"; null when the result breaks the rule. Reserved names are left to the server. */
+internal fun normalizeUsername(raw: String): String? = raw.trim().removePrefix("@").lowercase().takeIf { USERNAME.matches(it) }

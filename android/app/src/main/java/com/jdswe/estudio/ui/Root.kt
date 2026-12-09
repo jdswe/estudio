@@ -38,6 +38,7 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -114,7 +115,13 @@ fun EstudioRoot(
             when {
                 session == LOADING -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                 session == null || form.busy -> LoginScreen(auth, signedIn = session != null)
-                else -> MainScreen(viewModel(factory = viewModelFactory { initializer { MainViewModel(repo, onSignOut, onDeleteAccount) } }), repo, focus, theme, onTheme)
+                else -> {
+                    val container = (LocalContext.current.applicationContext as EstudioApp).container
+                    val photo by container.avatars.image.collectAsState()
+                    CompositionLocalProvider(LocalAvatar provides photo) {
+                        MainScreen(viewModel(factory = viewModelFactory { initializer { MainViewModel(repo, onSignOut, onDeleteAccount, container.avatars) } }), repo, focus, theme, onTheme)
+                    }
+                }
             }
         }
         if (welcome) WelcomeOverlay { welcome = false }
@@ -234,7 +241,10 @@ private fun MainScreen(vm: MainViewModel, repo: Repository, focus: FocusControll
                                     }
                                 }
                             },
-                            icon = { Icon(tab.icon, contentDescription = null) },
+                            icon = {
+                                if (tab == Tab.Account && LocalAvatar.current != null) Avatar("", 26.dp)
+                                else Icon(tab.icon, contentDescription = null)
+                            },
                             label = { Text(stringResource(tab.label)) },
                             colors = NavigationBarItemDefaults.colors(
                                 selectedIconColor = MaterialTheme.colorScheme.primary,

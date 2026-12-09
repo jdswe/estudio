@@ -123,7 +123,11 @@ private fun EmptyChat() {
 @Composable
 private fun Bubble(m: ChatMessage) {
     val mine = m.role == "user"
-    Box(Modifier.fillMaxWidth(), contentAlignment = if (mine) Alignment.CenterEnd else Alignment.CenterStart) {
+    androidx.compose.foundation.layout.Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start,
+        verticalAlignment = Alignment.Bottom,
+    ) {
         Surface(
             shape = RoundedCornerShape(16.dp),
             color = when {
@@ -137,6 +141,10 @@ private fun Bubble(m: ChatMessage) {
                 m.res?.let { stringResource(it) } ?: m.text,
                 Modifier.padding(horizontal = 12.dp, vertical = 8.dp), fontSize = 15.sp,
             )
+        }
+        if (mine && LocalAvatar.current != null) {
+            androidx.compose.foundation.layout.Spacer(Modifier.width(6.dp))
+            Avatar("", 24.dp)
         }
     }
 }

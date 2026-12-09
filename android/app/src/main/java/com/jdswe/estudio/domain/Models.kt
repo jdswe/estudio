@@ -43,6 +43,10 @@ data class Settings(
     val dayFrom: Int = 7,
     val dayTo: Int = 23,
     val profileBackground: String = "aurora",
+    /** Unique name for this account, mirrored from public.profiles (#17). */
+    val username: String = "",
+    /** "<user id>/<space>.webp#<version>" of the private photo, or blank. */
+    val avatar: String = "",
 )
 
 /** A one-off calendar block, like the web's "event" items. */
@@ -156,6 +160,8 @@ fun Item?.toSettings(): Settings = this?.let {
         dayFrom = data.int("dayFrom", 7),
         dayTo = data.int("dayTo", 23),
         profileBackground = data.str("profileBackground").ifBlank { "aurora" },
+        username = data.str("username"),
+        avatar = data.str("avatar"),
     )
 } ?: Settings()
 
