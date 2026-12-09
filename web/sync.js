@@ -24,7 +24,18 @@
       return fetch(CFG.supabaseUrl + "/auth/v1/" + path, { method: method || "POST", headers: this.headers(method === "PUT"), body: JSON.stringify(body) })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.msg || j.error_description || j.message || "Error " + r.status); return j; }); });
     },
+    // The local store belongs to one account. A different account never sees, or uploads,
+    // the previous one's items: its synced cache is dropped, and unsynced edits block the switch.
+    claim: function (uid) {
+      var owner = LS.getItem("es.owner");
+      if (owner && owner !== uid) {
+        if (Object.keys(Store.dirty).length) { var e = new Error(T("err_pending_owner")); e.code = "pending_owner"; throw e; }
+        Store.clear();
+      }
+      LS.setItem("es.owner", uid);
+    },
     keep: function (j) {
+      this.claim(j.user.id);
       var meta = (j.user && j.user.user_metadata) || {};
       this.session = { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + (j.expires_in || 3600) * 1000, user: { id: j.user.id, email: j.user.email, name: meta.name || "", metadata: meta } };
       LS.setItem("es.session", JSON.stringify(this.session));
@@ -90,7 +101,7 @@
       return this.auth("token?grant_type=pkce", { auth_code: code, code_verifier: saved.verifier })
         .then(function (j) { self.keep(j); self.setLang(I18N.lang); self.lastPull = "1970-01-01T00:00:00Z"; return self.run(); })
         .then(function () { return "login"; })
-        .catch(function () { setTimeout(function () { UI.toast(T("auth_err"), 4500); }, 300); return "error"; });
+        .catch(function (e) { setTimeout(function () { UI.toast(e && e.code === "pending_owner" ? e.message : T("auth_err"), 5000); }, 300); return "error"; });
     },
     signOut: function () {
       if (this.session) fetch(CFG.supabaseUrl + "/auth/v1/logout", { method: "POST", headers: this.headers(true) }).catch(function () { });
@@ -101,7 +112,14 @@
       if (!this.session) return Promise.reject(new Error("no session"));
       if (this.session.expires_at - Date.now() > 60000) return Promise.resolve();
       return this.auth("token?grant_type=refresh_token", { refresh_token: this.session.refresh_token }).then(function (j) { self.keep(j); })
-        .catch(function (e) { if (/invalid|not found|revoked/i.test(e.message)) { self.signOut(); self.hooks.onSignedOut(); } throw e; });
+        .catch(function (e) {
+          if (/invalid|not found|revoked/i.test(e.message)) {
+            // Nothing pending: forget the account's data here. Pending edits stay for the same account.
+            if (!Object.keys(Store.dirty).length) { Store.clear(); LS.removeItem("es.owner"); }
+            self.signOut(); self.hooks.onSignedOut();
+          }
+          throw e;
+        });
     },
     // Once per account and device: queue local items the server does not have.
     // Items marked clean against an older backend would otherwise never upload.
