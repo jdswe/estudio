@@ -275,7 +275,17 @@
           if (sub) return sub;
           return fetch(CFG.supabaseUrl + "/functions/v1/reminders", { headers: { apikey: CFG.supabaseKey } })
             .then(function (r) { if (!r.ok) throw new Error("Error " + r.status); return r.json(); })
-            .then(function (j) { return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: j.publicKey }); });
+            .then(function (j) {
+              // Bytes work in every browser; some only accept a BufferSource here.
+              var b = atob(j.publicKey.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((j.publicKey.length + 3) % 4));
+              var key = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) key[i] = b.charCodeAt(i);
+              return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }).catch(function (e) {
+                // The browser's own push service refused (off in Brave by default, missing in some
+                // Chromium builds, blocked by privacy settings). Not a connection problem.
+                console.warn("push subscribe", e && e.name, e && e.message);
+                var err = new Error("push_service"); err.cause = e; throw err;
+              });
+            });
         });
       }).then(function (sub) { return self.save(sub); }).then(function () { LS.setItem("es.push", self.owner()); });
     },

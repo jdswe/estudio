@@ -4,59 +4,17 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
-### Fixed
-- Live sync on the web now connects in Chrome and Edge: the page's security policy blocked the Realtime socket, so changes only arrived with the periodic sync (#206)
-
 ### Added
+- Bit welcomes you by name after you sign in, on the web and Android: "Welcome to Estudio" the first time on a device, "Welcome back" after that. It can be skipped, holds still when the system asks for less motion, and never shows on token refreshes (#86)
 - Android: pick the same accent colors and backgrounds as on the web (Account → Preferences). The choice applies right away, survives restarts and follows your account to your other devices; in light mode each accent uses a darker shade so text stays readable (#85)
 - Class and deadline reminders when Estudio is closed (#41). On Android they are scheduled on the phone (works offline, survives restarts); on the web, turn on "Remind me when Estudio is closed" in Settings → Notifications and the reminders arrive as notifications even with the tab closed. Lead times come from your settings, each reminder arrives once, and signing out or deleting the account stops them.
 - Profile photo and unique username, on web and Android. The photo is resized on your device, stored privately (only your account can read it) and shown in the menu, header and Bit chat; the username is 3 to 20 lowercase letters, numbers or _ and no two accounts can share it. Deleting an account removes both (#17)
 - The Bit conversation and the look (theme, accent, background) follow your account: sign in on another device and continue where you left off; clearing the chat on one device clears it on the others. Only the visible conversation syncs; attached files stay on the device (#36)
-
-### Added
 - Live sync: a change made on one device shows up on the others in seconds, without reloading, through Supabase Realtime. It reconnects after losing the network and catches up; on Android it runs while the app is open and the periodic sync stays as the fallback (#40)
-
-### Security
-- The whole database schema is versioned in the repo and rebuilt from scratch in CI, where automated tests prove each user only reaches their own rows; client roles lost TRUNCATE (which skips row security) and other unused permissions (#23)
-
-### Fixed
-- Bit no longer fails with "couldn't answer" when one AI provider is down or rejects a request: it tries the next model, then the next provider that has a key, and logs the provider's error (status and message only) so failures can be diagnosed (#38)
-
-### Changed
-- Email, Google and GitHub are separate accounts with their own data, even with the same address. Deleting one account removes only its data and sign-in method; the others stay. Email sign-up for an address used by Google or GitHub explains how to set a password (#187)
-
-### Added
 - One-time notice about cookies and storage: Estudio keeps only what it needs to work and has no tracking, so it informs instead of asking for consent. Footer app links match the legal chips (#185)
-
-### Added
 - Delete account from Settings on web and Android: a typed confirmation word, a server function that deletes the account, its synced data and every sign-in method, then the device is cleared (#26)
-
-### Fixed
-- The note editor shows "Saving…" while an edit waits to be written, instead of an earlier "Saved"; this also removes a flaky end-to-end test (#170)
-
-### Added
 - Settings (web and Android) shows how you signed in and every method linked to the account, with a note that they all open the same private account (#173)
-
-### Changed
-- Legal links and pages match the app: footer chips and a consent line without underlines, privacy and terms pages with the app look and a clear "Back to Estudio" button, and the Estudio logo on the sign-in screen returns to the landing (#175)
-
-### Security
-- Web: local data belongs to one account. Signing in with a different account drops the previous account's synced cache instead of showing or uploading it, refuses the switch while that account has unsynced edits, and signing out no longer discards unsynced edits (#172)
-
-### Added
 - Public privacy policy and terms of use pages (EN/ES/PT) describing the real data flows, linked from the landing, the web sign-in and the Android sign-in (#167)
-
-### Changed
-- Android sign-in redesigned: one composition with a large Bit, the form anchored within thumb reach, and the same form as the web: Sign in / Create account tabs, Google and GitHub side by side (marked "In development" until enabled), "or" divider (#161)
-
-### Fixed
-- Android lofi: the vinyl crackle fired on half the samples and drowned the music in hiss; piano now an octave up with the same filters as the web so phone speakers can play it (#157)
-- Web lofi: no burst of late notes after the tab was throttled, no pitch bend in the echo when changing track; audio checks in Playwright (#157)
-
-### Removed
-- `tests/node_modules` is no longer committed; finished OpenSpec changes are archived into `openspec/specs/` (#155)
-
-### Added
 - Android class-diagram previews show each class with its members instead of ignoring the class block (#134).
 - Android diagram previews also read pipe-labelled arrows (A -->|yes| B) and state aliases (state "Label" as S) (#134).
 - Android's Markdown preview renders tables, ordered lists, rules and inline styles (bold, italic, code, links, strike), closer to the web.
@@ -85,6 +43,12 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 - Android CI: unit tests, lint (warnings as errors) and a debug APK on every PR
 
 ### Fixed
+- Turning on web reminders in a browser whose push service is off (Brave by default, some Chromium builds) now says so and how to fix it, instead of blaming the connection; the server key is sent as bytes so more browsers accept it (#209)
+- Live sync on the web now connects in Chrome and Edge: the page's security policy blocked the Realtime socket, so changes only arrived with the periodic sync (#206)
+- Bit no longer fails with "couldn't answer" when one AI provider is down or rejects a request: it tries the next model, then the next provider that has a key, and logs the provider's error (status and message only) so failures can be diagnosed (#38)
+- The note editor shows "Saving…" while an edit waits to be written, instead of an earlier "Saved"; this also removes a flaky end-to-end test (#170)
+- Android lofi: the vinyl crackle fired on half the samples and drowned the music in hiss; piano now an octave up with the same filters as the web so phone speakers can play it (#157)
+- Web lofi: no burst of late notes after the tab was throttled, no pitch bend in the echo when changing track; audio checks in Playwright (#157)
 - Android diagram previews also show nodes that are not connected by an arrow, and the start/end node label is translated (#134).
 - Android shows the diagram source with an explanation when a Mermaid diagram cannot be drawn, instead of a silent block (#134).
 - Android sign-in no longer draws the Google and GitHub buttons over the "Welcome back" title: the provider row moved inside the form column (#96).
@@ -114,9 +78,14 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 - Avatar initial no longer underlined (#25)
 
 ### Security
+- The whole database schema is versioned in the repo and rebuilt from scratch in CI, where automated tests prove each user only reaches their own rows; client roles lost TRUNCATE (which skips row security) and other unused permissions (#23)
+- Web: local data belongs to one account. Signing in with a different account drops the previous account's synced cache instead of showing or uploading it, refuses the switch while that account has unsynced edits, and signing out no longer discards unsynced edits (#172)
 - Auth hardening: 8-character password minimum and a documented checklist for leaked password protection, redirect allow-list, double email change confirmation and the SMTP sender (#44).
 
 ### Changed
+- Email, Google and GitHub are separate accounts with their own data, even with the same address. Deleting one account removes only its data and sign-in method; the others stay. Email sign-up for an address used by Google or GitHub explains how to set a password (#187)
+- Legal links and pages match the app: footer chips and a consent line without underlines, privacy and terms pages with the app look and a clear "Back to Estudio" button, and the Estudio logo on the sign-in screen returns to the landing (#175)
+- Android sign-in redesigned: one composition with a large Bit, the form anchored within thumb reach, and the same form as the web: Sign in / Create account tabs, Google and GitHub side by side (marked "In development" until enabled), "or" divider (#161)
 - The rest of the Bit helpers (greeting, user name, chat line and quote) live in `web/bit.js` too, a fourteenth step of splitting `app.js` (#21).
 - The web clock mode (full-screen desk clock) lives in `web/clock.js`, a thirteenth step of splitting `app.js` (#21).
 - The web data queries (tasks, classes, events, sessions, habits) live in `web/queries.js`, a twelfth step of splitting `app.js` (#21), with the shared color palette in `web/util.js`.
@@ -151,6 +120,9 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 - Repository reorganized as a monorepo: `web/`, `android/`, `supabase/`, `docs/`
 - Web deployed to GitHub Pages by a GitHub Actions workflow
 - CI: JavaScript checks and secret scanning on every pull request
+
+### Removed
+- `tests/node_modules` is no longer committed; finished OpenSpec changes are archived into `openspec/specs/` (#155)
 
 ## [6.3.0] - 2026-12-04
 ### Fixed
