@@ -12,6 +12,8 @@ for (const page of ["privacy", "terms"]) {
       await p.goto(`/${page}.html?lang=${lang}`);
       await expect(p.getByRole("heading", { level: 1, name: heading })).toBeVisible();
       expect(await p.locator("section[lang]:visible").count()).toBe(1);
+      await expect(p.locator(".back")).toBeVisible();
+      expect(await p.locator(".back").getAttribute("href")).toBe("./");
       expect(errors).toEqual([]);
     });
   }

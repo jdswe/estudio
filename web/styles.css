@@ -1243,5 +1243,18 @@ html[data-bg=dots] .welcome{background-image:radial-gradient(var(--grid-c) 1.4px
 .sp-now{font-size:12.5px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sp-ctrl{display:flex;align-items:center;gap:6px}
 .sp-ctrl .btn:last-child{margin-left:auto}
-.auth-legal{margin:14px 0 0;text-align:center;font-size:12.5px;color:var(--text-2,var(--muted,#8a8a99))}
-.auth-legal a{color:var(--accent)}
+/* Legal links: no underlines, they read as part of the interface (#175). */
+.landing-foot .legal-chip{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px 0 10px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text-2);font:inherit;font-size:12.5px;font-weight:550;text-decoration:none;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
+.landing-foot .legal-chip svg{width:14px;height:14px;color:var(--text-3)}
+.landing-foot .legal-chip:hover{color:var(--text);border-color:var(--accent);background:var(--hover)}
+.landing-foot .legal-chip:hover svg{color:var(--accent)}
+.landing-foot .legal-chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.auth-legal{margin:16px 0 0;padding:10px 12px;border-radius:12px;background:var(--surface-2);text-align:center;font-size:12.5px;line-height:1.55;color:var(--text-3)}
+.auth-legal a{color:var(--text);font-weight:600;text-decoration:none;border-radius:4px;box-shadow:inset 0 -1px 0 transparent;transition:color .15s}
+.auth-legal a:hover{color:var(--accent)}
+.auth-legal a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.brand-home{border:0;background:none;font:inherit;color:inherit;cursor:pointer;border-radius:10px;transition:opacity .15s}
+.brand-home:hover{opacity:.8}
+.brand-home:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.auth-top .back-home{border:1px solid var(--border);background:var(--surface);border-radius:999px;color:var(--text)}
+.auth-top .back-home:hover{border-color:var(--accent);color:var(--text)}

@@ -4,6 +4,9 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Changed
+- Legal links and pages match the app: footer chips and a consent line without underlines, privacy and terms pages with the app look and a clear "Back to Estudio" button, and the Estudio logo on the sign-in screen returns to the landing (#175)
+
 ### Security
 - Web: local data belongs to one account. Signing in with a different account drops the previous account's synced cache instead of showing or uploading it, refuses the switch while that account has unsynced edits, and signing out no longer discards unsynced edits (#172)
 

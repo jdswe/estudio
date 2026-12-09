@@ -171,8 +171,8 @@
       '<button type="button" class="linkbtn" data-action="guest">' + T("offline") + "</button></div>" +
       '<div class="landing-foot-col"><b>' + T("footer_legal") + "</b>" +
       // Privacy and terms are real pages (Google OAuth links to them); cookies stays a short note.
-      ["privacy", "terms"].map(function (k) { return '<a class="linkbtn" href="' + k + ".html?lang=" + I18N.lang + '">' + T("legal_" + k) + "</a>"; }).join("") +
-      '<button type="button" class="linkbtn" data-action="legal" data-k="cookies">' + T("legal_cookies") + "</button></div>" +
+      ["privacy", "terms"].map(function (k) { return '<a class="legal-chip" href="' + k + ".html?lang=" + I18N.lang + '">' + icon(k === "privacy" ? "lock" : "file") + T("legal_" + k) + "</a>"; }).join("") +
+      '<button type="button" class="legal-chip" data-action="legal" data-k="cookies">' + icon("info") + T("legal_cookies") + "</button></div>" +
       '<div class="landing-foot-bottom"><span>© ' + new Date().getFullYear() + ' Estudio · ' + T("rights") + "</span><span>" + T("made_in") + "</span></div></footer>";
     startBitShow(".landing-art");
   }
@@ -251,10 +251,10 @@
       '<div class="divider">' + T("or") + '</div><button type="button" class="btn block" data-action="guest">' + T("offline") + "</button>" +
       '<p class="auth-legal">' + T("legal_consent").replace("{terms}", '<a href="terms.html?lang=' + I18N.lang + '">' + T("legal_terms_full") + "</a>").replace("{privacy}", '<a href="privacy.html?lang=' + I18N.lang + '">' + T("legal_privacy_full") + "</a>") + "</p>";
     $("#auth").innerHTML =
-      '<section class="auth-art"><div class="brand"><span class="logo">' + icon("logo") + "</span>Estudio</div>" +
+      '<section class="auth-art"><button type="button" class="brand brand-home" data-action="show-landing" aria-label="' + T("back_home") + '"><span class="logo">' + icon("logo") + "</span>Estudio</button>" +
       "<div><h2>" + T("brand_head") + "</h2><p>" + T("brand_tag") + '</p><div class="feats">' + feats + "</div></div>" +
       '<div class="auth-preview music"><div class="landing-bot">' + botSVG("focus") + '<span class="lwave"><i></i><i></i><i></i></span></div><div class="landing-chat"><div class="t" id="authClock">' + hm(new Date()) + '</div><span class="landing-live"><i class="tdot"></i><i class="tdot"></i><i class="tdot"></i><em></em></span></div></div></section>' +
-      '<section class="auth-side"><div class="auth-top"><button type="button" class="btn ghost small back-home" data-action="show-landing">' + icon("left") + T("back_home") + "</button>" + langs + '</div><form class="auth-form" id="authForm" novalidate><div class="auth-mbrand"><span class="logo">' + icon("logo") + "</span>Estudio</div>" + body + "</form></section>";
+      '<section class="auth-side"><div class="auth-top"><button type="button" class="btn small back-home" data-action="show-landing">' + icon("left") + T("back_home") + "</button>" + langs + '</div><form class="auth-form" id="authForm" novalidate><button type="button" class="auth-mbrand brand-home" data-action="show-landing" aria-label="' + T("back_home") + '"><span class="logo">' + icon("logo") + "</span>Estudio</button>" + body + "</form></section>";
     updateProviders();
     startBitShow(".auth-preview", true);
   }
