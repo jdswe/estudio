@@ -12,6 +12,8 @@ const Shell = {
   // Redraw the header, sidebar and user card (after a name, photo or language change).
   chrome: function () { },
   route: function () { return ""; },
+  // Make the next render rebuild the view even when the route is unchanged.
+  reroute: function () { },
   // App version, from the ?v= the app module was loaded with.
   version: "dev",
   provide: function (name, fn) { commands[name] = fn; },
