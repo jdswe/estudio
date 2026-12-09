@@ -5,16 +5,11 @@
 // The VAPID private key and the cron token are created here and stored in the private
 // schema; they are never sent to clients or logged.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { http } from "../_shared/http.ts";
 import { b64u, newServerKeys, send, type ServerKeys } from "./webpush.ts";
 import { dueReminders, type Row } from "./due.ts";
 
-const cors = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "GET, OPTIONS",
-};
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
+const { json, preflight } = http("GET");
 
 const URL_BASE = Deno.env.get("SUPABASE_URL")!;
 const admin = createClient(URL_BASE, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
@@ -79,7 +74,8 @@ async function tick(cfg: { vapid: ServerKeys }) {
 }
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  const pre = preflight(req);
+  if (pre) return pre;
   try {
     const cfg = await loadConfig();
     if (req.method === "GET") return json({ publicKey: cfg.vapid.publicRaw });

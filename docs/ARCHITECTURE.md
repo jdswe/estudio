@@ -134,6 +134,10 @@ Screens get the language switch, music and reminders from `LocalAppServices` (`u
 
 The Android app writes to Room first and syncs with the same protocol as the web, so both clients stay consistent.
 
+## Edge Functions (`supabase/functions/`)
+
+`bit`, `delete-account` and `reminders` run on Deno. `_shared/http.ts` gives each one the same CORS headers, JSON replies and bearer-token parsing: `const { json, preflight } = http("POST")`.
+
 ## Bit (`supabase/functions/bit`)
 
 Deno edge function. Receives Anthropic-style messages and tool definitions, calls Groq (OpenAI-compatible), and returns tool calls that the client executes locally (`create_task`, `create_note`, `create_diagram`, `update_note`…). The client keeps the data; the function never writes to the database.

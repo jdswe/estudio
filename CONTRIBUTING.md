@@ -38,7 +38,9 @@ The full branching model (main, dev, feature branches, releases and hotfixes) is
 ## Code style
 
 - **Web:** ES5 inside one IIFE (no build step). Small, named functions. UI strings only through `T("key")` in `web/i18n.js`. Escape user content with `esc()` before inserting HTML.
-- **Android:** Kotlin official style, Compose, MVVM with a repository layer (see `docs/ARCHITECTURE.md`). No business logic in composables.
+- **Android:** Kotlin official style, Compose, MVVM with clean layers (see `docs/ARCHITECTURE.md`): one ViewModel per screen, depending on `domain` interfaces, never on `data` or `platform`. No business logic in composables.
+- **Web:** a feature lives in `web/src/features/<name>/` and exports one object (views, actions, hooks); it never imports another feature and uses `Shell` commands instead.
+- **Edge Functions:** use `supabase/functions/_shared/http.ts` for CORS, JSON and the bearer token.
 - Comments explain *why*, not *what*.
 
 ## Releases

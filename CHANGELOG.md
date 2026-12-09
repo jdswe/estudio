@@ -5,6 +5,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 ## [Unreleased]
 
 ### Changed
+- Edge Functions share their CORS headers, JSON replies and bearer-token parsing (`supabase/functions/_shared/http.ts`). No visible change (#156)
 - Android code is organized by feature (`feature/<name>/` with its screen and ViewModel), with shared UI in `ui/` and the app shell in `navigation/`. `ArchitectureTest` checks the layer rules on every build. No visible change (#156)
 - Android features depend only on `domain` interfaces (`ItemStore`, `AuthGateway`, `ProfileGateway`, `BitGateway`, `FocusTimer`...), never on the data layer or Android services. The old shared `MainViewModel` is now one ViewModel per screen, the platform glue lives in `platform/`, and `ArchitectureTest` fails on any layer violation (no exceptions left). No visible change (#156)
 - The web code is now native ES modules organized in layers (`web/src/{core,shared,features,app}`), with assets, styles and page code out of the web root. A CI check (`tools/check-layers.mjs`) blocks imports that break the layers and import cycles. No visible change (#156)
