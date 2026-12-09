@@ -23,5 +23,5 @@
 - [x] 3.4 `ArchitectureTest` strict (feature ↛ data, feature ↛ feature)
 
 ## 4. Repo
-- [ ] `supabase/functions/_shared` (CORS, auth, errors)
-- [ ] docs/ARCHITECTURE.md, AGENTS.md, CONTRIBUTING.md updated; archive this change
+- [x] `supabase/functions/_shared` (CORS, auth, errors)
+- [x] docs/ARCHITECTURE.md, AGENTS.md, CONTRIBUTING.md updated; archive this change
