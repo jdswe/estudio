@@ -4,6 +4,12 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Fixed
+- Web lofi: no burst of late notes after the tab was throttled, no pitch bend in the echo when changing track; audio checks in Playwright (#157)
+
+### Removed
+- `tests/node_modules` is no longer committed; finished OpenSpec changes are archived into `openspec/specs/` (#155)
+
 ### Added
 - Android class-diagram previews show each class with its members instead of ignoring the class block (#134).
 - Android diagram previews also read pipe-labelled arrows (A -->|yes| B) and state aliases (state "Label" as S) (#134).

@@ -5,7 +5,7 @@
   var ctx = null, master, musicBus, pianoFilter, noiseBuf, crackleSrc, rainSrc, rainGain, crackleGain, timer = null;
   var playing = false, step = 0, nextTime = 0, chordIdx = 0, prog = 0, vol = 0.7, rain = false;
   var BPM = 74, STEP = 60 / BPM / 4; // semicorcheas
-  var trackIdx = 0, dl = null;
+  var trackIdx = 0, dl = null, fb = null, wet = null;
 
   function hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
   // Pistas: cada una con su tempo, acordes (MIDI, voicings de 7ª/9ª), batería y brillo.
@@ -54,8 +54,8 @@
     musicBus = ctx.createGain(); musicBus.gain.value = 0.9; musicBus.connect(master);
     pianoFilter = ctx.createBiquadFilter(); pianoFilter.type = "lowpass"; pianoFilter.frequency.value = 1500; pianoFilter.connect(musicBus);
     // eco suave para dar espacio
-    dl = ctx.createDelay(); dl.delayTime.value = STEP * 3; var fb = ctx.createGain(); fb.gain.value = 0.28;
-    var wet = ctx.createGain(); wet.gain.value = 0.22; pianoFilter.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(musicBus);
+    dl = ctx.createDelay(); dl.delayTime.value = STEP * 3; fb = ctx.createGain(); fb.gain.value = 0.28;
+    wet = ctx.createGain(); wet.gain.value = 0.22; pianoFilter.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(musicBus);
     noiseBuf = makeNoise();
     crackleSrc = ctx.createBufferSource(); crackleSrc.buffer = makeCrackle(); crackleSrc.loop = true;
     crackleGain = ctx.createGain(); crackleGain.gain.value = 0.5; crackleSrc.connect(crackleGain); crackleGain.connect(master); crackleSrc.start();
@@ -92,6 +92,12 @@
   function hat(t, v) { noiseHit(t, "highpass", 7500, 0.05, v); }
 
   function schedule() {
+    // If the browser held the timer back (background tab, busy CPU), skip ahead instead of
+    // firing every missed note at once.
+    if (nextTime < ctx.currentTime) {
+      var missed = Math.ceil((ctx.currentTime - nextTime) / STEP);
+      step += missed; nextTime += missed * STEP + 0.02;
+    }
     while (nextTime < ctx.currentTime + 0.15) {
       var s = step % 16, swing = s % 2 === 1 ? STEP * 0.18 : 0, t = nextTime + swing;
       var chords = PROGS[prog], ch = chords[chordIdx];
@@ -119,6 +125,16 @@
     }
   }
 
+  // Sliding the delay time while the echo still rings bends its pitch. Fade the echo out,
+  // jump to the new time in silence, then bring it back.
+  function retuneEcho(time) {
+    var now = ctx.currentTime, at = now + 0.3;
+    [fb.gain, wet.gain].forEach(function (g) { g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(0, now + 0.08); });
+    dl.delayTime.setValueAtTime(time, at);
+    fb.gain.setValueAtTime(0, at); fb.gain.linearRampToValueAtTime(0.28, at + 0.2);
+    wet.gain.setValueAtTime(0, at); wet.gain.linearRampToValueAtTime(0.22, at + 0.2);
+  }
+
   window.Lofi = {
     get playing() { return playing; },
     get rain() { return rain; },
@@ -128,7 +144,7 @@
     setTrack: function (i) {
       trackIdx = (i + TRACKS.length) % TRACKS.length;
       var tr = TRACKS[trackIdx]; BPM = tr.bpm; STEP = 60 / BPM / 4; PROGS = tr.progs; PENTA = tr.penta; prog = 0; chordIdx = 0; step = 0;
-      if (ctx) { pianoFilter.frequency.setTargetAtTime(tr.cut, ctx.currentTime, 0.3); dl.delayTime.setTargetAtTime(STEP * 3, ctx.currentTime, 0.1); nextTime = Math.max(nextTime, ctx.currentTime + 0.05); }
+      if (ctx) { pianoFilter.frequency.setTargetAtTime(tr.cut, ctx.currentTime, 0.3); retuneEcho(STEP * 3); nextTime = Math.max(nextTime, ctx.currentTime + 0.05); }
     },
     next: function () { this.setTrack(trackIdx + 1); },
     prev: function () { this.setTrack(trackIdx - 1); },

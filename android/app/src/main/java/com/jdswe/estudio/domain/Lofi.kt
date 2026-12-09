@@ -78,7 +78,8 @@ class LofiSynth(private val sampleRate: Int = 44100) {
     private var chord = 0
     private var samplesToStep = 0
     private var stepSamples = stepLength()
-    private var rain = false
+    /** Toggled from the UI thread while the render thread reads it. */
+    @Volatile private var rain = false
     private var rainLP = 0.0
     private var brown = 0.0
     private var click = 0.0
@@ -197,5 +198,17 @@ class LofiSynth(private val sampleRate: Int = 44100) {
             out[i] = (v * Short.MAX_VALUE).toInt().toShort()
         }
         return out.size
+    }
+
+    companion object {
+        /** Linear ramp over the whole buffer, used to start and stop without a click. */
+        fun fade(buffer: ShortArray, fadeIn: Boolean) {
+            val n = buffer.size
+            if (n == 0) return
+            for (i in buffer.indices) {
+                val g = if (fadeIn) i.toDouble() / n else (n - 1 - i).toDouble() / n
+                buffer[i] = (buffer[i] * g).toInt().toShort()
+            }
+        }
     }
 }

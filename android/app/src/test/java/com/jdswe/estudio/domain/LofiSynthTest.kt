@@ -53,4 +53,24 @@ class LofiSynthTest {
         synth.setTrack(LofiTracks.all.size + 2) // must wrap to a valid track
         assertTrue(render(synth, 1000).any { it.toInt() != 0 })
     }
+
+    @Test fun everyTrackStaysBelowMinusOneDbfs() {
+        val limit = (Short.MAX_VALUE * 0.891).toInt() // -1 dBFS
+        for (i in LofiTracks.all.indices) {
+            val synth = LofiSynth(sampleRate = 22_050)
+            synth.setTrack(i)
+            synth.setRain(true)
+            val peak = render(synth, 22_050 * 8).maxOf { abs(it.toInt()) }
+            assertTrue("${LofiTracks.all[i].name} peak=$peak", peak < limit)
+        }
+    }
+
+    @Test fun fadesStartAndEndAtSilence() {
+        val synth = LofiSynth(sampleRate = 8000)
+        synth.setTrack(0)
+        val a = render(synth, 2048).also { LofiSynth.fade(it, fadeIn = true) }
+        assertEquals(0, a.first().toInt())
+        val b = render(synth, 2048).also { LofiSynth.fade(it, fadeIn = false) }
+        assertEquals(0, b.last().toInt())
+    }
 }
