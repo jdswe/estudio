@@ -4,6 +4,9 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Added
+- Public privacy policy and terms of use pages (EN/ES/PT) describing the real data flows, linked from the landing, the web sign-in and the Android sign-in (#167)
+
 ### Changed
 - Android sign-in redesigned: one composition with a large Bit, the form anchored within thumb reach, and the same form as the web: Sign in / Create account tabs, Google and GitHub side by side (marked "In development" until enabled), "or" divider (#161)
 

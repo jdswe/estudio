@@ -211,6 +211,9 @@
   D.en.legal_terms_b = "Estudio is a study app provided as is, without warranty. Use it lawfully, keep your own backups and do not rely on it for exams or legal deadlines. The lofi music is generated locally; live radio and external links belong to their owners.";
   D.en.legal_cookies = "Cookies";
   D.en.legal_cookies_b = "Estudio does not use advertising or tracking cookies. Your session and settings stay in your browser local storage, and the service worker caches the app so it works offline. Clearing the site data removes them.";
+  D.en.legal_terms_full = "Terms of use";
+  D.en.legal_privacy_full = "Privacy policy";
+  D.en.legal_consent = "By continuing you accept the {terms} and the {privacy}.";
   D.es.back_home = "Volver";
   D.es.legal_privacy = "Privacidad";
   D.es.legal_privacy_b = "Estudio guarda el correo de tu cuenta, el contenido que creas y tus preferencias. Todo vive en tu dispositivo y, al iniciar sesión, en tu propia cuenta de Supabase. Nunca se vende, se comparte con anunciantes ni se usa para rastrearte. Para borrar tu cuenta o tus datos, abre un issue en github.com/jdswe/estudio.";
@@ -218,6 +221,9 @@
   D.es.legal_terms_b = "Estudio es una app de estudio que se ofrece tal cual, sin garantía. Úsala de forma legal, conserva tus propias copias de seguridad y no dependas de ella para exámenes o plazos legales. La música lofi se genera en tu dispositivo; la radio en vivo y los enlaces externos pertenecen a sus dueños.";
   D.es.legal_cookies = "Cookies";
   D.es.legal_cookies_b = "Estudio no usa cookies publicitarias ni de seguimiento. Tu sesión y tus ajustes quedan en el almacenamiento local del navegador, y el service worker guarda la app para que funcione sin internet. Al borrar los datos del sitio se eliminan.";
+  D.es.legal_terms_full = "Términos de uso";
+  D.es.legal_privacy_full = "Política de privacidad";
+  D.es.legal_consent = "Al continuar aceptas los {terms} y la {privacy}.";
   D.pt.back_home = "Voltar";
   D.pt.legal_privacy = "Privacidade";
   D.pt.legal_privacy_b = "O Estudio guarda o e-mail da sua conta, o conteúdo que você cria e suas preferências. Tudo fica no seu dispositivo e, ao entrar, na sua própria conta do Supabase. Nunca é vendido, compartilhado com anunciantes nem usado para rastrear você. Para apagar sua conta ou seus dados, abra uma issue em github.com/jdswe/estudio.";
@@ -225,6 +231,9 @@
   D.pt.legal_terms_b = "O Estudio é um app de estudos oferecido como está, sem garantia. Use de forma legal, mantenha seus próprios backups e não dependa dele para provas ou prazos legais. A música lofi é gerada no dispositivo; o rádio ao vivo e os links externos pertencem aos seus donos.";
   D.pt.legal_cookies = "Cookies";
   D.pt.legal_cookies_b = "O Estudio não usa cookies de publicidade ou rastreamento. Sua sessão e configurações ficam no armazenamento local do navegador, e o service worker guarda o app para funcionar offline. Ao limpar os dados do site, eles são removidos.";
+  D.pt.legal_terms_full = "Termos de uso";
+  D.pt.legal_privacy_full = "Política de privacidade";
+  D.pt.legal_consent = "Ao continuar, você aceita os {terms} e a {privacy}.";
   D.en.made_in = "Made with ♥ in Colombia";
   D.es.made_in = "Hecho con ♥ en Colombia";
   D.pt.made_in = "Feito com ♥ na Colômbia";

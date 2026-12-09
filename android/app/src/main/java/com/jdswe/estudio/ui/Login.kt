@@ -5,6 +5,12 @@ import android.content.Intent
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withLink
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -194,6 +200,7 @@ fun LoginScreen(vm: AuthViewModel, signedIn: Boolean) {
                             }
                             PrimaryAction(action, busy = state.busy, onClick = submit)
                             if (state.mode == AuthMode.Recover) ModeSwitch(state.mode, enabled = !state.busy, onSelect = vm::select)
+                            if (state.mode != AuthMode.Recover) LegalConsent(lang)
                         }
                     }
                 }
@@ -235,6 +242,36 @@ private fun ModeSwitch(mode: AuthMode, enabled: Boolean, onSelect: (AuthMode) ->
     TextButton({ onSelect(AuthMode.SignIn) }, Modifier.fillMaxWidth().heightIn(min = 48.dp), enabled = enabled) {
         Text(stringResource(R.string.auth_back), fontWeight = FontWeight.SemiBold)
     }
+}
+
+/** Same line as the web form, with links to the public privacy policy and terms. */
+@Composable
+private fun LegalConsent(lang: String) {
+    val base = "https://jdswe.github.io/estudio/"
+    val link = TextLinkStyles(SpanStyle(color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline))
+    val terms = stringResource(R.string.legal_terms_full)
+    val privacy = stringResource(R.string.legal_privacy_full)
+    val template = stringResource(R.string.legal_consent)
+    val text = buildAnnotatedString {
+        var rest = template
+        while (rest.isNotEmpty()) {
+            val t = rest.indexOf("{terms}"); val p = rest.indexOf("{privacy}")
+            val next = listOf(t, p).filter { it >= 0 }.minOrNull() ?: -1
+            if (next < 0) { append(rest); break }
+            append(rest.substring(0, next))
+            if (next == t) {
+                withLink(LinkAnnotation.Url("${base}terms.html?lang=$lang", link)) { append(terms) }
+                rest = rest.substring(next + "{terms}".length)
+            } else {
+                withLink(LinkAnnotation.Url("${base}privacy.html?lang=$lang", link)) { append(privacy) }
+                rest = rest.substring(next + "{privacy}".length)
+            }
+        }
+    }
+    Text(
+        text, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
+    )
 }
 
 @Composable

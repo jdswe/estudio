@@ -170,7 +170,9 @@
       '<button type="button" class="linkbtn" data-action="landing-auth" data-m="up">' + T("signup") + "</button>" +
       '<button type="button" class="linkbtn" data-action="guest">' + T("offline") + "</button></div>" +
       '<div class="landing-foot-col"><b>' + T("footer_legal") + "</b>" +
-      ["privacy", "terms", "cookies"].map(function (k) { return '<button type="button" class="linkbtn" data-action="legal" data-k="' + k + '">' + T("legal_" + k) + "</button>"; }).join("") + "</div>" +
+      // Privacy and terms are real pages (Google OAuth links to them); cookies stays a short note.
+      ["privacy", "terms"].map(function (k) { return '<a class="linkbtn" href="' + k + ".html?lang=" + I18N.lang + '">' + T("legal_" + k) + "</a>"; }).join("") +
+      '<button type="button" class="linkbtn" data-action="legal" data-k="cookies">' + T("legal_cookies") + "</button></div>" +
       '<div class="landing-foot-bottom"><span>© ' + new Date().getFullYear() + ' Estudio · ' + T("rights") + "</span><span>" + T("made_in") + "</span></div></footer>";
     startBitShow(".landing-art");
   }
@@ -246,7 +248,8 @@
       '<label class="f" for="authPw">' + T("password") + '</label><div class="pw-wrap input-ic">' + icon("lock") + '<input id="authPw" type="password" minlength="8" autocomplete="' + (up ? "new-password" : "current-password") + '"><button type="button" data-action="pw-toggle">' + T("show") + "</button></div>" +
       (up ? "" : '<div class="auth-links"><span></span><button type="button" class="linkbtn" data-action="forgot">' + T("forgot") + "</button></div>") +
       '<button type="submit" class="btn primary lg block" id="authSubmit" style="margin-top:20px">' + T(up ? "signup" : "login") + icon("arrow") + "</button>" +
-      '<div class="divider">' + T("or") + '</div><button type="button" class="btn block" data-action="guest">' + T("offline") + "</button>";
+      '<div class="divider">' + T("or") + '</div><button type="button" class="btn block" data-action="guest">' + T("offline") + "</button>" +
+      '<p class="auth-legal">' + T("legal_consent").replace("{terms}", '<a href="terms.html?lang=' + I18N.lang + '">' + T("legal_terms_full") + "</a>").replace("{privacy}", '<a href="privacy.html?lang=' + I18N.lang + '">' + T("legal_privacy_full") + "</a>") + "</p>";
     $("#auth").innerHTML =
       '<section class="auth-art"><div class="brand"><span class="logo">' + icon("logo") + "</span>Estudio</div>" +
       "<div><h2>" + T("brand_head") + "</h2><p>" + T("brand_tag") + '</p><div class="feats">' + feats + "</div></div>" +
