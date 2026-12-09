@@ -4,6 +4,9 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Fixed
+- The note editor shows "Saving…" while an edit waits to be written, instead of an earlier "Saved"; this also removes a flaky end-to-end test (#170)
+
 ### Added
 - Settings (web and Android) shows how you signed in and every method linked to the account, with a note that they all open the same private account (#173)
 

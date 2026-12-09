@@ -878,6 +878,8 @@
     // Capture what was typed now: a re-render before the timer fires would reset the fields.
     var t = $("#noteTitle"), b = $("#noteBody");
     var title = t ? t.value : null, body = b ? b.value : null;
+    // Never say "Saved" while a newer edit is still waiting to be written.
+    var pending = $("#noteSaved"); if (pending) pending.textContent = T("saving");
     noteTimer = setTimeout(function () {
       var n = Store.get(noteSel); if (!n) return;
       var nextTitle = title == null ? n.data.title : title;
