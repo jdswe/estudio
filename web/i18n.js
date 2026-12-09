@@ -219,6 +219,7 @@
   D.en.method_linked = "Linked methods";
   D.en.method_email = "Email";
   D.en.method_note = "Every method on this list opens this same account with your email. Your data is private to this account.";
+  D.en.saving = "Saving…";
   D.en.legal_consent = "By continuing you accept the {terms} and the {privacy}.";
   D.es.back_home = "Volver";
   D.es.legal_privacy = "Privacidad";
@@ -235,6 +236,7 @@
   D.es.method_linked = "Métodos vinculados";
   D.es.method_email = "Correo";
   D.es.method_note = "Todos los métodos de esta lista abren esta misma cuenta con tu correo. Tus datos son privados de esta cuenta.";
+  D.es.saving = "Guardando…";
   D.es.legal_consent = "Al continuar aceptas los {terms} y la {privacy}.";
   D.pt.back_home = "Voltar";
   D.pt.legal_privacy = "Privacidade";
@@ -251,6 +253,7 @@
   D.pt.method_linked = "Métodos vinculados";
   D.pt.method_email = "E-mail";
   D.pt.method_note = "Todos os métodos desta lista abrem esta mesma conta com seu e-mail. Seus dados são privados desta conta.";
+  D.pt.saving = "Salvando…";
   D.pt.legal_consent = "Ao continuar, você aceita os {terms} e a {privacy}.";
   D.en.made_in = "Made with ♥ in Colombia";
   D.es.made_in = "Hecho con ♥ en Colombia";
