@@ -26,6 +26,7 @@
     },
     // The local store belongs to one account. A different account never sees, or uploads,
     // the previous one's items: its synced cache is dropped, and unsynced edits block the switch.
+    // Owner = user + sign-in method: email, Google and GitHub are separate accounts (#187).
     claim: function (uid) {
       var owner = LS.getItem("es.owner");
       if (owner && owner !== uid) {
@@ -36,10 +37,11 @@
     },
     // method: how this session started (email, google, github); a refresh keeps it.
     keep: function (j, method) {
-      this.claim(j.user.id);
       var meta = (j.user && j.user.user_metadata) || {}, app = (j.user && j.user.app_metadata) || {};
       var prev = this.session && this.session.user.id === j.user.id ? this.session : null;
       method = method || (prev && prev.method) || app.provider || "email";
+      if (["email", "google", "github"].indexOf(method) < 0) method = "email";
+      this.claim(j.user.id + ":" + method);
       var linked = Array.isArray(app.providers) && app.providers.length ? app.providers : (prev && prev.user.providers) || [method];
       this.session = { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + (j.expires_in || 3600) * 1000, method: method, user: { id: j.user.id, email: j.user.email, name: meta.name || "", metadata: meta, providers: linked } };
       LS.setItem("es.session", JSON.stringify(this.session));
@@ -47,7 +49,14 @@
     signUp: function (email, pw, name) {
       var self = this;
       return this.auth("signup?redirect_to=" + encodeURIComponent(HOME_URL), { email: email, password: pw, data: { name: name || "", lang: I18N.lang } })
-        .then(function (j) { if (j.access_token) { self.keep(j, "email"); return "in"; } return "confirm"; });
+        .then(function (j) {
+          // Supabase answers a sign-up for an address it already knows (here: a Google or
+          // GitHub account with this email) with a user that has no identities.
+          if (j.user && Array.isArray(j.user.identities) && !j.user.identities.length || j.identities && !j.identities.length) {
+            var e = new Error(T("email_taken")); e.code = "email_taken"; throw e;
+          }
+          if (j.access_token) { self.keep(j, "email"); return "in"; } return "confirm";
+        });
     },
     signIn: function (email, pw) { var self = this; return this.auth("token?grant_type=password", { email: email, password: pw }).then(function (j) { self.keep(j, "email"); self.setLang(I18N.lang); self.lastPull = "1970-01-01T00:00:00Z"; return self.run(); }); },
     recover: function (email) { return this.auth("recover?redirect_to=" + encodeURIComponent(HOME_URL), { email: email }); },
@@ -111,7 +120,7 @@
     deleteAccount: function () {
       var self = this;
       return this.refresh().then(function () {
-        return fetch(CFG.supabaseUrl + "/functions/v1/delete-account", { method: "POST", headers: self.headers(true), body: JSON.stringify({ confirm: "DELETE" }) });
+        return fetch(CFG.supabaseUrl + "/functions/v1/delete-account", { method: "POST", headers: self.headers(true), body: JSON.stringify({ confirm: "DELETE", space: self.space() }) });
       }).then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.deleted) throw new Error(j.error || "Error " + r.status); });
       }).then(function () {
@@ -141,10 +150,11 @@
     },
     // Once per account and device: queue local items the server does not have.
     // Items marked clean against an older backend would otherwise never upload.
+    space: function () { return (this.session && this.session.method) || "email"; },
     reconcile: function (uidv) {
-      var key = "es.reconciled." + uidv;
+      var key = "es.reconciled." + uidv + ":" + this.space();
       if (LS.getItem(key)) return Promise.resolve();
-      return fetch(CFG.supabaseUrl + "/rest/v1/items?select=id&limit=100000", { headers: this.headers(true) })
+      return fetch(CFG.supabaseUrl + "/rest/v1/items?select=id&space=eq." + this.space() + "&limit=100000", { headers: this.headers(true) })
         .then(function (r) { if (!r.ok) return r.text().then(function (t) { throw new Error(t); }); return r.json(); })
         .then(function (rows) {
           var have = {}; rows.forEach(function (r) { have[r.id] = 1; });
@@ -160,13 +170,14 @@
       var uidv = this.session.user.id;
       return this.refresh().then(function () { return self.reconcile(uidv); }).then(function () {
         var ids = Object.keys(Store.dirty); if (!ids.length) return;
-        var rows = ids.map(function (id) { var x = Store.items[id]; return { id: id, user_id: uidv, kind: x.kind, data: x.data, deleted: !!x.deleted, updated_at: x.updated_at }; });
+        var space = self.space();
+        var rows = ids.map(function (id) { var x = Store.items[id]; return { id: id, user_id: uidv, space: space, kind: x.kind, data: x.data, deleted: !!x.deleted, updated_at: x.updated_at }; });
         var h = self.headers(true); h.Prefer = "resolution=merge-duplicates,return=minimal";
-        return fetch(CFG.supabaseUrl + "/rest/v1/items?on_conflict=user_id,id", { method: "POST", headers: h, body: JSON.stringify(rows) })
+        return fetch(CFG.supabaseUrl + "/rest/v1/items?on_conflict=user_id,space,id", { method: "POST", headers: h, body: JSON.stringify(rows) })
           .then(function (r) { if (!r.ok) return r.text().then(function (t) { throw new Error(t); }); ids.forEach(function (id) { delete Store.dirty[id]; }); Store.save(); });
       }).then(function () {
         var since = new Date(new Date(self.lastPull).getTime() - 600000).toISOString();
-        return fetch(CFG.supabaseUrl + "/rest/v1/items?select=*&updated_at=gt." + encodeURIComponent(since) + "&order=updated_at.asc&limit=5000", { headers: self.headers(true) })
+        return fetch(CFG.supabaseUrl + "/rest/v1/items?select=*&space=eq." + self.space() + "&updated_at=gt." + encodeURIComponent(since) + "&order=updated_at.asc&limit=5000", { headers: self.headers(true) })
           .then(function (r) { if (!r.ok) return r.text().then(function (t) { throw new Error(t); }); return r.json(); });
       }).then(function (rows) {
         var changed = false, max = self.lastPull;

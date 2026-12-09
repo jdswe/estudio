@@ -34,4 +34,12 @@ class SignInMethodTest {
         assertEquals("google", signInMethod(null, s.method, "google"))
         assertEquals(emptyList<String>(), s.providers)
     }
+
+    @Test fun eachSignInMethodIsItsOwnAccount() {
+        val google = Session("a", "r", 1, "u", "e", method = "google")
+        val email = Session("a", "r", 1, "u", "e", method = "email")
+        assertEquals("google", google.space)
+        assertEquals("email", Session("a", "r", 1, "u", "e", method = "").space)
+        assertEquals(false, com.jdswe.estudio.data.accountKey("u", google.space) == com.jdswe.estudio.data.accountKey("u", email.space))
+    }
 }

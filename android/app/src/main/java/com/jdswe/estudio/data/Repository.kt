@@ -113,9 +113,11 @@ class Repository(
     suspend fun enabledProviders(): Set<String> = runCatching { api.oauthProviders() }.getOrDefault(emptySet())
 
     private suspend fun acceptSession(auth: AuthResponse, method: String?) {
+        val resolved = signInMethod(method, null, auth.user.appMetadata?.get("provider")?.jsonPrimitive?.contentOrNull)
         val owner = sessions.pendingOwner()
-        if (owner != null && owner != auth.user.id) throw PendingAccountEditsException()
-        keep(auth, method)
+        // Pending edits belong to one account: the same user with another method is another account (#187).
+        if (owner != null && owner != accountKey(auth.user.id, resolved)) throw PendingAccountEditsException()
+        keep(auth, resolved)
         sessions.setLastPull(SessionStore.EPOCH)
         syncLocked()
     }
@@ -136,7 +138,7 @@ class Repository(
     suspend fun deleteAccount(): Boolean = mutex.withLock {
         val s = validSession() ?: return@withLock false
         try {
-            api.deleteAccount(s.accessToken)
+            api.deleteAccount(s.accessToken, s.space)
         } catch (e: Exception) {
             return@withLock false
         }
@@ -174,7 +176,7 @@ class Repository(
                     dao.clear()
                     sessions.clear()
                 } else {
-                    sessions.requireSignIn(s.userId)
+                    sessions.requireSignIn(accountKey(s.userId, s.space))
                 }
             }
             _state.value = SyncState.Error
@@ -191,13 +193,13 @@ class Repository(
         return try {
             val s = validSession() ?: return false
             val dirty = dao.dirty()
-            api.push(s.accessToken, dirty.map { ItemRow(it.id, s.userId, it.kind, parse(it.data), it.deleted, it.updatedAt) })
+            api.push(s.accessToken, dirty.map { ItemRow(it.id, s.userId, it.kind, parse(it.data), it.deleted, it.updatedAt, s.space) })
             dirty.forEach { dao.markCleanOne(it.id, it.updatedAt) }
 
             val last = sessions.lastPull()
             // Look back 10 minutes like the web, to tolerate clock skew between devices.
             val since = Instant.parse(normalize(last)).minusSeconds(600).toString()
-            val rows = api.pull(s.accessToken, since)
+            val rows = api.pull(s.accessToken, since, s.space)
             var max = last
             val apply = rows.mapNotNull { r ->
                 if (isNewer(r.updatedAt, max)) max = r.updatedAt
@@ -389,3 +391,6 @@ class Repository(
 /** The method this session started with wins; a refresh keeps the previous one. */
 internal fun signInMethod(started: String?, previous: String?, accountDefault: String?): String =
     started?.ifBlank { null } ?: previous?.ifBlank { null } ?: accountDefault?.ifBlank { null } ?: "email"
+
+/** Email, Google and GitHub are separate accounts even when Supabase links them into one user. */
+internal fun accountKey(userId: String, space: String) = "$userId:$space"

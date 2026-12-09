@@ -80,10 +80,10 @@ class SignOutTest {
         `when`(dao.dirty()).thenReturn(edits)
         `when`(api.refresh("refresh")).thenAnswer { throw ApiException("expired", 401) }
         assertFalse(repo.signOut())
-        verify(store).requireSignIn("owner")
+        verify(store).requireSignIn("owner:email")
         verify(dao, never()).clear()
 
-        `when`(store.pendingOwner()).thenReturn("owner")
+        `when`(store.pendingOwner()).thenReturn("owner:email")
         val auth = AuthResponse("token", "refresh", user = AuthUser("other"))
         `when`(api.signIn("other", "password")).thenReturn(auth)
         assertTrue(runCatching { repo.signIn("other", "password") }.exceptionOrNull() is PendingAccountEditsException)
@@ -95,7 +95,7 @@ class SignOutTest {
         val fresh = session.copy(expiresAt = System.currentTimeMillis() + 3_600_000)
         `when`(store.current()).thenReturn(fresh)
         assertTrue(repo.deleteAccount())
-        verify(api).deleteAccount("access")
+        verify(api).deleteAccount("access", "email")
         verify(dao).clear()
         verify(store).clear()
     }
@@ -104,7 +104,7 @@ class SignOutTest {
         val repo = repository()
         val fresh = session.copy(expiresAt = System.currentTimeMillis() + 3_600_000)
         `when`(store.current()).thenReturn(fresh)
-        `when`(api.deleteAccount("access")).thenThrow(IllegalStateException("server refused"))
+        `when`(api.deleteAccount("access", "email")).thenThrow(IllegalStateException("server refused"))
         assertFalse(repo.deleteAccount())
         verify(dao, never()).clear()
         verify(store, never()).clear()

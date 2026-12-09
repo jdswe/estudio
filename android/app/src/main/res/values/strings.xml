@@ -216,16 +216,16 @@
     <string name="legal_consent">By continuing you accept the {terms} and the {privacy}.</string>
     <string name="legal_terms_full">Terms of use</string>
     <string name="legal_privacy_full">Privacy policy</string>
-    <string name="method_current">Signed in with</string>
-    <string name="method_linked">Linked methods</string>
+    <string name="method_current">Account</string>
     <string name="method_email">Email</string>
-    <string name="method_note">Every method on this list opens this same account with your email. Your data is private to this account.</string>
+    <string name="method_note">Email, Google and GitHub are separate Estudio accounts, each with its own data.</string>
     <string name="del_acct">Delete account</string>
     <string name="del_acct_d">Permanently delete your account and everything synced to it.</string>
     <string name="del_acct_q">Delete your account?</string>
-    <string name="del_acct_b">Your tasks, notes, calendar, habits, Bit chats and settings will be deleted from the cloud and this phone, and every sign-in method (email, Google, GitHub) stops working. This cannot be undone.</string>
+    <string name="del_acct_b">Your %1$s account will be deleted: its tasks, notes, calendar, habits, Bit chats and settings, in the cloud and on this phone, and you can no longer sign in to it. Your other Estudio accounts, if you have any, are not touched. This cannot be undone.</string>
     <string name="del_acct_type">Type %1$s to confirm</string>
     <string name="del_acct_word">DELETE</string>
     <string name="del_acct_busy">Deleting…</string>
     <string name="del_acct_err">Couldn\'t delete the account. Check your connection and try again.</string>
+    <string name="email_taken">This email already belongs to an Estudio account created with Google or GitHub. To create your email account, use “Forgot password?” to set a password.</string>
 </resources>

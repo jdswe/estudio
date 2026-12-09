@@ -158,7 +158,7 @@ fun LoginScreen(vm: AuthViewModel, signedIn: Boolean) {
                                     KeyboardType.Text, state.error == AuthError.Name, R.string.auth_name_error, !state.busy,
                                 )
                             }
-                            val emailError = state.error in listOf(AuthError.Email, AuthError.ConfirmEmail, AuthError.PendingEdits) ||
+                            val emailError = state.error in listOf(AuthError.Email, AuthError.ConfirmEmail, AuthError.PendingEdits, AuthError.EmailTaken) ||
                                 (state.mode == AuthMode.Recover && state.error != null)
                             AuthField(
                                 email, { email = it; vm.edit() }, R.string.email, Icons.Outlined.Email,
@@ -360,6 +360,7 @@ private fun errorText(error: AuthError?) = when (error) {
     AuthError.Credentials -> R.string.err_credentials
     AuthError.Network -> R.string.err_network
     AuthError.PendingEdits -> R.string.err_pending_owner
+    AuthError.EmailTaken -> R.string.email_taken
     AuthError.RateLimit -> R.string.auth_wait
     AuthError.ConfirmEmail -> R.string.auth_confirm_first
     AuthError.Provider -> R.string.auth_provider_error

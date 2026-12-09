@@ -31,7 +31,10 @@ data class Session(
     val method: String = "",
     /** Every sign-in method linked to the account; they all open this same account. */
     val providers: List<String> = emptyList(),
-)
+) {
+    /** The account this session reads and writes: its sign-in method. */
+    val space: String get() = method.takeIf { it in setOf("email", "google", "github") } ?: "email"
+}
 
 private val Context.store by preferencesDataStore("session")
 
