@@ -49,10 +49,12 @@ web/
   privacy.html, terms.html                  public URLs linked from the OAuth consent screens
   assets/     fonts and icons
   src/
-    app/        main.js: boot, routing, the data-action dispatcher, and wiring between layers
-    features/   one folder per feature (music, focus, calendar, library, …): view, actions, pure rules
-    shared/ui/  UI building blocks: dom helpers, toast and dialog, icons, Markdown, Bit, theme, sound
-    core/       config, i18n, store (localStorage), queries, sync (Supabase), timer, util
+    app/        main.js: boot, routing, the data-action dispatcher, wiring between layers
+                chrome.js: header, sidebar, mode switch, notices · reminders.js: in-app reminders
+    features/   home, tasks, calendar, habits, focus, projects, library, bit, search, music, settings, auth
+    shared/ui/  building blocks: dom, components (headers, empty states, form parts), avatar, shell,
+                toast and dialog, icons, Markdown, Bit the mascot, theme, sound
+    core/       config, i18n, store (localStorage), queries, diagrams, ics, sync (Supabase), timer, util
     pages/      standalone pages' code (legal)
     styles/     app.css
 ```
@@ -73,9 +75,30 @@ Lower layers don't call upward. They expose hooks that `app/main.js` fills (depe
 - `TIMER.hooks.chime/notify` → sound
 - `CLOCK.hooks.musicPlaying` → music state
 
+### Features
+
+Each feature folder exports one object, for example `TasksFeature`, and `app/main.js` lists them in `FEATURES`:
+
+| Field | Called |
+|---|---|
+| `views` | `{ route: () => html }` — the app renders `views[route]()` into `#view` |
+| `actions` | `{ "data-action": (el, id, event) => … }` — the click dispatcher calls these first |
+| `mounted(route, changed)` | after each render (scroll the calendar, mount a notebook canvas, draw diagrams) |
+| `tick(route, now)` | every 500 ms while the app is open (the timer ring, the calendar's now line) |
+| `synced()` | after data arrives from another device (Bit's chat) |
+
+A feature registers its own `input`/`change`/`submit` listeners when it loads, matching by element id.
+
+Features never import each other or the app. They reach them through `shared/ui/shell.js`:
+
+- `Shell.render()`, `Shell.chrome()`, `Shell.route()`, `Shell.reroute()`, `Shell.version`, filled in by the app;
+- `Shell.provide(name, fn)` / `Shell.command(name, ...args)`: a feature publishes a command and others call it by name, for example `tasks.form`, `calendar.eventForm`, `projects.open`, `library.open`, `library.newDoc`, `bit.toggle`, `music.player`, `auth.show`, `app.show`.
+
+A large feature splits into files inside its folder (`bit/chat.js` + `bit/tools.js`, `library/library.js` + `notebook.js` + `diagrams.js`).
+
 `window.Sync`, `window.MD`, `window.Store` and `window.Lofi` are set only as hooks for tests and debugging.
 
-`sw.js` caches the app shell, including every module under `src/`. Bump `VERSION` and `?v=` on every release.
+`sw.js` caches the app shell, including every module under `src/`; the layer check fails when a module is missing from its list. Bump `VERSION` and `?v=` on every release.
 
 ## Android (`android/`)
 

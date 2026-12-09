@@ -9,12 +9,12 @@
 
 ## 2. Web
 - [x] 2.1 Turn the scripts into ES modules under `web/src/core` and `web/src/shared/ui`; `app.js` becomes `src/app/main.js`; service worker list and CSP updated; explicit `window` test hooks
-- [ ] 2.2 Extract `auth` (landing, sign-in, redirects)
-- [ ] 2.3 Extract `home`, `tasks`, `habits`
-- [ ] 2.4 Extract `calendar` (+ ics) and `focus` (timer, clock)
-- [ ] 2.5 Extract `library` (notes, notebooks, boards, diagrams) and `projects`
-- [ ] 2.6 Extract `bit` (mascot + chat), `search`, `music`, `settings`, `reminders`
-- [ ] 2.7 `src/app` holds only boot, routing and the action registry; the layer check is strict
+- [x] 2.2 Extract `auth` (landing, sign-in, redirects)
+- [x] 2.3 Extract `home`, `tasks`, `habits`
+- [x] 2.4 Extract `calendar` (+ ics) and `focus` (timer, clock)
+- [x] 2.5 Extract `library` (notes, notebooks, boards, diagrams) and `projects`
+- [x] 2.6 Extract `bit` (mascot + chat), `search`, `music`, `settings`, `reminders`
+- [x] 2.7 `src/app` holds only boot, routing and the action registry; the layer check is strict
 
 ## 3. Android
 - [x] 3.1 Packages `app/`, `core/{domain,data,ui}`; one ViewModel per file in `feature/<name>/`
