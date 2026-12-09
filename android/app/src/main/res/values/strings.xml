@@ -88,9 +88,6 @@
     <string name="deadlines">Deadlines</string>
     <string name="no_deadlines">No pending deadlines</string>
     <string name="auth_head">Study with focus. Never miss a deadline.</string>
-    <string name="auth_google">Google</string>
-    <string name="auth_github">GitHub</string>
-    <string name="auth_provider_soon">In development</string>
     <string name="auth_create">Create account</string>
     <string name="auth_forgot">Forgot password?</string>
     <string name="auth_send">Send reset link</string>
@@ -210,4 +207,10 @@
     </plurals>
     <string name="language">Language</string>
     <string name="files_diagram_start_end">Start / end</string>
+    <string name="auth_or">or</string>
+    <string name="auth_join_title">Create your account</string>
+    <string name="auth_join_head">Plan, focus and track your study, with Bit at your side.</string>
+    <string name="auth_google">Google</string>
+    <string name="auth_github">GitHub</string>
+    <string name="auth_provider_soon">In development</string>
 </resources>

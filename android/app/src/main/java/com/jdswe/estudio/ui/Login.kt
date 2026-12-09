@@ -2,6 +2,9 @@ package com.jdswe.estudio.ui
 
 import androidx.activity.compose.LocalActivity
 import android.content.Intent
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -49,6 +52,7 @@ import kotlinx.coroutines.flow.drop
 import com.jdswe.estudio.MainActivity
 import com.jdswe.estudio.R
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LoginScreen(vm: AuthViewModel, signedIn: Boolean) {
     val state by vm.state.collectAsState()
@@ -85,6 +89,7 @@ fun LoginScreen(vm: AuthViewModel, signedIn: Boolean) {
         }
         return
     }
+    val imeVisible = WindowInsets.isImeVisible
     BoxWithConstraints(
         Modifier.fillMaxSize()
             .systemBarsPadding()
@@ -97,52 +102,49 @@ fun LoginScreen(vm: AuthViewModel, signedIn: Boolean) {
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            // One composition: brand and Bit on top, the form anchored to the bottom within thumb reach.
             Column(
-                Modifier.widthIn(max = 480.dp).fillMaxWidth().heightIn(min = viewportHeight)
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically),
+                Modifier.widthIn(max = 480.dp).fillMaxWidth().heightIn(min = viewportHeight),
+                verticalArrangement = Arrangement.SpaceBetween,
             ) {
-                AuthHero(mood, lang, enabled = !state.busy) { activity?.changeLanguage(it) }
+                Column {
+                    AuthTopBar(lang, enabled = !state.busy) { activity?.changeLanguage(it) }
+                    AuthHero(mood, state.mode, compact = imeVisible)
+                }
                 Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(26.dp),
-                    color = if (dark) Color(0xFF242338) else Color.White,
+                    modifier = Modifier.fillMaxWidth().animateContentSize(),
+                    shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp, bottomStart = 28.dp, bottomEnd = 28.dp),
+                    color = if (dark) Color(0xFF1E1D30) else Color.White,
                     contentColor = colors.onSurface,
-                    tonalElevation = 4.dp,
-                    border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.8f)),
+                    tonalElevation = 2.dp,
+                    border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.6f)),
                 ) {
                     Column(
-                        Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        Modifier.padding(horizontal = 20.dp, vertical = 22.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         if (state.notice != null) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Icon(Icons.Outlined.CheckCircle, null, tint = colors.primary, modifier = Modifier.size(28.dp))
-                                Text(stringResource(R.string.auth_check), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.auth_check), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                             }
                             Text(
                                 stringResource(if (state.notice == AuthNotice.Recovery) R.string.auth_reset_sent else R.string.auth_confirm_sent),
                                 color = colors.onSurfaceVariant,
                             )
-                            Button(
-                                onClick = { vm.select(AuthMode.SignIn) },
-                                modifier = Modifier.fillMaxWidth().height(54.dp),
-                                shape = RoundedCornerShape(16.dp),
-                            ) {
-                                Text(stringResource(R.string.auth_back), fontWeight = FontWeight.SemiBold)
-                            }
+                            PrimaryAction(R.string.auth_back, busy = false) { vm.select(AuthMode.SignIn) }
                         } else {
-                            Text(
-                                stringResource(when (state.mode) {
-                                    AuthMode.SignIn -> R.string.login_title
-                                    AuthMode.SignUp -> R.string.auth_create
-                                    AuthMode.Recover -> R.string.auth_forgot
-                                }),
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
-                            )
+                            // Same order as the web form: mode tabs, providers side by side, "or", then the fields.
                             if (state.mode != AuthMode.Recover) {
                                 AuthModeSelector(state.mode, enabled = !state.busy, onSelect = vm::select)
+                                val open: (String) -> Unit = { url -> context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) }
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    OAuthButton(R.string.auth_google, R.drawable.ic_google, "google" in state.providers,
+                                        state.busy, Modifier.weight(1f), colorful = true) { vm.oauth("google", open) }
+                                    OAuthButton(R.string.auth_github, R.drawable.ic_github, "github" in state.providers,
+                                        state.busy, Modifier.weight(1f)) { vm.oauth("github", open) }
+                                }
+                                OrDivider()
                             }
                             if (state.mode == AuthMode.SignUp) {
                                 AuthField(
@@ -168,12 +170,7 @@ fun LoginScreen(vm: AuthViewModel, signedIn: Boolean) {
                                     leadingIcon = { Icon(Icons.Outlined.Lock, null) },
                                     isError = passwordError,
                                     supportingText = if (passwordError) ({ Text(stringResource(errorText(state.error))) }) else null,
-                                    colors = OutlinedTextFieldDefaults.colors(
-                                        unfocusedContainerColor = colors.surfaceVariant,
-                                        focusedContainerColor = colors.surfaceVariant,
-                                        disabledContainerColor = colors.surfaceVariant.copy(alpha = 0.6f),
-                                        errorContainerColor = colors.errorContainer,
-                                    ),
+                                    colors = fieldColors(),
                                     textObfuscationMode = if (reveal) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
                                     trailingIcon = {
                                         IconButton({ reveal = !reveal }) {
@@ -191,43 +188,12 @@ fun LoginScreen(vm: AuthViewModel, signedIn: Boolean) {
                             if (state.mode == AuthMode.SignIn) {
                                 TextButton(
                                     { vm.select(AuthMode.Recover) },
-                                    Modifier.align(Alignment.End),
+                                    Modifier.align(Alignment.End).heightIn(min = 48.dp),
                                     enabled = !state.busy,
-                                ) {
-                                    Text(stringResource(R.string.auth_forgot))
-                                }
+                                ) { Text(stringResource(R.string.auth_forgot)) }
                             }
-                            Button(
-                                onClick = submit,
-                                modifier = Modifier.fillMaxWidth().height(54.dp),
-                                enabled = !state.busy,
-                                shape = RoundedCornerShape(16.dp),
-                            ) {
-                                if (state.busy) {
-                                    CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-                                } else {
-                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        Text(stringResource(action), fontWeight = FontWeight.SemiBold)
-                                        Icon(Icons.AutoMirrored.Outlined.ArrowForward, null, modifier = Modifier.size(18.dp))
-                                    }
-                                }
-                            }
-                            if (state.mode == AuthMode.Recover) {
-                                TextButton(
-                                    { vm.select(AuthMode.SignIn) },
-                                    enabled = !state.busy,
-                                    modifier = Modifier.align(Alignment.CenterHorizontally),
-                                ) {
-                                    Text(stringResource(R.string.auth_back))
-                                }
-                            }
-                        }
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            val open: (String) -> Unit = { url -> context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) }
-                            OAuthButton(R.string.auth_google, R.drawable.ic_google, "google" in state.providers,
-                                state.busy, Modifier.weight(1f), colorful = true) { vm.oauth("google", open) }
-                            OAuthButton(R.string.auth_github, R.drawable.ic_github, "github" in state.providers,
-                                state.busy, Modifier.weight(1f)) { vm.oauth("github", open) }
+                            PrimaryAction(action, busy = state.busy, onClick = submit)
+                            if (state.mode == AuthMode.Recover) ModeSwitch(state.mode, enabled = !state.busy, onSelect = vm::select)
                         }
                     }
                 }
@@ -237,6 +203,51 @@ fun LoginScreen(vm: AuthViewModel, signedIn: Boolean) {
 }
 
 @Composable
+private fun fieldColors() = OutlinedTextFieldDefaults.colors(
+    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+    focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+    disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+    errorContainerColor = MaterialTheme.colorScheme.errorContainer,
+)
+
+@Composable
+private fun PrimaryAction(label: Int, busy: Boolean, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().height(56.dp),
+        enabled = !busy,
+        shape = RoundedCornerShape(16.dp),
+    ) {
+        if (busy) {
+            CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(label), fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+                Icon(Icons.AutoMirrored.Outlined.ArrowForward, null, modifier = Modifier.size(18.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ModeSwitch(mode: AuthMode, enabled: Boolean, onSelect: (AuthMode) -> Unit) {
+    if (mode != AuthMode.Recover) return
+    TextButton({ onSelect(AuthMode.SignIn) }, Modifier.fillMaxWidth().heightIn(min = 48.dp), enabled = enabled) {
+        Text(stringResource(R.string.auth_back), fontWeight = FontWeight.SemiBold)
+    }
+}
+
+@Composable
+private fun OrDivider() {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        HorizontalDivider(Modifier.weight(1f))
+        Text(stringResource(R.string.auth_or), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
+        HorizontalDivider(Modifier.weight(1f))
+    }
+}
+
+/** Like the web: always visible, disabled with "In development" until the provider is enabled in Supabase. */
+@Composable
 private fun OAuthButton(
     label: Int, icon: Int, enabled: Boolean, busy: Boolean, modifier: Modifier = Modifier,
     colorful: Boolean = false, onClick: () -> Unit,
@@ -244,14 +255,33 @@ private fun OAuthButton(
     OutlinedButton(
         onClick, modifier.heightIn(min = 52.dp), enabled = enabled && !busy,
         shape = RoundedCornerShape(12.dp),
+        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+        // Keep the card readable while disabled, as the web does (.auth-provider:disabled has opacity .84).
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+            disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.84f),
+        ),
     ) {
-        Icon(painterResource(icon), null, Modifier.size(18.dp),
+        Icon(painterResource(icon), null, Modifier.size(20.dp),
             tint = if (colorful) Color.Unspecified else LocalContentColor.current)
-        Spacer(Modifier.width(6.dp))
+        Spacer(Modifier.width(8.dp))
         Column {
-            Text(stringResource(label), fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1)
-            if (!enabled) Text(stringResource(R.string.auth_provider_soon), fontSize = 9.sp,
-                color = MaterialTheme.colorScheme.primary, maxLines = 1)
+            Text(stringResource(label), fontWeight = FontWeight.Medium, maxLines = 1)
+            if (!enabled) {
+                // Pill badge, as on the web.
+                val accent = MaterialTheme.colorScheme.primary
+                Text(
+                    stringResource(R.string.auth_provider_soon),
+                    Modifier.padding(top = 2.dp).clip(CircleShape)
+                        .background(accent.copy(alpha = 0.12f))
+                        .border(1.dp, accent.copy(alpha = 0.45f), CircleShape)
+                        .padding(horizontal = 7.dp, vertical = 1.dp),
+                    fontSize = 9.sp, fontWeight = FontWeight.SemiBold, color = accent, maxLines = 1,
+                )
+            }
         }
     }
 }
@@ -278,12 +308,7 @@ private fun AuthField(
         label = { Text(stringResource(label)) }, isError = invalid,
         supportingText = if (invalid) ({ Text(stringResource(message)) }) else null,
         leadingIcon = { Icon(leading, null) },
-        colors = OutlinedTextFieldDefaults.colors(
-            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-            focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-            errorContainerColor = MaterialTheme.colorScheme.errorContainer,
-        ),
+        colors = fieldColors(),
         keyboardOptions = KeyboardOptions(keyboardType = type, imeAction = ime),
         keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { onDone?.invoke() }),
         shape = RoundedCornerShape(16.dp),
@@ -354,14 +379,15 @@ private fun AuthModeSelector(mode: AuthMode, enabled: Boolean, onSelect: (AuthMo
             val selected = item == mode
             Box(
                 Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(14.dp))
-                    .background(if (selected) colors.primary else Color.Transparent)
+                    .background(if (selected) colors.surface else Color.Transparent)
+                    .then(if (selected) Modifier.border(1.dp, colors.outlineVariant.copy(alpha = 0.7f), RoundedCornerShape(14.dp)) else Modifier)
                     .selectable(selected, enabled = enabled, role = Role.Tab) { onSelect(item) }
                     .padding(horizontal = 8.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     stringResource(label),
-                    color = if (selected) colors.onPrimary else colors.onSurfaceVariant,
+                    color = if (selected) colors.onSurface else colors.onSurfaceVariant,
                     fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                     fontSize = 14.sp,
                     maxLines = 1,
@@ -373,70 +399,60 @@ private fun AuthModeSelector(mode: AuthMode, enabled: Boolean, onSelect: (AuthMo
 }
 
 @Composable
-private fun AuthHero(mood: BitMood, language: String, enabled: Boolean, onLanguage: (String) -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    val dark = colors.background.luminance() < 0.5f
-    val shape = RoundedCornerShape(26.dp)
-    val gradient = if (dark) {
-        listOf(Color(0xFF382765), Color(0xFF29365D))
-    } else {
-        listOf(Color(0xFF4B358A), Color(0xFF325A89))
-    }
-    Box(
-        Modifier.fillMaxWidth().clip(shape)
-            .background(Brush.linearGradient(gradient))
-            .border(1.dp, Color.White.copy(alpha = 0.16f), shape),
+private fun AuthTopBar(language: String, enabled: Boolean, onLanguage: (String) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Canvas(Modifier.matchParentSize()) {
-            val spacing = 24.dp.toPx()
-            val grid = Color.White.copy(alpha = 0.055f)
-            val stroke = 0.7.dp.toPx()
-            var x = 0f
-            while (x <= size.width) {
-                drawLine(grid, androidx.compose.ui.geometry.Offset(x, 0f), androidx.compose.ui.geometry.Offset(x, size.height), stroke)
-                x += spacing
-            }
-            var y = 0f
-            while (y <= size.height) {
-                drawLine(grid, androidx.compose.ui.geometry.Offset(0f, y), androidx.compose.ui.geometry.Offset(size.width, y), stroke)
-                y += spacing
-            }
-        }
-        Column(
-            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(7.dp),
+        Box(
+            Modifier.size(32.dp).clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.Center,
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Box(
-                    Modifier.size(30.dp).clip(RoundedCornerShape(10.dp))
-                        .background(Color.White.copy(alpha = 0.18f)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(Icons.Outlined.School, null, tint = Color.White, modifier = Modifier.size(19.dp))
-                }
-                Text(stringResource(R.string.app_name), color = Color.White, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.weight(1f))
-                LanguageSelector(language, enabled, onSelect = onLanguage)
-            }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    stringResource(R.string.auth_head),
-                    Modifier.weight(1f),
-                    color = Color.White,
-                    fontSize = 18.sp,
-                    lineHeight = 21.sp,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Box(
-                    Modifier.size(54.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.12f)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Bit(mood, Modifier.size(50.dp))
-                }
-            }
+            Icon(Icons.Outlined.School, null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(20.dp))
         }
+        Text(stringResource(R.string.app_name), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+        Spacer(Modifier.weight(1f))
+        LanguageSelector(language, enabled, onSelect = onLanguage)
     }
 }
 
+/** Bit is the brand: large and alive at rest, smaller when the keyboard needs the room. */
+@Composable
+private fun AuthHero(mood: BitMood, mode: AuthMode, compact: Boolean) {
+    val bitSize by animateDpAsState(if (compact) 72.dp else 136.dp, label = "bitSize")
+    var greeted by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) { kotlinx.coroutines.delay(1800); greeted = true }
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = if (compact) 4.dp else 20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Box(
+                Modifier.size(bitSize * 1.25f).clip(CircleShape).background(
+                    Brush.radialGradient(listOf(MaterialTheme.colorScheme.primary.copy(alpha = 0.28f), Color.Transparent)),
+                ),
+            )
+            Bit(mood, Modifier.size(bitSize), waving = !greeted && mood == BitMood.Idle)
+        }
+        Text(
+            stringResource(when (mode) {
+                AuthMode.SignIn -> R.string.login_title
+                AuthMode.SignUp -> R.string.auth_join_title
+                AuthMode.Recover -> R.string.auth_forgot
+            }),
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+        )
+        if (!compact) {
+            Text(
+                stringResource(if (mode == AuthMode.SignUp) R.string.auth_join_head else R.string.auth_head),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyLarge,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
