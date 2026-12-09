@@ -3,7 +3,7 @@
 const { test, expect } = require("@playwright/test");
 const U = "00000000-0000-4000-8000-0000000000b9";
 
-async function setup(page, { calls, permission = "granted" }) {
+async function setup(page, { calls, permission = "granted", pushService = true }) {
   await page.route("**/auth/v1/settings", (r) => r.fulfill({ json: { external: {} } }));
   await page.route("**/auth/v1/logout", (r) => r.fulfill({ status: 204, body: "" }));
   await page.route("**/rest/v1/items**", (r) => r.fulfill(r.request().method() === "POST" ? { status: 201, body: "" } : { json: [] }));
@@ -13,7 +13,7 @@ async function setup(page, { calls, permission = "granted" }) {
     calls.push({ method: req.method(), url: req.url(), body: req.postData() ? JSON.parse(req.postData()) : null, auth: req.headers().authorization });
     r.fulfill({ status: req.method() === "POST" ? 201 : 204, body: "" });
   });
-  await page.addInitScript(({ U, permission }) => {
+  await page.addInitScript(({ U, permission, pushService }) => {
     if (!sessionStorage.getItem("seeded")) {
       sessionStorage.setItem("seeded", "1");
       localStorage.setItem("es.lang", "es");
@@ -29,12 +29,17 @@ async function setup(page, { calls, permission = "granted" }) {
     };
     const pushManager = {
       getSubscription: async () => window.__push.subscribed,
-      subscribe: async (o) => { window.__push.options = o; window.__push.subscribed = sub; return sub; },
+      subscribe: async (o) => {
+        // What Brave (push off) and Chromium builds without a push service do.
+        if (!pushService) throw new DOMException("Registration failed - push service error", "AbortError");
+        window.__push.options = { userVisibleOnly: o.userVisibleOnly, key: Array.from(o.applicationServerKey) };
+        window.__push.subscribed = sub; return sub;
+      },
     };
     const reg = { pushManager };
     Object.defineProperty(navigator, "serviceWorker", { value: { ready: Promise.resolve(reg), getRegistration: async () => reg, register: async () => reg } });
     window.Notification.requestPermission = async () => permission;
-  }, { U, permission });
+  }, { U, permission, pushService });
 }
 async function openNotifications(page) {
   await page.goto("/index.html#ajustes");
@@ -48,7 +53,8 @@ test("turning reminders on subscribes this browser and saves it for the account"
   await page.locator("#pushToggle").check();
   await expect(page.locator(".toast").last()).toHaveText("Recordatorios activados en este navegador");
   const options = await page.evaluate(() => window.__push.options);
-  expect(options).toEqual({ userVisibleOnly: true, applicationServerKey: "BPublicKeyFromServer" });
+  // The key goes over as bytes, which every browser accepts (#209).
+  expect(options).toEqual({ userVisibleOnly: true, key: Array.from(Buffer.from("BPublicKeyFromServer", "base64url")) });
   const save = calls.find((c) => c.method === "POST");
   expect(save.url).toContain("on_conflict=user_id,space,endpoint");
   expect(save.auth).toBe("Bearer tok");
@@ -72,6 +78,17 @@ test("turning reminders off removes the subscription", async ({ page }) => {
   expect(del.url).toContain("space=eq.github");
   expect(await page.evaluate(() => window.__push.unsubscribed)).toBe(1);
   expect(await page.evaluate(() => localStorage.getItem("es.push"))).toBeNull();
+});
+
+test("if the browser's push service is off, the switch stays off and says why", async ({ page }) => {
+  const calls = [];
+  await setup(page, { calls, pushService: false });
+  await openNotifications(page);
+  await page.locator("#pushToggle").click();
+  await expect(page.locator(".toast").last()).toContainText("Brave");
+  await expect(page.locator(".toast").last()).not.toContainText("conexión");
+  await expect(page.locator("#pushToggle")).not.toBeChecked();
+  expect(calls.filter((c) => c.method === "POST")).toHaveLength(0);
 });
 
 test("if notifications are blocked the switch stays off", async ({ page }) => {
