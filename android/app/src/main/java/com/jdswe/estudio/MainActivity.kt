@@ -13,7 +13,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.edit
+import androidx.lifecycle.lifecycleScope
+import com.jdswe.estudio.domain.SETTINGS_ID
 import com.jdswe.estudio.ui.EstudioRoot
+import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonPrimitive
 import com.jdswe.estudio.ui.OAuthCallback
 import com.jdswe.estudio.ui.theme.EstudioTheme
 import com.jdswe.estudio.ui.theme.ThemeChoice
@@ -40,6 +47,13 @@ class MainActivity : ComponentActivity() {
     private fun changeTheme(choice: ThemeChoice) {
         themeChoice = choice
         getSharedPreferences("appearance", MODE_PRIVATE).edit { putString("theme", choice.name) }
+        // The look follows the account to the other devices (#36); the web reads "system" / "light" / "dark".
+        val repo = (application as EstudioApp).container.repository
+        lifecycleScope.launch {
+            val current = repo.get(SETTINGS_ID)?.data ?: JsonObject(emptyMap())
+            repo.put("setting", JsonObject(current + ("theme" to JsonPrimitive(choice.name.lowercase()))), SETTINGS_ID)
+            repo.sync()
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -49,6 +63,16 @@ class MainActivity : ComponentActivity() {
         oauth = parseOAuth(intent)
         val container = (application as EstudioApp).container
         val repo = container.repository
+        lifecycleScope.launch {
+            repo.observe("setting").collect { items ->
+                val tag = items.firstOrNull { it.id == SETTINGS_ID }?.data?.get("theme")?.jsonPrimitive?.contentOrNull ?: return@collect
+                val choice = ThemeChoice.fromTag(tag)
+                if (choice != themeChoice) {
+                    themeChoice = choice
+                    getSharedPreferences("appearance", MODE_PRIVATE).edit { putString("theme", choice.name) }
+                }
+            }
+        }
         setContent {
             EstudioTheme(dark = themeChoice.isDark(isSystemInDarkTheme())) {
                 EstudioRoot(repo, container.focus, themeChoice, ::changeTheme, container::signOut, container::deleteAccount, oauth) { oauth = null }

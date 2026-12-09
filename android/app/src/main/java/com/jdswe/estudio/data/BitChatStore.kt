@@ -20,6 +20,15 @@ class BitChatStore(private val prefs: SharedPreferences) {
 
     fun clear() = prefs.edit { clear() }
 
+    /** Identifies this install in the synced chat, so the phone ignores its own echo (#36). */
+    val device: String
+        get() = prefs.getString("device", null) ?: java.util.UUID.randomUUID().toString().also { prefs.edit { putString("device", it) } }
+
+    /** updated_at of the last synced chat taken from another device. */
+    var seen: String?
+        get() = prefs.getString("seen", null)
+        set(value) = prefs.edit { putString("seen", value) }
+
     fun save(messages: List<ChatMessage>) {
         prefs.edit { putString("messages", json.encodeToString(messages.takeLast(80))) }
     }

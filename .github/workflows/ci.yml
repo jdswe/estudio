@@ -63,9 +63,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Pinned: "latest" asks the GitHub API on every run and fails when it is rate limited.
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.5.0
       # Replays every migration on an empty Supabase Postgres, then runs the pgTAP
       # tests in supabase/tests (row level security, grants, constraints).
       - name: Migrations apply from scratch
