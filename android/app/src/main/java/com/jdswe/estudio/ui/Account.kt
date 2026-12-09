@@ -181,7 +181,7 @@ fun AccountScreen(vm: MainViewModel, theme: ThemeChoice = ThemeChoice.System, on
                 Text(stringResource(R.string.sync_now))
             }
         }
-        session?.let { SignInMethods(it.method, it.providers) }
+        session?.let { SignInMethods(it.space) }
         if (signOutBlocked && sync != SyncState.Ok) {
             Text(stringResource(R.string.sign_out_pending), color = MaterialTheme.colorScheme.error)
         }
@@ -198,7 +198,7 @@ fun AccountScreen(vm: MainViewModel, theme: ThemeChoice = ThemeChoice.System, on
         Text("Estudio ${BuildConfig.VERSION_NAME}", Modifier.fillMaxWidth(), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 
-    if (deleteOpen) DeleteAccountDialog(deleting, onConfirm = vm::deleteAccount, onDismiss = { deleteOpen = false })
+    if (deleteOpen) DeleteAccountDialog(session?.space ?: "email", deleting, onConfirm = vm::deleteAccount, onDismiss = { deleteOpen = false })
     if (confirm) ConfirmDialog(stringResource(R.string.sign_out_q), stringResource(R.string.sign_out), { confirm = false; vm.signOut() }, { confirm = false }, danger = false)
 }
 
@@ -291,23 +291,18 @@ private fun PreferenceBlock(icon: ImageVector, label: Int, control: @Composable 
     }
 }
 
-/** How this session started and every method that opens the same account (#173). */
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+/** Which account this is (#187): email, Google and GitHub are separate accounts. */
 @Composable
-private fun SignInMethods(started: String, linked: List<String>) {
-    val known = listOf("email", "google", "github")
-    val current = started.ifBlank { linked.firstOrNull() ?: "email" }
-    val all = (listOf(current) + linked).filter { it in known }.distinct().sortedBy { known.indexOf(it) }
+private fun SignInMethods(started: String) {
+    val current = started.takeIf { it in setOf("email", "google", "github") } ?: "email"
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surface)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(20.dp)).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text(stringResource(R.string.method_current), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        MethodChip(current, selected = true)
-        Text(stringResource(R.string.method_linked), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            all.forEach { MethodChip(it, selected = false) }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.method_current), Modifier.weight(1f), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            MethodChip(current, selected = true)
         }
         Row(verticalAlignment = Alignment.Top) {
             Icon(Icons.Outlined.Lock, null, Modifier.size(16.dp).padding(top = 2.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -334,7 +329,7 @@ private fun MethodChip(method: String, selected: Boolean) {
         }
         Spacer(Modifier.width(6.dp))
         Text(
-            stringResource(when (method) { "google" -> R.string.auth_google; "github" -> R.string.auth_github; else -> R.string.method_email }),
+            stringResource(methodLabel(method)),
             fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
         )
     }
@@ -362,7 +357,7 @@ private fun DangerZone(state: DeleteState, onOpen: () -> Unit) {
 }
 
 @Composable
-private fun DeleteAccountDialog(state: DeleteState, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+private fun DeleteAccountDialog(space: String, state: DeleteState, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     val word = stringResource(R.string.del_acct_word)
     var typed by remember { mutableStateOf("") }
     val matches = typed.trim().equals(word, ignoreCase = true)
@@ -374,7 +369,7 @@ private fun DeleteAccountDialog(state: DeleteState, onConfirm: () -> Unit, onDis
         title = { Text(stringResource(R.string.del_acct_q)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.del_acct_b), fontSize = 14.sp, lineHeight = 20.sp)
+                Text(stringResource(R.string.del_acct_b, stringResource(methodLabel(space))), fontSize = 14.sp, lineHeight = 20.sp)
                 androidx.compose.material3.OutlinedTextField(
                     typed, { typed = it }, Modifier.fillMaxWidth(),
                     label = { Text(stringResource(R.string.del_acct_type, word)) },
@@ -393,4 +388,10 @@ private fun DeleteAccountDialog(state: DeleteState, onConfirm: () -> Unit, onDis
         },
         dismissButton = { androidx.compose.material3.TextButton(onDismiss, enabled = !busy) { Text(stringResource(R.string.cancel)) } },
     )
+}
+
+private fun methodLabel(method: String) = when (method) {
+    "google" -> R.string.auth_google
+    "github" -> R.string.auth_github
+    else -> R.string.method_email
 }

@@ -4,6 +4,9 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Changed
+- Email, Google and GitHub are separate accounts with their own data, even with the same address. Deleting one account removes only its data and sign-in method; the others stay. Email sign-up for an address used by Google or GitHub explains how to set a password (#187)
+
 ### Added
 - One-time notice about cookies and storage: Estudio keeps only what it needs to work and has no tracking, so it informs instead of asking for consent. Footer app links match the legal chips (#185)
 

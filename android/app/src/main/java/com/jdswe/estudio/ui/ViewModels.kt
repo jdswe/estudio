@@ -55,7 +55,7 @@ import java.time.LocalDateTime
 import java.util.Locale
 
 enum class AuthMode { SignIn, SignUp, Recover }
-enum class AuthError { Name, Email, Password, WeakPassword, Credentials, Network, PendingEdits, RateLimit, ConfirmEmail, Provider, Unknown }
+enum class AuthError { Name, Email, Password, WeakPassword, Credentials, Network, PendingEdits, RateLimit, ConfirmEmail, Provider, EmailTaken, Unknown }
 enum class AuthNotice { Confirmation, Recovery }
 
 internal fun validateAuth(mode: AuthMode, name: String, email: String, password: String): AuthError? = when {
@@ -119,6 +119,7 @@ class AuthViewModel(private val repo: Repository) : ViewModel() {
             } catch (e: Exception) {
                 val reason = when (e) {
                     is PendingAccountEditsException -> AuthError.PendingEdits
+                    is com.jdswe.estudio.data.remote.EmailTakenException -> AuthError.EmailTaken
                     is java.io.IOException -> AuthError.Network
                     is ApiException -> when {
                         e.status == 429 -> AuthError.RateLimit

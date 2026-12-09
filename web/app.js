@@ -548,11 +548,10 @@
   // How this session started and every method linked to the account (#173).
   function methodMark(p) { return p === "google" || p === "github" ? providerMark(p) : icon("mail"); }
   function methodName(p) { return T(p === "google" || p === "github" ? "auth_" + p : "method_email"); }
+  // Each sign-in method is its own account (#187): say which one this is.
   function signInMethods(ses) {
-    var cur = ses.method || "email", all = (ses.user.providers || [cur]).filter(function (p) { return /^(email|google|github)$/.test(p); });
-    if (all.indexOf(cur) < 0) all.unshift(cur);
+    var cur = ses.method || "email";
     return '<div class="methods"><div class="methods-row"><span class="methods-lbl">' + T("method_current") + '</span><span class="method-chip on">' + methodMark(cur) + esc(methodName(cur)) + "</span></div>" +
-      '<div class="methods-row"><span class="methods-lbl">' + T("method_linked") + "</span>" + all.map(function (p) { return '<span class="method-chip">' + methodMark(p) + esc(methodName(p)) + "</span>"; }).join("") + "</div>" +
       '<p class="methods-note">' + icon("lock") + T("method_note") + "</p></div>";
   }
   function settingsAll() {
@@ -1572,7 +1571,7 @@
         var np = $("#npw").value; if (np.length < 8) { toast(T("t_cred")); return; }
         Sync.setPassword(np).then(function () { closeModal(); toast(T("pw_changed")); }).catch(function (err) { toast(err.message, 4500); }); break;
       case "delete-account":
-        openModal('<h2>' + T("del_acct_q") + '</h2><p class="lead">' + T("del_acct_b") + '</p><label class="f" for="delWord">' + T("del_acct_type", { w: "<b>" + T("del_acct_word") + "</b>" }) + '</label>' +
+        openModal('<h2>' + T("del_acct_q") + '</h2><p class="lead">' + T("del_acct_b", { m: "<b>" + esc(methodName((Sync.session && Sync.session.method) || "email")) + "</b>" }) + '</p><label class="f" for="delWord">' + T("del_acct_type", { w: "<b>" + T("del_acct_word") + "</b>" }) + '</label>' +
           '<input id="delWord" autocomplete="off" autocapitalize="characters" spellcheck="false">' +
           '<div class="modal-foot"><button class="btn" data-action="close">' + T("cancel") + '</button><span class="spacer"></span><button class="btn danger-solid" id="delGo" data-action="delete-account-go" disabled>' + icon("trash") + T("del_acct") + "</button></div>");
         break;

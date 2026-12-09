@@ -215,16 +215,16 @@
     <string name="legal_consent">Al continuar aceptas los {terms} y la {privacy}.</string>
     <string name="legal_terms_full">Términos de uso</string>
     <string name="legal_privacy_full">Política de privacidad</string>
-    <string name="method_current">Sesión iniciada con</string>
-    <string name="method_linked">Métodos vinculados</string>
+    <string name="method_current">Cuenta</string>
     <string name="method_email">Correo</string>
-    <string name="method_note">Todos los métodos de esta lista abren esta misma cuenta con tu correo. Tus datos son privados de esta cuenta.</string>
+    <string name="method_note">Correo, Google y GitHub son cuentas de Estudio separadas, cada una con sus propios datos.</string>
     <string name="del_acct">Eliminar cuenta</string>
     <string name="del_acct_d">Borra para siempre tu cuenta y todo lo sincronizado.</string>
     <string name="del_acct_q">¿Eliminar tu cuenta?</string>
-    <string name="del_acct_b">Tus tareas, notas, calendario, hábitos, chats con Bit y ajustes se borrarán de la nube y de este teléfono, y ningún método de inicio de sesión (correo, Google, GitHub) volverá a funcionar. No se puede deshacer.</string>
+    <string name="del_acct_b">Se eliminará tu cuenta de %1$s: sus tareas, notas, calendario, hábitos, chats con Bit y ajustes, en la nube y en este teléfono, y ya no podrás entrar a ella. Tus otras cuentas de Estudio, si las tienes, no se tocan. No se puede deshacer.</string>
     <string name="del_acct_type">Escribe %1$s para confirmar</string>
     <string name="del_acct_word">ELIMINAR</string>
     <string name="del_acct_busy">Eliminando…</string>
     <string name="del_acct_err">No se pudo eliminar la cuenta. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="email_taken">Este correo ya pertenece a una cuenta de Estudio creada con Google o GitHub. Para crear tu cuenta con correo, usa “¿Olvidaste tu contraseña?” y define una contraseña.</string>
 </resources>

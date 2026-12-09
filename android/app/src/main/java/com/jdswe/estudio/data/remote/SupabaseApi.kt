@@ -55,7 +55,11 @@ data class ItemRow(
     val data: JsonObject,
     val deleted: Boolean = false,
     @SerialName("updated_at") val updatedAt: String,
+    /** Which account the row belongs to: email, google or github (#187). */
+    val space: String = "email",
 )
+
+class EmailTakenException : Exception("Email already used by another sign-in method")
 
 class ApiException(message: String, val status: Int, val code: String? = null) : Exception(message)
 
@@ -110,6 +114,10 @@ class SupabaseApi(
             })
         }.ensureOk()
         val body = json.parseToJsonElement(response.bodyAsText()).jsonObject
+        // A sign-up for an address Supabase already knows (a Google or GitHub account with this
+        // email) comes back as a user without identities: the email account must use recovery.
+        val identities = (body["user"] as? JsonObject ?: body)["identities"] as? kotlinx.serialization.json.JsonArray
+        if (identities != null && identities.isEmpty()) throw EmailTakenException()
         return if ("access_token" in body) json.decodeFromJsonElement(AuthResponse.serializer(), body) else null
     }
 
@@ -159,7 +167,7 @@ class SupabaseApi(
         if (rows.isEmpty()) return
         http.post("$baseUrl/rest/v1/items") {
             keys(token)
-            parameter("on_conflict", "user_id,id")
+            parameter("on_conflict", "user_id,space,id")
             header("Prefer", "resolution=merge-duplicates,return=minimal")
             contentType(ContentType.Application.Json)
             setBody(rows)
@@ -167,21 +175,22 @@ class SupabaseApi(
     }
 
     /** Rows changed after [since] (ISO-8601), oldest first. RLS only returns the caller's rows. */
-    suspend fun pull(token: String, since: String): List<ItemRow> =
+    suspend fun pull(token: String, since: String, space: String): List<ItemRow> =
         http.get("$baseUrl/rest/v1/items") {
             keys(token)
             parameter("select", "*")
+            parameter("space", "eq.$space")
             parameter("updated_at", "gt.$since")
             parameter("order", "updated_at.asc")
             parameter("limit", 5000)
         }.ensureOk().let { json.decodeFromString(kotlinx.serialization.builtins.ListSerializer(ItemRow.serializer()), it.bodyAsText()) }
 
     /** Deletes the account and all its rows on the server (#26). The word guards against stray calls. */
-    suspend fun deleteAccount(token: String) {
+    suspend fun deleteAccount(token: String, space: String) {
         val text = http.post("$baseUrl/functions/v1/delete-account") {
             keys(token)
             contentType(ContentType.Application.Json)
-            setBody(mapOf("confirm" to "DELETE"))
+            setBody(mapOf("confirm" to "DELETE", "space" to space))
         }.ensureOk().bodyAsText()
         val deleted = runCatching { json.parseToJsonElement(text).jsonObject["deleted"]?.jsonPrimitive?.booleanOrNull }.getOrNull()
         if (deleted != true) throw IllegalStateException("Account was not deleted")

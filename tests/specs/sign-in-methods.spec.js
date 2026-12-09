@@ -2,7 +2,7 @@
 const { test, expect } = require("@playwright/test");
 const U = "00000000-0000-4000-8000-0000000000c1";
 
-test("Settings shows the current method and every linked one", async ({ page }) => {
+test("Settings says which account this is, and that methods are separate accounts", async ({ page }) => {
   await page.route("**/auth/v1/settings", (r) => r.fulfill({ json: { external: {} } }));
   await page.route("**/rest/v1/items**", (r) => r.fulfill({ json: [] }));
   await page.addInitScript((U) => {
@@ -14,8 +14,8 @@ test("Settings shows the current method and every linked one", async ({ page }) 
   await page.goto("/index.html#ajustes");
   const m = page.locator(".methods");
   await expect(m.locator(".method-chip.on")).toHaveText("GitHub");
-  await expect(m.locator(".method-chip:not(.on)")).toHaveText(["Email", "GitHub", "Google"]);
-  await expect(m.locator(".methods-note")).toContainText("same account");
+  await expect(m.locator(".method-chip")).toHaveCount(1);
+  await expect(m.locator(".methods-note")).toContainText("separate Estudio accounts");
 });
 
 test("an OAuth sign-in records its provider and the linked methods", async ({ page }) => {
@@ -32,4 +32,17 @@ test("an OAuth sign-in records its provider and the linked methods", async ({ pa
   await page.goto("/index.html?code=abc");
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("es.session") || "{}").method)).toBe("google");
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("es.session")).user.providers)).toEqual(["email", "google"]);
+});
+
+test("email sign-up for an address that Google or GitHub already uses explains what to do", async ({ page }) => {
+  await page.route("**/auth/v1/settings", (r) => r.fulfill({ json: { external: {} } }));
+  await page.route("**/auth/v1/signup**", (r) => r.fulfill({ json: { user: { id: U, email: "c@example.com", identities: [] } } }));
+  await page.addInitScript(() => localStorage.setItem("es.lang", "en"));
+  await page.goto("/index.html");
+  await page.locator('.landing-head [data-action="landing-auth"][data-m="up"]').click();
+  await page.fill("#authEmail", "c@example.com");
+  await page.fill("#authPw", "not-a-real-password");
+  await page.locator("#authSubmit").click();
+  await expect(page.locator("#toast, .toast").first()).toContainText("Forgot password");
+  expect(await page.evaluate(() => localStorage.getItem("es.session"))).toBeNull();
 });
