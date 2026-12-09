@@ -111,7 +111,7 @@ test("the login scrolls on a short screen and returns to the landing", async ({ 
   await expect(page.locator("#authEmail")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
-  await page.locator('#auth [data-action="show-landing"]').click();
+  await page.locator('#auth .back-home').click();
   await expect(page.locator("#landing")).toBeVisible();
   await expect(page.locator("#auth")).toBeHidden();
 });
@@ -129,12 +129,18 @@ test("Bit follows the pointer with its eyes", async ({ page }) => {
 
 test("the landing footer links to the privacy and terms pages and opens the cookies note", async ({ page }) => {
   await page.goto("/index.html");
-  await expect(page.locator('.landing-foot a[href^="privacy.html"]')).toHaveText("Privacy");
-  await expect(page.locator('.landing-foot a[href^="terms.html"]')).toHaveText("Terms");
+  await expect(page.locator('a.legal-chip[href^="privacy.html"]')).toContainText("Privacy");
+  await expect(page.locator('a.legal-chip[href^="terms.html"]')).toContainText("Terms");
   await page.locator('.landing-foot [data-action="legal"][data-k="cookies"]').click();
   await expect(page.locator("#modalCard h2")).toHaveText("Cookies");
   await page.locator('#modalCard [data-action="close"]').click();
   await expect(page.locator("#modal")).toBeHidden();
-  await page.locator('.landing-foot a[href^="privacy.html"]').click();
+  await page.locator('a.legal-chip[href^="privacy.html"]').click();
   await expect(page.getByRole("heading", { level: 1, name: "Privacy policy" })).toBeVisible();
+});
+
+test("the Estudio logo on the sign-in screen returns to the landing", async ({ page }) => {
+  await openAuth(page);
+  await page.locator(".brand-home:visible").first().click();
+  await expect(page.locator(".landing-head")).toBeVisible();
 });
