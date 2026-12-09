@@ -1554,7 +1554,11 @@
         Sync.setPassword(np).then(function () { closeModal(); toast(T("pw_changed")); }).catch(function (err) { toast(err.message, 4500); }); break;
       case "logout":
         if (!confirmed(el, T("t_logout"), T("logout"), false)) return;
-        Sync.run().then(function () { Sync.signOut(); Store.clear(); Timer.st = { mode: "focus", running: false, endAt: 0, left: 0, count: 0, taskId: "" }; showAuth("in"); }); break;
+        Sync.run().then(function () {
+          // Never drop edits the cloud has not received (offline, or the push failed).
+          if (Object.keys(Store.dirty).length) { toast(T("sign_out_pending"), 5000); return; }
+          Sync.signOut(); Store.clear(); LS.removeItem("es.owner"); Timer.st = { mode: "focus", running: false, endAt: 0, left: 0, count: 0, taskId: "" }; showAuth("in");
+        }); break;
       // generales
       case "aod": aodEnter(); break;
       case "fullscreen": toggleFullscreen(); break;
