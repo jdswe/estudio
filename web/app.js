@@ -97,6 +97,7 @@
   // ===================== recordatorios =====================
   var notified = JSON.parse(LS.getItem("es.notified") || "{}");
   function checkReminders() {
+    if (Sync.push.on()) return; // the server sends them to this browser (#41)
     var s = S(), nowMs = Date.now(), k = dkey(), nx = nextItem();
     if (nx && !nx.now && nx.inMin > 0 && nx.inMin <= s.remindClass) {
       var key = "c" + nx.id + k + nx.start;
@@ -132,7 +133,7 @@
   function showApp() {
     stopLandingLive();
     $("#landing").classList.add("hidden"); $("#landing").innerHTML = "";
-    $("#auth").classList.add("hidden"); $("#auth").innerHTML = ""; $("#app").classList.remove("hidden"); appOn = true;
+    $("#auth").classList.add("hidden"); $("#auth").innerHTML = ""; $("#app").classList.remove("hidden"); appOn = true; Sync.push.check();
     syncLang(); chrome(); render(); Sync.run();
   }
   function showLanding() {
@@ -597,7 +598,9 @@
       row(T("petals"), "", sw("petals", s.petals), true) + row(T("quotes_on"), "", sw("quotes", s.quotes), true) +
       row(T("fullscreen"), T("fs_d"), '<button class="btn" data-action="fullscreen">' + icon("expand") + T("fullscreen") + "</button>", true) + "</div>" +
       '<div class="card set-card">' + cardHead(T("notif")) + row(T("s_rc"), "", num("remindClass", s.remindClass)) + row(T("s_rt"), "", num("remindTask", s.remindTask)) +
-      row(T("allow_notif"), T("rem_note"), '<button class="btn" data-action="notif">' + icon("bell") + T("allow_notif") + "</button>", true) + "</div>" +
+      (Sync.session && Sync.push.supported()
+        ? row(T("push_closed"), T("push_closed_d"), '<input type="checkbox" class="sw" id="pushToggle"' + (Sync.push.on() ? " checked" : "") + ">", true)
+        : row(T("allow_notif"), T(Sync.session ? "push_na" : "rem_note"), '<button class="btn" data-action="notif">' + icon("bell") + T("allow_notif") + "</button>", true)) + "</div>" +
       '<div class="card set-card">' + cardHead(T("data")) + row(T("data"), T("data_d"), '<div class="row"><button class="btn" data-action="export">' + icon("download") + T("export") + '</button><label class="btn">' + icon("upload") + T("import") + '<input type="file" accept=".json" data-action="import" class="hidden"></label></div>', true) + "</div>" +
       '<p class="small muted" style="text-align:center">Estudio v' + APP_VERSION + '</p></div>';
   }
@@ -1777,6 +1780,19 @@
     if (e.key === "m" || e.key === "M") musicToggle();
   });
   window.addEventListener("hashchange", render);
+  // Reminders when Estudio is closed (#41).
+  Sync.push.changed = function () { if (appOn) render(); };
+  document.addEventListener("change", function (e) {
+    if (e.target.id !== "pushToggle") return;
+    var box = e.target, want = box.checked;
+    box.disabled = true;
+    (want ? Sync.push.enable() : Sync.push.disable()).then(function () {
+      toast(T(want ? "push_on" : "push_off"));
+    }).catch(function (err) {
+      box.checked = !want;
+      toast(T(err && err.message === "denied" ? "t_notif_off" : "push_err"));
+    }).then(function () { box.disabled = false; });
+  });
   // Profile photo and username (#17).
   document.addEventListener("change", function (e) {
     if (e.target.id !== "avatarFile" || !e.target.files[0]) return;

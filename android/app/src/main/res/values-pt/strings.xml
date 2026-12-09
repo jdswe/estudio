@@ -240,4 +240,12 @@
     <string name="profile_username_saved">Nome de usuário salvo</string>
     <string name="profile_username_error">Não foi possível salvar. Verifique sua conexão.</string>
     <string name="profile_save">Salvar</string>
+    <string name="reminder_channel">Lembretes de aulas e prazos</string>
+    <string name="reminder_channel_description">Antes de uma aula começar ou uma tarefa vencer.</string>
+    <string name="reminder_class_in">Aula em %1$d min</string>
+    <string name="reminder_due_soon">Prazo próximo: %1$s</string>
+    <string name="reminder_due_at">Vence às %1$s</string>
+    <string name="reminder_due_today">Vence hoje</string>
+    <string name="reminder_setting">Lembrar com o Estudio fechado</string>
+    <string name="reminder_setting_hint">Aulas e prazos, com os tempos definidos na web. Funciona offline.</string>
 </resources>
