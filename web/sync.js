@@ -45,6 +45,7 @@
       var linked = Array.isArray(app.providers) && app.providers.length ? app.providers : (prev && prev.user.providers) || [method];
       this.session = { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + (j.expires_in || 3600) * 1000, method: method, user: { id: j.user.id, email: j.user.email, name: meta.name || "", metadata: meta, providers: linked } };
       LS.setItem("es.session", JSON.stringify(this.session));
+      Live.token();
     },
     signUp: function (email, pw, name) {
       var self = this;
@@ -125,12 +126,14 @@
         return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.deleted) throw new Error(j.error || "Error " + r.status); });
       }).then(function () {
         // The server already revoked every session; only local state is left to clear.
+        Live.stop();
         self.session = null; LS.removeItem("es.session"); LS.removeItem("es.owner"); self.lastPull = "1970-01-01T00:00:00Z"; self.setDot("");
         Store.clear();
         Object.keys(LS).forEach(function (k) { if (k.indexOf("es.reconciled.") === 0) LS.removeItem(k); });
       });
     },
     signOut: function () {
+      Live.stop();
       if (this.session) fetch(CFG.supabaseUrl + "/auth/v1/logout", { method: "POST", headers: this.headers(true) }).catch(function () { });
       this.session = null; LS.removeItem("es.session"); this.lastPull = "1970-01-01T00:00:00Z"; this.setDot("");
     },
@@ -162,10 +165,11 @@
           Store.save(); LS.setItem(key, "1");
         });
     },
-    soon: function () { var self = this; clearTimeout(this.timer); this.timer = setTimeout(function () { self.run(); }, 1500); },
+    soon: function (ms) { var self = this; clearTimeout(this.timer); this.timer = setTimeout(function () { self.run(); }, ms || 1500); },
     run: function () {
       var self = this;
-      if (!this.session || !CFG.supabaseUrl || this.busy || !navigator.onLine) return Promise.resolve();
+      if (this.busy) { this.again = true; return Promise.resolve(); }
+      if (!this.session || !CFG.supabaseUrl || !navigator.onLine) return Promise.resolve();
       this.busy = true; this.setDot("busy");
       var uidv = this.session.user.id;
       return this.refresh().then(function () { return self.reconcile(uidv); }).then(function () {
@@ -189,8 +193,76 @@
         self.lastPull = max; LS.setItem("es.lastPull", max); Store.save();
         self.busy = false; self.setDot("ok");
         if (changed) self.hooks.onDataChanged();
-      }).catch(function (e) { self.busy = false; self.setDot(self.session ? "err" : ""); console.warn("sync", e); });
+        Live.start();
+        if (self.again) { self.again = false; self.soon(300); }
+      }).catch(function (e) { self.busy = false; self.again = false; self.setDot(self.session ? "err" : ""); console.warn("sync", e); });
     }
   };
+
+  // Realtime (#40): one Supabase Realtime channel per account. A change to one of the
+  // user's rows (another device, another tab) triggers the normal pull, so the
+  // conflict rule and the space filter stay in one place. Only INSERT and UPDATE are
+  // subscribed: those are checked against RLS; DELETE events are not, and the apps
+  // never hard-delete. After a dropped connection it reconnects and pulls to catch up.
+  var Live = {
+    ws: null, key: "", ref: 0, beat: null, retry: 0, wait: null,
+    send: function (topic, event, payload) {
+      if (this.ws && this.ws.readyState === 1) this.ws.send(JSON.stringify({ topic: topic, event: event, payload: payload, ref: String(++this.ref) }));
+    },
+    topic: function () { return "realtime:items-" + this.key.replace(/[^a-z0-9-]/gi, "-"); },
+    start: function () {
+      var s = Sync.session;
+      if (!s || !CFG.supabaseUrl || !window.WebSocket || !navigator.onLine) return;
+      var key = s.user.id + ":" + Sync.space();
+      if (this.ws && this.key === key) return;
+      this.close(); // keeps the retry count: a join after a drop must catch up
+      var self = this, uid = s.user.id, ws;
+      this.key = key;
+      try { ws = new WebSocket(CFG.supabaseUrl.replace(/^http/, "ws") + "/realtime/v1/websocket?apikey=" + encodeURIComponent(CFG.supabaseKey) + "&vsn=1.0.0"); }
+      catch (e) { this.later(); return; }
+      this.ws = ws;
+      ws.onopen = function () {
+        var on = function (event) { return { event: event, schema: "public", table: "items", filter: "user_id=eq." + uid }; };
+        self.send(self.topic(), "phx_join", {
+          config: { broadcast: { self: false }, presence: { key: "" }, postgres_changes: [on("INSERT"), on("UPDATE")], private: false },
+          access_token: Sync.session && Sync.session.access_token
+        });
+        self.beat = setInterval(function () { self.send("phoenix", "heartbeat", {}); }, 25000);
+      };
+      ws.onmessage = function (m) {
+        var msg; try { msg = JSON.parse(m.data); } catch (e) { return; }
+        if (msg.event === "phx_reply" && msg.payload && msg.payload.status === "ok" && msg.topic === self.topic()) {
+          if (self.retry) Sync.soon(200); // back after a drop: catch up on what was missed
+          self.retry = 0;
+        } else if (msg.event === "postgres_changes") {
+          var row = msg.payload && msg.payload.data && msg.payload.data.record;
+          if (!row || row.space === Sync.space()) Sync.soon(250);
+        } else if (msg.event === "phx_error" || msg.event === "phx_close") {
+          ws.close();
+        }
+      };
+      ws.onclose = function () { if (self.ws === ws) { self.clean(); self.later(); } };
+      ws.onerror = function () { };
+    },
+    // Exponential backoff up to 30 s; the next successful join pulls.
+    later: function () {
+      var self = this;
+      clearTimeout(this.wait);
+      this.retry = Math.min(this.retry + 1, 6);
+      this.wait = setTimeout(function () { self.start(); }, Math.min(30000, 1000 * Math.pow(2, this.retry - 1)));
+    },
+    token: function () {
+      if (this.ws && Sync.session) this.send(this.topic(), "access_token", { access_token: Sync.session.access_token });
+    },
+    clean: function () { clearInterval(this.beat); this.beat = null; this.ws = null; },
+    close: function () {
+      clearTimeout(this.wait);
+      var ws = this.ws; this.clean(); this.key = "";
+      if (ws) { ws.onclose = null; try { ws.close(); } catch (e) { } }
+    },
+    stop: function () { this.close(); this.retry = 0; }
+  };
+  Sync.live = Live;
+  window.addEventListener("online", function () { Live.start(); });
   window.Sync = Sync;
 })();

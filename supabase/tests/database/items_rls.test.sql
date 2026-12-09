@@ -1,7 +1,7 @@
 -- Row Level Security for public.items (#23). Runs with `supabase test db` (pgTAP).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(14);
+select plan(16);
 
 -- Two users; nothing here is a real person.
 insert into auth.users (id, aud, role, email, instance_id) values
@@ -13,6 +13,9 @@ select is((select count(*)::int from pg_policies where tablename = 'items' and '
 select ok(not has_table_privilege('anon', 'public.items', 'select'), 'anon cannot read');
 select ok(not has_table_privilege('authenticated', 'public.items', 'truncate'), 'clients cannot truncate (truncate skips RLS)');
 select ok(not has_function_privilege('authenticated', 'public.remove_sign_in_method(uuid, text)', 'execute'), 'clients cannot remove sign-in methods');
+-- Realtime (#40): items is published, and only signed-in users can filter it by owner.
+select ok(exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and tablename = 'items'), 'items is in the realtime publication');
+select ok(not has_column_privilege('anon', 'public.items', 'user_id', 'select'), 'anon cannot subscribe to items changes');
 
 -- User A writes in the email and google spaces.
 set local role authenticated;

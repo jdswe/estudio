@@ -4,6 +4,9 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Added
+- Live sync: a change made on one device shows up on the others in seconds, without reloading, through Supabase Realtime. It reconnects after losing the network and catches up; on Android it runs while the app is open and the periodic sync stays as the fallback (#40)
+
 ### Security
 - The whole database schema is versioned in the repo and rebuilt from scratch in CI, where automated tests prove each user only reaches their own rows; client roles lost TRUNCATE (which skips row security) and other unused permissions (#23)
 
