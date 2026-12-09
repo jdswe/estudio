@@ -62,7 +62,9 @@ test("login keeps unconfigured providers disabled without an availability note",
 test("an enabled provider starts the OAuth flow with PKCE", async ({ page }) => {
   await stubSettings(page, { google: true, github: false });
   let authorize = null;
-  await page.route("**/auth/v1/authorize**", (route) => { authorize = route.request().url(); return route.abort(); });
+  // Answer with a stub page instead of aborting: an aborted navigation shows Chromium's
+  // error page, which can land after the next goto and interrupt it.
+  await page.route("**/auth/v1/authorize**", (route) => { authorize = route.request().url(); return route.fulfill({ contentType: "text/html", body: "<p>provider</p>" }); });
   await openAuth(page);
   const google = provider(page, "google");
   await expect(google).toBeEnabled();
@@ -76,6 +78,7 @@ test("an enabled provider starts the OAuth flow with PKCE", async ({ page }) => 
   expect(u.searchParams.get("code_challenge")).toBeTruthy();
   expect(u.searchParams.get("redirect_to")).toBe("http://127.0.0.1:4173/index.html");
 
+  await page.waitForURL(/\/auth\/v1\/authorize/);
   await page.goto("/index.html");
   const saved = await page.evaluate(() => JSON.parse(sessionStorage.getItem("es.oauth")));
   expect(saved.provider).toBe("google");
