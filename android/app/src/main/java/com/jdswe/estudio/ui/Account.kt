@@ -4,6 +4,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.res.painterResource
+import androidx.compose.material.icons.outlined.Email
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -174,6 +178,7 @@ fun AccountScreen(vm: MainViewModel, theme: ThemeChoice = ThemeChoice.System, on
                 Text(stringResource(R.string.sync_now))
             }
         }
+        session?.let { SignInMethods(it.method, it.providers) }
         if (signOutBlocked && sync != SyncState.Ok) {
             Text(stringResource(R.string.sign_out_pending), color = MaterialTheme.colorScheme.error)
         }
@@ -278,5 +283,54 @@ private fun PreferenceBlock(icon: ImageVector, label: Int, control: @Composable 
             Text(stringResource(label), fontSize = 15.sp, fontWeight = FontWeight.Medium)
         }
         control()
+    }
+}
+
+/** How this session started and every method that opens the same account (#173). */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun SignInMethods(started: String, linked: List<String>) {
+    val known = listOf("email", "google", "github")
+    val current = started.ifBlank { linked.firstOrNull() ?: "email" }
+    val all = (listOf(current) + linked).filter { it in known }.distinct().sortedBy { known.indexOf(it) }
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surface)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(20.dp)).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(stringResource(R.string.method_current), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        MethodChip(current, selected = true)
+        Text(stringResource(R.string.method_linked), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            all.forEach { MethodChip(it, selected = false) }
+        }
+        Row(verticalAlignment = Alignment.Top) {
+            Icon(Icons.Outlined.Lock, null, Modifier.size(16.dp).padding(top = 2.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.method_note), fontSize = 12.sp, lineHeight = 17.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun MethodChip(method: String, selected: Boolean) {
+    val colors = MaterialTheme.colorScheme
+    Row(
+        Modifier.clip(CircleShape).background(colors.surfaceVariant.copy(alpha = 0.5f))
+            .border(1.dp, if (selected) colors.primary else colors.outlineVariant, CircleShape)
+            .padding(horizontal = 12.dp, vertical = 6.dp)
+            .semantics(mergeDescendants = true) {},
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        when (method) {
+            "google" -> Icon(painterResource(R.drawable.ic_google), null, Modifier.size(16.dp), tint = Color.Unspecified)
+            "github" -> Icon(painterResource(R.drawable.ic_github), null, Modifier.size(16.dp))
+            else -> Icon(Icons.Outlined.Email, null, Modifier.size(16.dp))
+        }
+        Spacer(Modifier.width(6.dp))
+        Text(
+            stringResource(when (method) { "google" -> R.string.auth_google; "github" -> R.string.auth_github; else -> R.string.method_email }),
+            fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+        )
     }
 }
