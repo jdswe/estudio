@@ -5,6 +5,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 ## [Unreleased]
 
 ### Fixed
+- Android lofi: the vinyl crackle fired on half the samples and drowned the music in hiss; piano now an octave up with the same filters as the web so phone speakers can play it (#157)
 - Web lofi: no burst of late notes after the tab was throttled, no pitch bend in the echo when changing track; audio checks in Playwright (#157)
 
 ### Removed
