@@ -5,6 +5,9 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 ## [Unreleased]
 
 ### Added
+- One-time notice about cookies and storage: Estudio keeps only what it needs to work and has no tracking, so it informs instead of asking for consent. Footer app links match the legal chips (#185)
+
+### Added
 - Delete account from Settings on web and Android: a typed confirmation word, a server function that deletes the account, its synced data and every sign-in method, then the device is cleared (#26)
 
 ### Fixed
