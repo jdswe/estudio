@@ -1,4 +1,4 @@
-package com.jdswe.estudio.ui
+package com.jdswe.estudio.feature.focus
 
 import android.Manifest
 import android.content.Context

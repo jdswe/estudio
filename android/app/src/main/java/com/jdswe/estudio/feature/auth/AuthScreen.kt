@@ -1,4 +1,4 @@
-package com.jdswe.estudio.ui
+package com.jdswe.estudio.feature.auth
 
 import androidx.activity.compose.LocalActivity
 import android.content.Intent
@@ -54,6 +54,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
+import com.jdswe.estudio.ui.AppBackdrop
+import com.jdswe.estudio.ui.Bit
+import com.jdswe.estudio.ui.BitMood
+import com.jdswe.estudio.ui.currentLocale
 import kotlinx.coroutines.flow.drop
 import com.jdswe.estudio.MainActivity
 import com.jdswe.estudio.R

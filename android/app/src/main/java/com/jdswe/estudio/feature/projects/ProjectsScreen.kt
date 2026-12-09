@@ -1,4 +1,4 @@
-package com.jdswe.estudio.ui
+package com.jdswe.estudio.feature.projects
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -49,6 +49,8 @@ import androidx.compose.ui.unit.sp
 import com.jdswe.estudio.R
 import com.jdswe.estudio.domain.Project
 import com.jdswe.estudio.domain.Task
+import com.jdswe.estudio.domain.progress
+import com.jdswe.estudio.ui.ConfirmDialog
 
 @Composable
 fun ProjectsScreen(vm: ProjectsViewModel, onBack: () -> Unit) {

@@ -1,4 +1,4 @@
-package com.jdswe.estudio.ui
+package com.jdswe.estudio.feature.tasks
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -72,6 +72,9 @@ import com.jdswe.estudio.data.SyncState
 import com.jdswe.estudio.domain.Task
 import com.jdswe.estudio.domain.TaskGroup
 import com.jdswe.estudio.domain.group
+import com.jdswe.estudio.navigation.MainViewModel
+import com.jdswe.estudio.ui.ConfirmDialog
+import com.jdswe.estudio.ui.EmptyState
 import com.jdswe.estudio.ui.theme.Palette
 import java.time.Instant
 import java.time.LocalDate
@@ -271,32 +274,3 @@ private fun TaskSheet(
     }
 }
 
-/** In-app confirmation that matches the theme, with a red action for destructive operations. */
-@Composable
-fun ConfirmDialog(text: String, confirm: String, onConfirm: () -> Unit, onDismiss: () -> Unit, danger: Boolean = true) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = MaterialTheme.colorScheme.surface,
-        text = { Text(text, fontSize = 15.sp) },
-        confirmButton = {
-            Button(
-                onConfirm,
-                colors = if (danger) ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = Color.White) else ButtonDefaults.buttonColors(),
-            ) { Text(confirm) }
-        },
-        dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } },
-    )
-}
-
-@Composable
-fun EmptyState(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String) {
-    Column(Modifier.fillMaxWidth().padding(vertical = 48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(
-            Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceVariant)
-                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)),
-            contentAlignment = Alignment.Center,
-        ) { Icon(icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
-        Spacer(Modifier.height(12.dp))
-        Text(text, fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}

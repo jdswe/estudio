@@ -79,17 +79,20 @@ Lower layers don't call upward. They expose hooks that `app/main.js` fills (depe
 
 ## Android (`android/`)
 
-Kotlin + Jetpack Compose, MVVM, single activity:
+Kotlin + Jetpack Compose, MVVM with clean layers, single activity ([ADR 0001](adr/0001-feature-layered-architecture.md)):
 
 ```
-ui/         Compose screens + ViewModels (StateFlow)
-domain/     models (Task, Habit, …) mapped from Item
-data/
-  local/    Room database: items table mirroring Supabase + dirty flag
-  remote/   Ktor client for Supabase Auth and REST
-  sync/     SyncRepository (push dirty, pull since) + WorkManager periodic job
-  auth/     session store (encrypted DataStore)
+com.jdswe.estudio/
+  (root)          EstudioApp/AppContainer (manual DI), MainActivity, FocusService, LofiService
+  navigation/     EstudioRoot: login gate, tabs, Bit welcome; MainViewModel (shell, being split per feature)
+  feature/        auth, home, tasks, habits, focus, calendar, bit, files, projects, account
+                  each: <Name>Screen.kt + <Name>ViewModel.kt
+  ui/             theme, Components (ConfirmDialog, EmptyState), Bit, AppBackdrop, Avatar, Locale
+  domain/         models and rules (pure Kotlin)
+  data/           local/ (Room), remote/ (Supabase), auth/ (session), Repository, sync, schedulers
 ```
+
+`ArchitectureTest` (JUnit) checks the imports against the layer rules on every `testDebugUnitTest`. Violations that still exist are listed in `android/app/architecture-baseline.txt`. The list can only shrink: the next steps move rules to `domain`, put repository interfaces between features and `data`, and split `MainViewModel` per feature.
 
 The Android app writes to Room first and syncs with the same protocol as the web, so both clients stay consistent.
 

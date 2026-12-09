@@ -1,4 +1,4 @@
-package com.jdswe.estudio.ui
+package com.jdswe.estudio.feature.habits
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -48,6 +48,10 @@ import androidx.compose.ui.unit.sp
 import com.jdswe.estudio.R
 import com.jdswe.estudio.domain.Habit
 import com.jdswe.estudio.domain.streak
+import com.jdswe.estudio.ui.ConfirmDialog
+import com.jdswe.estudio.ui.EmptyState
+import com.jdswe.estudio.navigation.MainViewModel
+import com.jdswe.estudio.ui.currentLocale
 import java.time.LocalDate
 import java.time.format.TextStyle
 

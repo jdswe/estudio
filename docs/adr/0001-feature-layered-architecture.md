@@ -44,18 +44,26 @@ Rules: `core` imports only `core`. `shared` imports `core` and `shared`. A featu
 
 ### Android (Kotlin, Compose)
 
-Clean Architecture + MVVM, packaged by feature:
+Clean Architecture + MVVM, packaged by feature. The core layers keep their existing package names (`domain`, `data`, `ui`). Renaming them would only churn the code and change Android component names: a scheduled reminder alarm points at `data.ReminderReceiver` by class name.
 
 ```
 com.jdswe.estudio/
-  app/                 MainActivity, EstudioApp + AppContainer (manual DI), navigation, services
-  core/domain/         models, rules, repository interfaces (pure Kotlin)
-  core/data/           Room, Supabase, session, repository implementations, sync, schedulers
-  core/ui/             theme, shared components, Bit, backdrop, avatar
-  feature/<name>/      <Name>Screen.kt, <Name>ViewModel.kt, <Name>UiState.kt
+  (root)               app layer: EstudioApp + AppContainer (manual DI), MainActivity, services
+                       (stay at the root because the manifest and launcher refer to them by name)
+  navigation/          EstudioRoot (tabs, login gate, welcome) and the shell ViewModel
+  domain/              core domain: models, rules, repository interfaces (pure Kotlin)
+  data/                core data: Room, Supabase, session, repository implementations, sync, schedulers
+  ui/                  core UI: theme, shared components (ConfirmDialog, EmptyState), Bit, backdrop, avatar
+  feature/<name>/      <Name>Screen.kt, <Name>ViewModel.kt, state
 ```
 
-Rules: `core.domain` imports no Android, data or UI code. `core.data` imports `core.domain`. `feature.*` imports `core.domain` and `core.ui`, never `core.data` (ViewModels take interfaces) and never another feature. Only `app` sees everything, to wire it. There is one ViewModel per file.
+Rules:
+- `domain` imports no Android, data or UI code.
+- `data` imports `domain`.
+- `ui` imports `domain`.
+- `feature.*` imports `ui` and `domain`. It never imports `data` (ViewModels take interfaces) and never another feature.
+- The root and `navigation` see everything, to wire it.
+- One ViewModel per file.
 
 ### Supabase
 

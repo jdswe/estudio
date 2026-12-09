@@ -15,10 +15,10 @@ import androidx.compose.runtime.setValue
 import androidx.core.content.edit
 import androidx.lifecycle.lifecycleScope
 import com.jdswe.estudio.domain.SETTINGS_ID
-import com.jdswe.estudio.ui.EstudioRoot
+import com.jdswe.estudio.navigation.EstudioRoot
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
-import com.jdswe.estudio.ui.OAuthCallback
+import com.jdswe.estudio.navigation.OAuthCallback
 import com.jdswe.estudio.ui.theme.EstudioTheme
 import com.jdswe.estudio.ui.theme.ThemeChoice
 import com.jdswe.estudio.ui.theme.Accent

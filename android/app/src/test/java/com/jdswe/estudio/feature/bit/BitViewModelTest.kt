@@ -1,4 +1,4 @@
-package com.jdswe.estudio.ui
+package com.jdswe.estudio.feature.bit
 
 import com.jdswe.estudio.data.BitChatStore
 import com.jdswe.estudio.data.ChatMessage
