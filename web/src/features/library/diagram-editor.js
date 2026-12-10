@@ -1,9 +1,10 @@
-/* Visual editing for Mermaid diagrams (#102): flowcharts and sequence diagrams.
+/* Visual editing for Mermaid diagrams (#102): flowcharts, sequence and ER diagrams.
  *
  * Visual mode is the drawn diagram made clickable: select a box, arrow, participant or message and
  * edit it in the panel above. Mermaid keeps doing the layout. Every edit goes through a pure model
- * (core/flowchart.js, core/sequence.js) and is saved as code, which stays the source of truth;
+ * (core/flowchart.js, core/sequence.js, core/er.js) and is saved as code, which stays the source of truth;
  * lines a model doesn't understand are kept as they are. Each diagram type is one entry of KINDS. */
+import * as E from "../../core/er.js";
 import * as F from "../../core/flowchart.js";
 import { T } from "../../core/i18n.js";
 import * as Q from "../../core/sequence.js";
@@ -171,7 +172,87 @@ var SEQ = {
   },
 };
 
-var KINDS = [FLOW, SEQ];
+// ---------- ER diagrams ----------
+
+// One editable attribute row: type, name, key, delete.
+function attrRow(a, i) {
+  var f = function (name, v, label) {
+    return '<input class="dg-in dg-small" data-dg-f="' + name + '" data-dg-i="' + i + '" value="' + esc(v) + '" aria-label="' + esc(label) + '" placeholder="' + esc(label) + '">';
+  };
+  var keys = E.KEYS.concat(E.KEYS.indexOf(a.key) < 0 ? [a.key] : []);
+  return '<div class="dg-attr">' + f("atype", a.type, T("dg_attr_type")) + f("aname", a.name, T("dg_attr_name")) +
+    '<select class="small-sel" data-dg-f="akey" data-dg-i="' + i + '" aria-label="' + esc(T("dg_attr_key")) + '">' +
+    keys.map(function (k) { return '<option value="' + esc(k) + '"' + (k === a.key ? " selected" : "") + ">" + esc(k || "—") + "</option>"; }).join("") +
+    '</select><button class="btn ghost small icon-only" data-action="dg-attr-del" data-i="' + i + '" title="' + esc(T("delete")) + '" aria-label="' + esc(T("delete")) + '">' + icon("trash") + "</button></div>";
+}
+
+var ER = {
+  parse: E.parseEr,
+  write: E.writeEr,
+  selected: function (m, s) { return (s.ent && m.ents[s.ent]) || (s.rel && m.rels[s.rel]) ? s : null; },
+  decorate: function (svg, m) {
+    $$('g[id^="entity-"]', svg).forEach(function (g) {
+      var id = E.entityFromSvgId(m, g.id);
+      if (id) clickable(g, "ent", id, id);
+    });
+    // Relationships are drawn in code order; match them only when nothing can throw the count off.
+    var order = E.relOrder(m), lines = $$("path.relationshipLine", svg), labels = $$(".relationshipLabel", svg);
+    if (E.unreadRels(m) || lines.length !== order.length) return;
+    order.forEach(function (id, i) {
+      hitArea(lines[i], "rel", id);
+      if (labels.length === order.length) clickable(labels[i], "rel", id, m.rels[id].label || T("dg_rel"));
+    });
+  },
+  panel: function (m, s) {
+    var names = m.order.map(function (x) { return [x, x]; });
+    var cards = E.CARDS.map(function (c) { return [c, T("dg_card_" + c)]; });
+    var html = row(btn("dg-add-ent", T("dg_add_ent"), "plus") + (m.order.length ? btn("dg-add-rel", T("dg_add_rel"), "plus") : "") +
+      rawNote(E.codeOnlyLines(m))) + (E.unreadRels(m) ? hint(T("dg_rels_locked")) : "");
+    if (s && s.ent) {
+      var e = m.ents[s.ent];
+      html += row(input(s.ent, T("dg_ent_name")) + sel("dgRelTo", T("dg_rel_to"), m.order.map(function (x) { return [x, "→ " + x]; }), "", T("dg_rel_to")) +
+        btn("dg-del", "", "trash", T("delete")), T("dg_ent"));
+      if (!E.attrsEditable(m, s.ent)) return html + hint(T("dg_attrs_locked"));
+      return html + '<div class="dg-attrs" role="group" aria-label="' + esc(T("dg_attrs")) + '">' + e.attrs.map(attrRow).join("") + "</div>" +
+        row(btn("dg-attr-add", T("dg_attr_add"), "plus"));
+    }
+    if (s && s.rel) {
+      var r = m.rels[s.rel];
+      return html + row(sel("dgFrom", T("dg_from"), names, r.from) + sel("dgLeft", T("dg_card_from"), cards, r.left) +
+        sel("dgLine", T("dg_line"), [["solid", T("dg_line_solid")], ["dashed", T("dg_line_dashed")]], r.dashed ? "dashed" : "solid") +
+        sel("dgRight", T("dg_card_to"), cards, r.right) + sel("dgTo", T("dg_to"), names, r.to) +
+        input(r.label, T("dg_rel_label")) + btn("dg-del", "", "trash", T("delete")), T("dg_rel"));
+    }
+    return html + hint(T("dg_er_hint"));
+  },
+  actions: {
+    "dg-add-ent": function (m) { return { ent: E.addEntity(m, T("dg_new_ent")) }; },
+    "dg-add-rel": function (m, s) {
+      var from = (s && s.ent) || (s && s.rel && m.rels[s.rel].from) || m.order[0];
+      var to = m.order.filter(function (x) { return x !== from; })[0] || from;
+      return { rel: E.addRel(m, from, to, T("dg_new_rel")) };
+    },
+    "dg-attr-add": function (m, s) { if (s && s.ent) E.addAttr(m, s.ent, { type: "string", name: T("dg_new_attr") }); },
+    "dg-attr-del": function (m, s, i) { if (s && s.ent) E.removeAttr(m, s.ent, +i); },
+    "dg-del": function (m, s) { if (s.ent) E.removeEntity(m, s.ent); else E.removeRel(m, s.rel); return null; },
+  },
+  change: function (m, s, id, v, i) {
+    if (!s) return;
+    if (s.ent) {
+      // An invalid or taken name leaves the entity as it was; the panel shows the old name again.
+      if (id === "dgLabel") { var to = E.renameEntity(m, s.ent, v); return to ? { ent: to } : undefined; }
+      if (id === "dgRelTo" && v) return { rel: E.addRel(m, s.ent, v, T("dg_new_rel")) };
+      var field = { atype: "type", aname: "name", akey: "key" }[id];
+      if (field) { var ch = {}; ch[field] = v; E.updateAttr(m, s.ent, +i, ch); }
+      return;
+    }
+    var map = { dgFrom: "from", dgTo: "to", dgLeft: "left", dgRight: "right", dgLabel: "label" }, c = {};
+    if (id === "dgLine") c.dashed = v === "dashed"; else if (map[id]) c[map[id]] = v; else return;
+    E.updateRel(m, s.rel, c);
+  },
+};
+
+var KINDS = [FLOW, SEQ, ER];
 
 /** The editor and model for [code], or null when no visual editor understands it. */
 function editorFor(code) {
@@ -193,7 +274,7 @@ function diagramModeSwitch(code) {
 }
 
 /** Draws the open diagram; in Visual mode, makes it clickable and fills the panel. */
-function drawDiagram() {
+function drawDiagram(keepPanel) {
   var dv = $("#diagView"), dc = $("#diagCode"), box = dv && dv.closest(".dged");
   if (!dv || !dc || !box) return;
   var id = box.getAttribute("data-id");
@@ -206,7 +287,7 @@ function drawDiagram() {
     if (b.getAttribute("data-m") === "visual") { b.disabled = !cur; b.title = cur ? T("dg_visual") : T("dg_only_flow"); }
   });
   if (!visual || (DG.sel && !cur.ed.selected(cur.m, DG.sel))) DG.sel = null;
-  panel(cur, visual);
+  if (!keepPanel) panel(cur, visual);
   renderMermaid(dv, dc.value).then(function (drawn) {
     var svg = dv.querySelector("svg");
     if (drawn && visual && svg) { cur.ed.decorate(svg, cur.m); mark(); }
@@ -228,7 +309,8 @@ function mark() {
 }
 
 // Runs one edit on a fresh parse of the code, saves the new code and redraws.
-function apply(edit) {
+// [keepPanel]: the edit changed a value in place, so the panel (and the field being typed in) stays.
+function apply(edit, keepPanel) {
   var dc = $("#diagCode"), n = DG.id && Store.get(DG.id), cur = dc && editorFor(dc.value);
   if (!cur || !n) return;
   var next = edit(cur.ed, cur.m);
@@ -239,7 +321,7 @@ function apply(edit) {
     Store.put("diagram", Object.assign({}, n.data, { code: code }), n.id);
     var sv = $("#noteSaved"); if (sv) sv.textContent = T("saved");
   }
-  drawDiagram();
+  drawDiagram(keepPanel);
 }
 
 function select(s) {
@@ -253,10 +335,11 @@ function select(s) {
 function focusLabel() { var f = $("#dgLabel"); if (f) { f.focus(); f.select(); } }
 
 function run(name) {
-  return function () {
-    var s = DG.sel;
-    apply(function (ed, m) { var a = ed.actions[name]; return a ? a(m, s) : undefined; });
-    if (/^dg-(add|next)/.test(name)) focusLabel();
+  return function (el) {
+    var s = DG.sel, i = el && el.getAttribute && el.getAttribute("data-i");
+    apply(function (ed, m) { var a = ed.actions[name]; return a ? a(m, s, i) : undefined; });
+    if (name === "dg-attr-add") { var last = $$('#dgPanel [data-dg-f="aname"]').pop(); if (last) { last.focus(); last.select(); } }
+    else if (/^dg-(add|next)/.test(name)) focusLabel();
   };
 }
 
@@ -266,26 +349,27 @@ const diagramActions = {
     drawDiagram();
   },
 };
-["dg-add", "dg-next", "dg-del", "dg-add-part", "dg-add-msg", "dg-up", "dg-down"].forEach(function (a) { diagramActions[a] = run(a); });
+["dg-add", "dg-next", "dg-del", "dg-add-part", "dg-add-msg", "dg-up", "dg-down", "dg-add-ent", "dg-add-rel", "dg-attr-add", "dg-attr-del"].forEach(function (a) { diagramActions[a] = run(a); });
 
-var FIELDS = ["dgDir", "dgLabel", "dgShape", "dgConnect", "dgKind", "dgMsgTo", "dgFrom", "dgTo", "dgArrow"];
+var FIELDS = ["dgDir", "dgLabel", "dgShape", "dgConnect", "dgKind", "dgMsgTo", "dgFrom", "dgTo", "dgArrow", "dgRelTo", "dgLeft", "dgRight", "dgLine"];
 
 // Field edits apply when they are committed (change), not on every key, so the drawing doesn't flicker.
 function bindDiagramEvents() {
   document.addEventListener("change", function (e) {
-    var t = e.target, s = DG.sel;
-    if (FIELDS.indexOf(t.id) < 0 || !t.closest("#dgPanel")) return;
-    apply(function (ed, m) { return ed.change(m, s, t.id, t.value); });
+    var t = e.target, s = DG.sel, f = t.getAttribute && t.getAttribute("data-dg-f");
+    if (!t.closest || !t.closest("#dgPanel") || (FIELDS.indexOf(t.id) < 0 && !f)) return;
+    // Row fields (data-dg-f, data-dg-i) edit one value in place: the panel stays, so Tab keeps working.
+    apply(function (ed, m) { return ed.change(m, s, f || t.id, t.value, t.getAttribute("data-dg-i")); }, !!f);
   });
   document.addEventListener("keydown", function (e) {
-    if (e.target.id === "dgLabel" && e.key === "Enter") { e.preventDefault(); e.target.blur(); return; }
+    if (e.key === "Enter" && e.target.tagName === "INPUT" && e.target.closest && e.target.closest("#dgPanel")) { e.preventDefault(); e.target.blur(); return; }
     var g = e.target.closest && e.target.closest("#diagView [tabindex]");
     if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); pick(g); }
   });
   document.addEventListener("click", function (e) {
     var dv = e.target.closest && e.target.closest("#diagView");
     if (!dv || !dv.closest(".dged.visual")) return;
-    var hit = e.target.closest("[data-dg-node],[data-dg-edge],[data-dg-part],[data-dg-msg]");
+    var hit = e.target.closest("[data-dg-node],[data-dg-edge],[data-dg-part],[data-dg-msg],[data-dg-ent],[data-dg-rel]");
     if (hit) pick(hit); else if (DG.sel) select(null);
   });
 }
@@ -296,6 +380,8 @@ function pick(el) {
   else if (el.hasAttribute("data-dg-edge")) select({ edge: +el.getAttribute("data-dg-edge") });
   else if (el.hasAttribute("data-dg-part")) select({ part: el.getAttribute("data-dg-part") });
   else if (el.hasAttribute("data-dg-msg")) select({ msg: +el.getAttribute("data-dg-msg") });
+  else if (el.hasAttribute("data-dg-ent")) select({ ent: el.getAttribute("data-dg-ent") });
+  else if (el.hasAttribute("data-dg-rel")) select({ rel: +el.getAttribute("data-dg-rel") });
 }
 
 export { bindDiagramEvents, diagramActions, diagramModeSwitch, drawDiagram };
