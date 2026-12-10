@@ -867,6 +867,8 @@ html[data-theme=light][data-bg=paper]{--bg:#f6f1e7}
 .dg-attrs{display:flex;flex-direction:column;gap:6px}
 .dg-attr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto auto;gap:6px;align-items:center;max-width:560px}
 .dg-in.dg-small{min-width:0;max-width:none;width:100%}
+.dg-attr.dg-member{grid-template-columns:minmax(0,1fr) auto}
+.dg-in.dg-card{width:64px;min-width:0}
 .dged.visual .mmd :is([data-dg-node],[data-dg-part],[data-dg-ent]):hover{filter:brightness(1.12)}
 .dged.visual .mmd [tabindex]:focus{outline:none}
 .dged.visual .mmd :is([data-dg-node],[data-dg-part],[data-dg-ent]):focus-visible :is(rect,polygon,circle,path),.mmd .dg-on :is(rect,polygon,circle,path){stroke:var(--accent)!important;stroke-width:2.5px!important}

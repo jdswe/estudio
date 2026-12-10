@@ -1,9 +1,10 @@
-/* Visual editing for Mermaid diagrams (#102): flowcharts, sequence and ER diagrams.
+/* Visual editing for Mermaid diagrams (#102): flowcharts, sequence, ER and class diagrams.
  *
  * Visual mode is the drawn diagram made clickable: select a box, arrow, participant or message and
  * edit it in the panel above. Mermaid keeps doing the layout. Every edit goes through a pure model
- * (core/flowchart.js, core/sequence.js, core/er.js) and is saved as code, which stays the source of truth;
+ * (core/flowchart.js, core/sequence.js, core/er.js, core/classdiagram.js) and is saved as code, which stays the source of truth;
  * lines a model doesn't understand are kept as they are. Each diagram type is one entry of KINDS. */
+import * as C from "../../core/classdiagram.js";
 import * as E from "../../core/er.js";
 import * as F from "../../core/flowchart.js";
 import { T } from "../../core/i18n.js";
@@ -258,7 +259,89 @@ var ER = {
   },
 };
 
-var KINDS = [FLOW, SEQ, ER];
+// ---------- class diagrams ----------
+// Selections reuse the ER keys: { ent: class name } and { rel: relation id }.
+
+function memberRow(text, i) {
+  return '<div class="dg-attr dg-member"><input class="dg-in dg-small" data-dg-f="member" data-dg-i="' + i + '" value="' + esc(text) +
+    '" aria-label="' + esc(T("dg_member")) + '" placeholder="' + esc(T("dg_member_ph")) + '">' +
+    '<button class="btn ghost small icon-only" data-action="dg-mem-del" data-i="' + i + '" title="' + esc(T("delete")) + '" aria-label="' + esc(T("delete")) + '">' + icon("trash") + "</button></div>";
+}
+function cardInput(name, value, label) {
+  return '<input class="dg-in dg-card" data-dg-f="' + name + '" value="' + esc(value) + '" aria-label="' + esc(label) + '" placeholder="' + esc(label) + '">';
+}
+
+// Reversed arrows ("--|>") are the same kind of relation drawn the other way.
+var KIND_KEY = { "<|--": "inherit", "--|>": "inherit", "*--": "compose", "--*": "compose", "o--": "aggregate", "--o": "aggregate",
+  "-->": "assoc", "<--": "assoc", "--": "link", "..>": "depend", "<..": "depend", "..|>": "realize", "<|..": "realize", "..": "dashed" };
+
+var CLASS = {
+  parse: C.parseClass,
+  write: C.writeClass,
+  selected: function (m, s) { return (s.ent && m.cls[s.ent]) || (s.rel && m.rels[s.rel]) ? s : null; },
+  decorate: function (svg, m) {
+    $$("g.node", svg).forEach(function (g) {
+      var id = C.classFromSvgId(m, g.id);
+      if (id) clickable(g, "ent", id, id);
+    });
+    // Relations are drawn in code order; match them only when nothing can throw the count off.
+    var order = C.relOrder(m), lines = $$("path.relation", svg), labels = $$("g.edgeLabels > g.edgeLabel", svg);
+    if (C.unreadRels(m) || lines.length !== order.length) return;
+    order.forEach(function (id, i) {
+      hitArea(lines[i], "rel", id);
+      if (labels.length === order.length && m.rels[id].label) clickable(labels[i], "rel", id, m.rels[id].label);
+    });
+  },
+  panel: function (m, s) {
+    var names = m.order.map(function (x) { return [x, x]; });
+    var kinds = C.KINDS.concat(s && s.rel && C.KINDS.indexOf(m.rels[s.rel].arrow) < 0 ? [m.rels[s.rel].arrow] : [])
+      .map(function (a) { return [a, T("dg_ck_" + (KIND_KEY[a] || "link")) + "  " + a]; });
+    var html = row(btn("dg-add-cls", T("dg_add_cls"), "plus") + (m.order.length ? btn("dg-add-crel", T("dg_add_rel"), "plus") : "") +
+      rawNote(C.codeOnlyLines(m))) + (C.unreadRels(m) ? hint(T("dg_rels_locked")) : "");
+    if (s && s.ent) {
+      var relate = sel("dgRelTo", T("dg_rel_to"), m.order.map(function (x) { return [x, "→ " + x]; }), "", T("dg_rel_to"));
+      if (!C.membersEditable(m, s.ent)) return html + row('<strong class="small">' + esc(s.ent) + "</strong>" + relate, T("dg_cls")) + hint(T("dg_members_locked"));
+      return html + row(input(s.ent, T("dg_cls_name")) + relate + btn("dg-del", "", "trash", T("delete")), T("dg_cls")) +
+        '<div class="dg-attrs" role="group" aria-label="' + esc(T("dg_members")) + '">' + m.cls[s.ent].members.map(memberRow).join("") + "</div>" +
+        row(btn("dg-mem-add", T("dg_member_add"), "plus") + '<span class="small muted">' + esc(T("dg_member_tip")) + "</span>");
+    }
+    if (s && s.rel) {
+      var r = m.rels[s.rel];
+      return html + row(sel("dgFrom", T("dg_from"), names, r.from) + cardInput("fcard", r.fromCard, T("dg_card_from")) +
+        sel("dgArrow", T("dg_arrow_kind"), kinds, r.arrow) + cardInput("tcard", r.toCard, T("dg_card_to")) + sel("dgTo", T("dg_to"), names, r.to) +
+        input(r.label, T("dg_rel_label")) + btn("dg-del", "", "trash", T("delete")), T("dg_rel"));
+    }
+    return html + hint(T("dg_cls_hint"));
+  },
+  actions: {
+    "dg-add-cls": function (m) { return { ent: C.addClass(m, T("dg_new_cls")) }; },
+    "dg-add-crel": function (m, s) {
+      var from = (s && s.ent) || (s && s.rel && m.rels[s.rel].from) || m.order[0];
+      var to = m.order.filter(function (x) { return x !== from; })[0] || from;
+      return { rel: C.addRel(m, from, to, "-->") };
+    },
+    "dg-mem-add": function (m, s) { if (s && s.ent) C.addMember(m, s.ent, T("dg_new_member")); },
+    "dg-mem-del": function (m, s, i) { if (s && s.ent) C.removeMember(m, s.ent, +i); },
+    "dg-del": function (m, s) { if (s.ent) C.removeClass(m, s.ent); else C.removeRel(m, s.rel); return null; },
+  },
+  change: function (m, s, id, v, i) {
+    if (!s) return;
+    if (s.ent) {
+      // An invalid or taken name leaves the class as it was; the panel shows the old name again.
+      if (id === "dgLabel") { var to = C.renameClass(m, s.ent, v); return to ? { ent: to } : undefined; }
+      if (id === "dgRelTo" && v) return { rel: C.addRel(m, s.ent, v, "-->") };
+      // Rows stay in place while typing, so an emptied field keeps its member; the trash button removes it.
+      if (id === "member" && String(v).trim()) C.updateMember(m, s.ent, +i, v);
+      return;
+    }
+    var map = { dgFrom: "from", dgTo: "to", dgArrow: "arrow", dgLabel: "label", fcard: "fromCard", tcard: "toCard" }, c = {};
+    if (!map[id]) return;
+    c[map[id]] = v;
+    C.updateRel(m, s.rel, c);
+  },
+};
+
+var KINDS = [FLOW, SEQ, ER, CLASS];
 
 /** The editor and model for [code], or null when no visual editor understands it. */
 function editorFor(code) {
@@ -344,7 +427,10 @@ function run(name) {
   return function (el) {
     var s = DG.sel, i = el && el.getAttribute && el.getAttribute("data-i");
     apply(function (ed, m) { var a = ed.actions[name]; return a ? a(m, s, i) : undefined; });
-    if (name === "dg-attr-add") { var last = $$('#dgPanel [data-dg-f="aname"]').pop(); if (last) { last.focus(); last.select(); } }
+    if (name === "dg-attr-add" || name === "dg-mem-add") {
+      var last = $$('#dgPanel [data-dg-f="aname"], #dgPanel [data-dg-f="member"]').pop();
+      if (last) { last.focus(); last.select(); }
+    }
     else if (/^dg-(add|next)/.test(name)) focusLabel();
   };
 }
@@ -355,7 +441,7 @@ const diagramActions = {
     drawDiagram();
   },
 };
-["dg-add", "dg-next", "dg-del", "dg-add-part", "dg-add-msg", "dg-up", "dg-down", "dg-add-ent", "dg-add-rel", "dg-attr-add", "dg-attr-del"].forEach(function (a) { diagramActions[a] = run(a); });
+["dg-add", "dg-next", "dg-del", "dg-add-part", "dg-add-msg", "dg-up", "dg-down", "dg-add-ent", "dg-add-rel", "dg-attr-add", "dg-attr-del", "dg-add-cls", "dg-add-crel", "dg-mem-add", "dg-mem-del"].forEach(function (a) { diagramActions[a] = run(a); });
 
 var FIELDS = ["dgDir", "dgLabel", "dgShape", "dgConnect", "dgKind", "dgMsgTo", "dgFrom", "dgTo", "dgArrow", "dgRelTo", "dgLeft", "dgRight", "dgLine"];
 
