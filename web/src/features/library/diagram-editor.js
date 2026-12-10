@@ -202,6 +202,12 @@ var ER = {
       hitArea(lines[i], "rel", id);
       if (labels.length === order.length) clickable(labels[i], "rel", id, m.rels[id].label || T("dg_rel"));
     });
+    // The wide hit areas are drawn after the labels; lift each label (and its box) back on top.
+    var boxes = $$(".relationshipLabelBox", svg);
+    labels.forEach(function (l, i) {
+      if (boxes[i] && boxes[i].parentNode === l.parentNode) l.parentNode.appendChild(boxes[i]);
+      l.parentNode.appendChild(l);
+    });
   },
   panel: function (m, s) {
     var names = m.order.map(function (x) { return [x, x]; });
