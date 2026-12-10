@@ -25,6 +25,25 @@ The full branching model (main, dev, feature branches, releases and hotfixes) is
    creates a merge commit that breaks the graph; `git pull` must use `--rebase`.
 7. **Squash merge.** The PR title becomes the commit on `main`, so it must also follow Conventional Commits.
 
+## Specs (OpenSpec)
+
+Medium and large changes are specified before they are coded, following [OpenSpec](https://openspec.dev/). The specs live in `openspec/`:
+
+- `openspec/specs/<capability>/spec.md`: how the app behaves today, as requirements with scenarios.
+- `openspec/changes/<change-id>/`: a change in progress, with `proposal.md` (why and what), `tasks.md` (steps, checked off as they land) and delta specs in `specs/<capability>/spec.md` (`## ADDED`, `## MODIFIED` or `## REMOVED Requirements`).
+- `openspec/changes/archive/<date>-<change-id>/`: finished changes. When the last task is done, the delta is merged into `openspec/specs/` and the folder moves here in the same PR.
+
+**When a spec is required**
+
+| Change | Spec? |
+|---|---|
+| New feature or user-visible behavior that spans screens, platforms or the backend | Yes, before code |
+| A change to data, sync, auth, security or privacy rules | Yes |
+| Architecture or cross-cutting refactor | Yes, plus an ADR in `docs/adr/` when it is a decision between options |
+| Bug fix that restores the intended behavior, small UI tweak, copy, docs, dependencies | No |
+
+If unsure, label the issue `needs-spec` and write the proposal first: a short spec is cheaper than redoing the code. The PR that implements a change links its proposal and ticks its tasks.
+
 ## Definition of done
 
 - Acceptance criteria of the issue are met
