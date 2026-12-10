@@ -185,7 +185,7 @@
     <string name="files_empty">Vacío. Crea una nota con +.</string>
     <string name="files_body_hint">Escribe en Markdown…</string>
     <string name="files_source_hint">Edita el código…</string>
-    <string name="files_diagram_source">Este diagrama aún no se puede dibujar aquí. Abajo tienes el código.</string>
+    <string name="files_diagram_error">No se puede dibujar este diagrama: %1$s</string>
     <string name="files_doc">Documento</string>
     <string name="files_board_web">Las pizarras se dibujan en la web.</string>
     <string name="files_notebook_invalid">Las páginas del cuaderno deben ser una lista JSON válida.</string>
@@ -205,7 +205,6 @@
         <item quantity="other">%1$d de %2$d hechas</item>
     </plurals>
     <string name="language">Idioma</string>
-    <string name="files_diagram_start_end">Inicio / fin</string>
     <string name="auth_or">o</string>
     <string name="auth_join_title">Crea tu cuenta</string>
     <string name="auth_join_head">Planifica, concéntrate y sigue tu estudio, con Bit a tu lado.</string>

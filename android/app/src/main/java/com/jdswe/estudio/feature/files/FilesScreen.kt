@@ -205,7 +205,7 @@ private fun NoteScreen(note: Note, onBack: () -> Unit, onSave: (String, String, 
                 when {
                     note.kind == "board" && note.scene.isNotBlank() -> BoardView(note.scene, Modifier.fillMaxWidth().height(420.dp))
                     note.kind == "board" -> Text(stringResource(R.string.files_board_web), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    note.kind == "diagram" -> DiagramPreview(note.type, body)
+                    note.kind == "diagram" -> DiagramPreview(body)
                     note.kind == "notebook" -> NotebookPreview(body, note.paper)
                     else -> Markdown(withoutDuplicateTitleHeading(body, note.title))
                 }
