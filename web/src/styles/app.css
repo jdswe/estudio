@@ -863,10 +863,13 @@ html[data-theme=light][data-bg=paper]{--bg:#f6f1e7}
 @container (max-width:420px){.dged #noteSaved{display:none}.dged .n-bar{gap:2px;padding:8px 6px}}
 .dg-seg button svg{width:14px;height:14px}
 .dg-seg button:disabled{opacity:.45;cursor:not-allowed}
-.dged.visual .mmd :is([data-dg-node],[data-dg-edge],[data-dg-part],[data-dg-msg]){cursor:pointer}
-.dged.visual .mmd :is([data-dg-node],[data-dg-part]):hover{filter:brightness(1.12)}
+.dged.visual .mmd :is([data-dg-node],[data-dg-edge],[data-dg-part],[data-dg-msg],[data-dg-ent],[data-dg-rel]){cursor:pointer}
+.dg-attrs{display:flex;flex-direction:column;gap:6px}
+.dg-attr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto auto;gap:6px;align-items:center;max-width:560px}
+.dg-in.dg-small{min-width:0;max-width:none;width:100%}
+.dged.visual .mmd :is([data-dg-node],[data-dg-part],[data-dg-ent]):hover{filter:brightness(1.12)}
 .dged.visual .mmd [tabindex]:focus{outline:none}
-.dged.visual .mmd :is([data-dg-node],[data-dg-part]):focus-visible :is(rect,polygon,circle,path),.mmd .dg-on :is(rect,polygon,circle,path){stroke:var(--accent)!important;stroke-width:2.5px!important}
+.dged.visual .mmd :is([data-dg-node],[data-dg-part],[data-dg-ent]):focus-visible :is(rect,polygon,circle,path),.mmd .dg-on :is(rect,polygon,circle,path){stroke:var(--accent)!important;stroke-width:2.5px!important}
 .mmd :is(path,line).dg-on{stroke:var(--accent)!important;stroke-width:2.5px!important}
 .mmd text.dg-on,.dged.visual .mmd text[data-dg-msg]:focus-visible{fill:var(--accent)!important;font-weight:600}
 .mmd .dg-hit{stroke:transparent!important;stroke-width:16px!important;fill:none!important;pointer-events:stroke}
