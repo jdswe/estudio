@@ -17,14 +17,18 @@ function loadMermaid() {
   });
 }
 
+// Resolves true when this call's drawing is the one on screen, false when it failed or a newer one won.
 function renderMermaid(box, code) {
-  if (!box) return;
+  if (!box) return Promise.resolve(false);
   var my = ++mermaidN; box.setAttribute("data-n", my);
-  loadMermaid().then(function (mm) { return mm.render("mmd" + my, code); }).then(function (r) {
-    if (box.getAttribute("data-n") == my) { box.innerHTML = r.svg; box.classList.remove("err"); }
+  return loadMermaid().then(function (mm) { return mm.render("mmd" + my, code); }).then(function (r) {
+    if (box.getAttribute("data-n") != my) return false;
+    box.innerHTML = r.svg; box.classList.remove("err");
+    return true;
   }).catch(function (err) {
     if (box.getAttribute("data-n") == my) { box.classList.add("err"); var m = box.querySelector(".mmd-err") || document.createElement("div"); m.className = "mmd-err"; m.textContent = T("diagram_err") + " " + String((err && err.message) || err).split("\n")[0].slice(0, 160); if (!m.parentNode) box.appendChild(m); }
     var junk = document.getElementById("dmmd" + my); if (junk) junk.remove();
+    return false;
   });
 }
 

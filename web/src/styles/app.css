@@ -844,6 +844,24 @@ html[data-theme=light][data-bg=paper]{--bg:#f6f1e7}
 .mmd.big svg{max-width:100%}
 .mmd.err svg{opacity:.35}
 .mmd-err{font-size:12.5px;color:var(--bad);font-family:var(--mono);padding:8px 10px;border:1px solid color-mix(in srgb,var(--bad) 40%,transparent);border-radius:8px;margin-top:10px;max-width:100%;white-space:pre-wrap}
+/* Visual flowchart editing (#102): the drawing is the editor, the code pane hides */
+.dg-panel{display:none}
+.dged.visual .dg-panel{display:flex;flex-direction:column;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border)}
+.dged.visual .n-panes .code{display:none}
+.dg-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.dg-raw{margin-left:auto}
+.dg-row .small-sel{width:auto;height:30px;font-size:12.5px;padding:0 30px 0 10px}
+.dg-in{height:30px;min-width:160px;flex:1 1 200px;max-width:360px;padding:0 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;font-size:13.5px}
+.dg-in:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.dg-seg button{display:inline-flex;align-items:center;gap:5px}
+.dg-seg button svg{width:14px;height:14px}
+.dg-seg button:disabled{opacity:.45;cursor:not-allowed}
+.dged.visual .mmd [data-dg-node],.dged.visual .mmd [data-dg-edge]{cursor:pointer}
+.dged.visual .mmd [data-dg-node]:hover{filter:brightness(1.12)}
+.dged.visual .mmd [data-dg-node]:focus{outline:none}
+.dged.visual .mmd [data-dg-node]:focus-visible :is(rect,polygon,circle,path),.mmd .dg-on :is(rect,polygon,circle,path){stroke:var(--accent)!important;stroke-width:2.5px!important}
+.mmd path.dg-on{stroke:var(--accent)!important;stroke-width:2.5px!important}
+.mmd path.dg-hit{stroke:transparent!important;stroke-width:16px!important;fill:none!important;pointer-events:stroke}
 .dged .n-panes .code{flex:0 0 42%;font-family:var(--mono);font-size:13px;line-height:1.6;border-right:1px solid var(--border);tab-size:2}
 .nc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
 .nc-item{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--bg-2);text-align:left;color:var(--text)}

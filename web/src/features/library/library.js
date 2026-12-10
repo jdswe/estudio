@@ -12,7 +12,8 @@ import { MD } from "../../shared/ui/md.js";
 import { Shell } from "../../shared/ui/shell.js";
 import { THEME } from "../../shared/ui/theme.js";
 import { UI } from "../../shared/ui/ui.js";
-import { renderMdDiagrams, renderMermaid } from "./diagrams.js";
+import { bindDiagramEvents, diagramActions, diagramModeSwitch, drawDiagram } from "./diagram-editor.js";
+import { renderMdDiagrams } from "./diagrams.js";
 import { Ink, bindNotebookEvents, inkActions, inkMount, inkToolbar } from "./notebook.js";
 
 const closeModal = UI.closeModal;
@@ -40,7 +41,7 @@ var noteSel = "", noteQ = "";
 function libMounted(r) {
   if (r !== "notas") return;
   if ($("#inkPages")) { var inb = Store.get(noteSel); if (inb) inkMount(inb); }
-  var dv = $("#diagView"), dc = $("#diagCode"); if (dv && dc) renderMermaid(dv, dc.value); renderMdDiagrams($("#notePrev"));
+  drawDiagram(); renderMdDiagrams($("#notePrev"));
 }
 
 var openFolders = JSON.parse(LS.getItem("es.open") || "{}"), folderSel = "", noteMode = LS.getItem("es.nmode") || "edit";
@@ -83,10 +84,10 @@ views.notas = function () {
       '<button class="btn ghost small icon-only" data-action="doc-full" title="' + T("full_screen") + '">' + icon("expand") + "</button>" +
       '<span class="spacer"></span><span class="small muted nowrap" id="noteSaved">' + ago(cur.updated_at) + "</span>";
     if (cur.kind === "diagram") {
-      ed = '<div class="n-editor dged" data-keep>' + bar + '<a class="btn ghost small" target="_blank" rel="noopener" href="https://mermaid.js.org/intro/syntax-reference.html" title="Docs">' + T("syntax") + "</a>" +
+      ed = '<div class="n-editor dged" data-keep data-id="' + esc(cur.id) + '">' + bar + diagramModeSwitch(d.code || "") + '<a class="btn ghost small" target="_blank" rel="noopener" href="https://mermaid.js.org/intro/syntax-reference.html" title="Docs">' + T("syntax") + "</a>" +
         '<button class="btn ghost small icon-only" data-action="dl-svg" title="SVG">' + icon("download") + '</button><button class="btn ghost small icon-only" data-action="dl-pdf" title="PDF">' + icon("printer") + '</button><button class="btn ghost small icon-only" data-action="del-note" title="' + T("delete") + '">' + icon("trash") + "</button></div>" +
         '<input id="noteTitle" class="n-title small-t" placeholder="' + T("untitled") + '" value="' + esc(d.title || "") + '">' +
-        '<div class="n-panes"><textarea id="diagCode" class="n-body code" spellcheck="false">' + esc(d.code || "") + '</textarea><div class="mmd big" id="diagView"><div class="small muted">' + T("loading") + "</div></div></div></div>";
+        '<div class="dg-panel" id="dgPanel"></div><div class="n-panes"><textarea id="diagCode" class="n-body code" spellcheck="false">' + esc(d.code || "") + '</textarea><div class="mmd big" id="diagView"><div class="small muted">' + T("loading") + "</div></div></div></div>";
     } else if (cur.kind === "notebook") {
       ed = '<div class="n-editor inked" data-keep data-keep-always>' + bar + '<button class="btn ghost small icon-only" data-action="ink-pdf" title="' + T("dl_pdf") + '">' + icon("printer") + '</button><button class="btn ghost small icon-only" data-action="del-note" title="' + T("delete") + '">' + icon("trash") + "</button></div>" +
         '<input id="noteTitle" class="n-title small-t" placeholder="' + T("untitled") + '" value="' + esc(d.title || "") + '">' + inkToolbar(d) + '<div class="ink-pages" id="inkPages"></div></div>';
@@ -162,7 +163,7 @@ function bindLibraryEvents() {
   document.addEventListener("input", function (e) {
     if (e.target.id !== "diagCode") return;
     clearTimeout(diagTimer);
-    diagTimer = setTimeout(function () { var n = Store.get(noteSel); if (!n) return; Store.put("diagram", Object.assign({}, n.data, { code: e.target.value }), n.id); var sv = $("#noteSaved"); if (sv) sv.textContent = T("saved"); renderMermaid($("#diagView"), e.target.value); }, 350);
+    diagTimer = setTimeout(function () { var n = Store.get(noteSel); if (!n) return; Store.put("diagram", Object.assign({}, n.data, { code: e.target.value }), n.id); var sv = $("#noteSaved"); if (sv) sv.textContent = T("saved"); drawDiagram(); }, 350);
   });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && document.body.classList.contains("doc-full")) docFull(false); });
   window.addEventListener("hashchange", function () { if (!/^#notas/.test(location.hash)) docFull(false); });
@@ -334,8 +335,11 @@ function revealFolder(fid) { openFolders[fid] = 1; LS.setItem("es.open", JSON.st
 
 // inkActions are the notebook toolbar's data-actions; they join the library's.
 Object.assign(actions, inkActions);
+// diagramActions are the visual diagram editor's (#102).
+Object.assign(actions, diagramActions);
 bindLibraryEvents();
 bindNotebookEvents();
+bindDiagramEvents();
 
 Shell.provide("library.open", openDoc);
 Shell.provide("library.openFolder", openFolder);
