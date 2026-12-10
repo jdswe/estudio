@@ -6,7 +6,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,24 +14,23 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.toColorInt
+import com.jdswe.estudio.R
 import com.jdswe.estudio.domain.NotebookPage
 import com.jdswe.estudio.domain.NotebookStroke
-import com.jdswe.estudio.R
-import com.jdswe.estudio.domain.DiagramNode
-import com.jdswe.estudio.domain.parseDiagramPreview
 import com.jdswe.estudio.domain.parseNotebookPages
 
 private const val PAGE_WIDTH = 820f
@@ -127,71 +125,30 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawNotebookStroke(
     }
 }
 
+/**
+ * A diagram note, drawn by Mermaid like on the web (#134). When Mermaid can't draw it, the reason
+ * and the source are shown instead, never a blank screen.
+ */
 @Composable
-fun DiagramPreview(type: String, source: String) {
-    val diagram = remember(type, source) { parseDiagramPreview(type, source) }
-    if (diagram == null) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                stringResource(R.string.files_diagram_source),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 13.sp,
-            )
-            Text(
-                source,
-                fontFamily = FontFamily.Monospace,
-                fontSize = 13.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .padding(10.dp),
-            )
-        }
+fun DiagramPreview(source: String) {
+    var error by remember(source) { mutableStateOf(if (source.isBlank()) "" else null) }
+    val failed = error
+    if (failed == null) {
+        MermaidDiagram(source, onFailed = { error = it })
         return
     }
-    val startEnd = stringResource(R.string.files_diagram_start_end)
-    val nodes = remember(diagram, startEnd) { diagram.nodes.map { if (it.id == "[*]") it.copy(label = startEnd) else it }.associateBy { it.id } }
-    val linked = remember(diagram) { diagram.links.flatMap { listOf(it.from, it.to) }.toSet() }
-    val standalone = diagram.nodes.filter { it.id !in linked }
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(type.replaceFirstChar { it.uppercase() }, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
-        diagram.links.forEach { link ->
-            Row(
-                Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                DiagramNodeCard(nodes[link.from] ?: DiagramNode(link.from, link.from), Modifier.weight(1f))
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("→", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-                    if (link.label.isNotBlank()) {
-                        Text(link.label, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, maxLines = 2)
-                    }
-                }
-                DiagramNodeCard(nodes[link.to] ?: DiagramNode(link.to, link.to), Modifier.weight(1f))
-            }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (failed.isNotBlank()) {
+            Text(stringResource(R.string.files_diagram_error, failed), color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
         }
-        standalone.forEach { node -> DiagramNodeCard(nodes[node.id] ?: node) }
-    }
-}
-
-@Composable
-private fun DiagramNodeCard(node: DiagramNode, modifier: Modifier = Modifier) {
-    Column(
-        modifier.clip(RoundedCornerShape(10.dp))
-            .background(MaterialTheme.colorScheme.secondaryContainer)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(10.dp))
-            .padding(horizontal = 10.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Text(node.label, color = MaterialTheme.colorScheme.onSecondaryContainer, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-        node.details.forEach { line ->
-            Text(
-                line,
-                color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.75f),
-                fontSize = 11.sp,
-                fontFamily = FontFamily.Monospace,
-            )
-        }
+        Text(
+            source,
+            fontFamily = FontFamily.Monospace,
+            fontSize = 13.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .padding(10.dp),
+        )
     }
 }

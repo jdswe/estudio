@@ -130,6 +130,8 @@ Dependencies point inward: `app → feature → ui → domain`, and `data → do
 
 Screens get the language switch, music and reminders from `LocalAppServices` (`ui`), which `MainActivity` provides. Typed lists shared by several screens (`tasks()`, `habits()`, `settings()`...) are extensions on `ItemStore` in `domain/ItemQueries.kt`.
 
+Diagram notes on Android are drawn by Mermaid 11.4.1 (the web's version), shipped in `app/src/main/assets/mermaid/` and run in a locked-down WebView (`feature/files/MermaidDiagram.kt`): pages are served from the APK by `WebViewAssetLoader`, network and file access are off, a CSP allows only the local scripts, and the page answers only `{height}` or `{error}` to a listener bound to the app's asset origin. To update Mermaid, replace `mermaid.min.js` with the same version as `web/src/features/library/diagrams.js`.
+
 `ArchitectureTest` (JUnit) checks the imports against these rules on every `testDebugUnitTest` and fails on any violation, and on a file holding more than one ViewModel.
 
 The Android app writes to Room first and syncs with the same protocol as the web, so both clients stay consistent.
