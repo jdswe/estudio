@@ -55,6 +55,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 - Android CI: unit tests, lint (warnings as errors) and a debug APK on every PR
 
 ### Fixed
+- Signing out no longer gets stuck on "changes have not synced" (#238): it waits for a sync already running, a pending change whose item is gone no longer blocks every upload, and if changes still can't upload, a dialog says how many and why (offline or the server's error) and lets you try again or sign out and discard them.
 - The diagram editor's Code / Visual switch no longer squeezes its labels; on a narrow editor (phone, split view) the toolbar shows icons only and never overflows
 - Android: the pomodoro breaks follow your settings like on the web: short and long break length and how many focus sessions come before a long break. They used to be fixed at 5 and 15 minutes, every 4 sessions (#12)
 - Android: diagram notes are drawn by the same Mermaid engine and version as the web, bundled in the app so it works offline, for every diagram type (flowchart, sequence, class, state, ER, gantt, pie, mindmap, architecture...). Invalid syntax shows the reason and the source instead of a blank or partial drawing. Mermaid blocks inside Markdown notes are drawn too (#134)

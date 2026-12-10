@@ -208,14 +208,22 @@ var Sync = {
       });
   },
   soon: function (ms) { var self = this; clearTimeout(this.timer); this.timer = setTimeout(function () { self.run(); }, ms || 1500); },
+  // A call made while a sync is running waits for it and then runs once more (calls made meanwhile share
+  // that one rerun), so the caller sees what the server has after its own changes, not before (#238).
   run: function () {
     var self = this;
-    if (this.busy) { this.again = true; return Promise.resolve(); }
-    if (!this.session || !CFG.supabaseUrl || !navigator.onLine) return Promise.resolve();
+    if (this.busy) {
+      if (!this.next) this.next = this.current.then(function () { self.next = null; return self.run(); });
+      return this.next;
+    }
+    if (!this.session || !CFG.supabaseUrl) return Promise.resolve();
+    if (!navigator.onLine) { this.lastError = "offline"; return Promise.resolve(); }
     this.busy = true; this.setDot("busy");
     var uidv = this.session.user.id;
-    return this.refresh().then(function () { return self.reconcile(uidv); }).then(function () {
-      var ids = Object.keys(Store.dirty); if (!ids.length) return;
+    return (this.current = this.refresh().then(function () { return self.reconcile(uidv); }).then(function () {
+      // A pending id with no item left can't be uploaded; dropping it keeps it from blocking every push.
+      var ids = Object.keys(Store.dirty).filter(function (id) { if (Store.items[id]) return true; delete Store.dirty[id]; return false; });
+      if (!ids.length) { Store.save(); return; }
       var space = self.space();
       var rows = ids.map(function (id) { var x = Store.items[id]; return { id: id, user_id: uidv, space: space, kind: x.kind, data: x.data, deleted: !!x.deleted, updated_at: x.updated_at }; });
       var h = self.headers(true); h.Prefer = "resolution=merge-duplicates,return=minimal";
@@ -233,11 +241,13 @@ var Sync = {
         if (r.updated_at > max) max = r.updated_at;
       });
       self.lastPull = max; LS.setItem("es.lastPull", max); Store.save();
-      self.busy = false; self.setDot("ok");
+      self.busy = false; self.lastError = ""; self.setDot("ok");
       if (changed) self.hooks.onDataChanged();
       Live.start();
-      if (self.again) { self.again = false; self.soon(300); }
-    }).catch(function (e) { self.busy = false; self.again = false; self.setDot(self.session ? "err" : ""); console.warn("sync", e); });
+    }).catch(function (e) {
+      self.busy = false; self.lastError = String((e && e.message) || e || "error").slice(0, 300);
+      self.setDot(self.session ? "err" : ""); console.warn("sync", e);
+    }));
   }
 };
 
