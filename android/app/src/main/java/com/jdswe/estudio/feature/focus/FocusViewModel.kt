@@ -6,6 +6,7 @@ import com.jdswe.estudio.domain.FocusTimer
 import com.jdswe.estudio.domain.ItemStore
 import com.jdswe.estudio.domain.SETTINGS_ID
 import com.jdswe.estudio.domain.Settings
+import com.jdswe.estudio.domain.focusPlan
 import com.jdswe.estudio.domain.toSession
 import com.jdswe.estudio.domain.toSettings
 import com.jdswe.estudio.domain.toTask
@@ -19,7 +20,7 @@ class FocusViewModel(repo: ItemStore, private val focus: FocusTimer) : ViewModel
     val settings = stateOf(repo.observe("setting").map { l -> l.firstOrNull { it.id == SETTINGS_ID }.toSettings() }, Settings())
     val timer = focus.state
 
-    fun start() = focus.start(settings.value.focus)
+    fun start() = focus.start(settings.value.focusPlan())
     fun pause() = focus.pause()
     fun reset() = focus.reset()
     fun selectMode(mode: FocusMode) = focus.selectMode(mode)

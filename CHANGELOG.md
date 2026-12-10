@@ -52,6 +52,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 - Android CI: unit tests, lint (warnings as errors) and a debug APK on every PR
 
 ### Fixed
+- Android: the pomodoro breaks follow your settings like on the web: short and long break length and how many focus sessions come before a long break. They used to be fixed at 5 and 15 minutes, every 4 sessions (#12)
 - Android: diagram notes are drawn by the same Mermaid engine and version as the web, bundled in the app so it works offline, for every diagram type (flowchart, sequence, class, state, ER, gantt, pie, mindmap, architecture...). Invalid syntax shows the reason and the source instead of a blank or partial drawing. Mermaid blocks inside Markdown notes are drawn too (#134)
 - Turning on web reminders in a browser whose push service is off (Brave by default, some Chromium builds) now says so and how to fix it, instead of blaming the connection; the server key is sent as bytes so more browsers accept it (#209)
 - Live sync on the web now connects in Chrome and Edge: the page's security policy blocked the Realtime socket, so changes only arrived with the periodic sync (#206)

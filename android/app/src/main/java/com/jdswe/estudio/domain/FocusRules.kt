@@ -11,7 +11,8 @@ data class FocusState(
     val remainingMs: Long = 0,
     val totalMs: Long = 0,
     val taskId: String = "",
-    val focusMinutes: Int = 25,
+    /** Long break every this many finished focus sessions, from the plan the timer was started with. */
+    val longEvery: Int = 4,
 )
 
 /** The pomodoro timer as the screens use it; the data layer runs it with a foreground service. */
@@ -19,21 +20,37 @@ interface FocusTimer {
     val state: StateFlow<FocusState>
     fun selectMode(mode: FocusMode)
     fun selectTask(taskId: String)
-    fun start(focusMinutes: Int)
+    fun start(plan: FocusPlan)
     fun pause()
     fun reset()
 }
 
-/** Focus uses the synced setting; the breaks are fixed, like on the web. */
-fun durationMinutes(mode: FocusMode, focusMinutes: Int): Int = when (mode) {
-    FocusMode.Focus -> if (focusMinutes in 1..180) focusMinutes else 25
-    FocusMode.ShortBreak -> 5
-    FocusMode.LongBreak -> 15
+/**
+ * The pomodoro lengths from the synced settings, the same ones the web uses (#12). Out-of-range values
+ * (an old or hand-edited setting) fall back to the web defaults.
+ */
+data class FocusPlan(val focus: Int = 25, val short: Int = 5, val long: Int = 15, val longEvery: Int = 4) {
+    fun valid() = FocusPlan(
+        focus = focus.takeIf { it in 1..180 } ?: 25,
+        short = short.takeIf { it in 1..60 } ?: 5,
+        long = long.takeIf { it in 1..120 } ?: 15,
+        longEvery = longEvery.takeIf { it in 1..12 } ?: 4,
+    )
 }
 
-/** After every 4 finished focus sessions comes a long break; a break always goes back to focus. */
-fun nextMode(mode: FocusMode, finishedFocus: Int): FocusMode = when (mode) {
-    FocusMode.Focus -> if (finishedFocus > 0 && finishedFocus % 4 == 0) FocusMode.LongBreak else FocusMode.ShortBreak
+fun Settings.focusPlan() = FocusPlan(focus, short, long, longEvery).valid()
+
+fun durationMinutes(mode: FocusMode, plan: FocusPlan): Int = plan.valid().let {
+    when (mode) {
+        FocusMode.Focus -> it.focus
+        FocusMode.ShortBreak -> it.short
+        FocusMode.LongBreak -> it.long
+    }
+}
+
+/** After every [longEvery] finished focus sessions comes a long break; a break always goes back to focus. */
+fun nextMode(mode: FocusMode, finishedFocus: Int, longEvery: Int = 4): FocusMode = when (mode) {
+    FocusMode.Focus -> if (finishedFocus > 0 && finishedFocus % longEvery.coerceIn(1, 12) == 0) FocusMode.LongBreak else FocusMode.ShortBreak
     FocusMode.ShortBreak, FocusMode.LongBreak -> FocusMode.Focus
 }
 
