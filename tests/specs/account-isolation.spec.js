@@ -71,10 +71,65 @@ test("signing out with unsynced edits keeps them and stays signed in", async ({ 
   await page.context().setOffline(true);
   await page.locator('[data-action="logout"]').click();
   await page.click('[data-dlg="yes"]');
-  await expect(page.locator("#toast, .toast").first()).toContainText("not synced");
+  await expect(page.locator("#modalCard")).toContainText("not in the cloud yet: 1");
+  await expect(page.locator("#modalCard")).toContainText("offline");
   expect(await page.evaluate(() => localStorage.getItem("es.session"))).not.toBeNull();
   expect(await page.evaluate(() => Object.keys(Store.dirty))).toEqual(["d1"]);
   await page.context().setOffline(false);
+});
+
+// #238: a push the server keeps rejecting used to make signing out impossible.
+async function signedInWithDraft(page) {
+  await page.route("**/auth/v1/settings", (r) => r.fulfill({ json: { external: {} } }));
+  await page.route("**/auth/v1/user", (r) => r.fulfill({ json: {} }));
+  await page.route("**/auth/v1/logout**", (r) => r.fulfill({ status: 204, body: "" }));
+  await page.addInitScript(([B]) => {
+    if (sessionStorage.getItem("seeded")) return;
+    sessionStorage.setItem("seeded", "1");
+    localStorage.setItem("es.lang", "en");
+    localStorage.setItem("es.owner", B + ":email");
+    localStorage.setItem("es.session", JSON.stringify({ access_token: "tb", refresh_token: "rb", expires_at: Date.now() + 3600e3, user: { id: B, email: "b@example.com", name: "Bea", metadata: {} } }));
+    localStorage.setItem("es.reconciled." + B + ":email", "1");
+    localStorage.setItem("es.items", JSON.stringify({ d1: { id: "d1", kind: "task", data: { title: "Draft" }, deleted: false, updated_at: "2026-12-01T10:00:00Z" } }));
+    // "gone" has no item: it must not block the upload of the rest.
+    localStorage.setItem("es.dirty", JSON.stringify({ d1: 1, gone: 1 }));
+  }, [B]);
+}
+
+test("a rejected upload explains why and lets the user retry or discard (#238)", async ({ page }) => {
+  let accept = false;
+  const pushed = [];
+  await signedInWithDraft(page);
+  await page.route("**/rest/v1/items**", (r) => {
+    if (r.request().method() !== "POST") return r.fulfill({ json: [] });
+    if (!accept) return r.fulfill({ status: 400, body: '{"message":"value too long"}' });
+    pushed.push(...JSON.parse(r.request().postData()));
+    return r.fulfill({ status: 201, body: "" });
+  });
+  await page.goto("/index.html#ajustes");
+  await page.locator('[data-action="logout"]').click();
+  await page.click('[data-dlg="yes"]');
+  await expect(page.locator("#modalCard")).toContainText("value too long");
+  expect(await page.evaluate(() => Object.keys(Store.dirty))).toEqual(["d1"]);
+
+  // Once the server accepts it, "Try again" uploads the draft and signs out.
+  accept = true;
+  await page.click('[data-action="logout-retry"]');
+  await expect(page.locator("#auth")).toBeVisible();
+  expect(pushed.map((r) => r.id)).toContain("d1");
+  expect(await page.evaluate(() => localStorage.getItem("es.session"))).toBeNull();
+});
+
+test("the user can sign out and discard what never synced (#238)", async ({ page }) => {
+  await signedInWithDraft(page);
+  await page.route("**/rest/v1/items**", (r) => r.request().method() === "POST" ? r.fulfill({ status: 500, body: "boom" }) : r.fulfill({ json: [] }));
+  await page.goto("/index.html#ajustes");
+  await page.locator('[data-action="logout"]').click();
+  await page.click('[data-dlg="yes"]');
+  await page.click('[data-action="logout-discard"]');
+  await expect(page.locator("#auth")).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("es.session"))).toBeNull();
+  expect(await page.evaluate(() => Object.keys(Store.items))).toEqual([]);
 });
 
 test("the same person's Google account never sees their email account's items (#187)", async ({ page }) => {

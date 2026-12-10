@@ -229,13 +229,32 @@ const actions = {
   },
   "logout": function (el, id, e) {
     if (!confirmed(el, T("t_logout"), T("logout"), false)) return;
-    Sync.run().then(function () {
-      // Never drop edits the cloud has not received (offline, or the push failed).
-      if (Object.keys(Store.dirty).length) { toast(T("sign_out_pending"), 5000); return; }
-      Sync.signOut(); Store.clear(); LS.removeItem("es.owner"); Timer.st = { mode: "focus", running: false, endAt: 0, left: 0, count: 0, taskId: "" }; Shell.command("auth.show", "in");
-    });
+    trySignOut();
   },
+  "logout-retry": function () { closeModal(); trySignOut(); },
+  // The user chose to lose the edits the cloud never received (#238).
+  "logout-discard": function () { closeModal(); signOutNow(); },
 };
+
+function signOutNow() {
+  Sync.signOut(); Store.clear(); LS.removeItem("es.owner");
+  Timer.st = { mode: "focus", running: false, endAt: 0, left: 0, count: 0, taskId: "" };
+  Shell.command("auth.show", "in");
+}
+
+// Never drop edits the cloud has not received without asking: say how many and why, then let the user
+// try again or sign out anyway (#238).
+function trySignOut() {
+  Sync.run().then(function () {
+    var n = Object.keys(Store.dirty).length;
+    if (!n) { signOutNow(); return; }
+    var why = !navigator.onLine || Sync.lastError === "offline" ? T("so_offline") : Sync.lastError ? T("so_reason", { r: Sync.lastError }) : "";
+    openModal("<h2>" + esc(T("so_title")) + '</h2><p class="lead">' + esc(T("so_body", { n: n })) + "</p>" +
+      (why ? '<p class="small muted so-why">' + esc(why) + "</p>" : "") +
+      '<div class="modal-foot"><button class="btn" data-action="logout-retry">' + icon("sync") + esc(T("so_retry")) + '</button><span class="spacer"></span>' +
+      '<button class="btn danger-solid" data-action="logout-discard">' + icon("logout") + esc(T("so_discard", { n: n })) + "</button></div>");
+  });
+}
 
 bindSettingsEvents();
 
