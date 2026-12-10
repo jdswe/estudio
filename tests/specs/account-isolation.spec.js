@@ -157,3 +157,49 @@ test("the same person's Google account never sees their email account's items (#
   expect(pulls.length).toBeGreaterThan(0);
   pulls.forEach((u) => expect(u).toContain("space=eq.google"));
 });
+
+test("one item the server rejects no longer blocks the rest of the sync (#243)", async ({ page }) => {
+  const pushed = [];
+  let pulls = 0;
+  await page.route("**/auth/v1/settings", (r) => r.fulfill({ json: { external: {} } }));
+  await page.route("**/auth/v1/user", (r) => r.fulfill({ json: {} }));
+  await page.route("**/rest/v1/items**", (r) => {
+    if (r.request().method() !== "POST") {
+      pulls++;
+      return r.fulfill({ json: [{ id: "r1", kind: "task", data: { title: "From my phone" }, deleted: false, updated_at: "2026-12-10T10:00:00Z" }] });
+    }
+    const rows = JSON.parse(r.request().postData());
+    if (rows.some((x) => x.id === "big")) {
+      return r.fulfill({ status: 400, body: '{"code":"23514","message":"new row for relation \\"items\\" violates check constraint \\"items_data_size\\""}' });
+    }
+    pushed.push(...rows);
+    return r.fulfill({ status: 201, body: "" });
+  });
+  await page.addInitScript(([B]) => {
+    if (sessionStorage.getItem("seeded")) return;
+    sessionStorage.setItem("seeded", "1");
+    localStorage.setItem("es.lang", "en");
+    localStorage.setItem("es.owner", B + ":email");
+    localStorage.setItem("es.session", JSON.stringify({ access_token: "tb", refresh_token: "rb", expires_at: Date.now() + 3600e3, user: { id: B, email: "b@example.com", name: "Bea", metadata: {} } }));
+    localStorage.setItem("es.reconciled." + B + ":email", "1");
+    localStorage.setItem("es.items", JSON.stringify({
+      ok1: { id: "ok1", kind: "task", data: { title: "Small task" }, deleted: false, updated_at: "2026-12-01T10:00:00Z" },
+      big: { id: "big", kind: "board", data: { title: "Huge board", scene: "x" }, deleted: false, updated_at: "2026-12-01T10:00:00Z" },
+    }));
+    localStorage.setItem("es.dirty", JSON.stringify({ ok1: 1, big: 1 }));
+  }, [B]);
+  await page.goto("/index.html#ajustes");
+
+  // The small item uploads, the rejected one stays pending, and the phone's item still arrives.
+  await expect.poll(() => pushed.map((r) => r.id)).toEqual(["ok1"]);
+  await expect.poll(() => page.evaluate(() => Object.keys(Store.dirty))).toEqual(["big"]);
+  await expect.poll(() => page.evaluate(() => !!Store.items.r1)).toBe(true);
+  expect(pulls).toBeGreaterThan(0);
+
+  // Signing out names the item that can't upload and why.
+  await page.locator('[data-action="logout"]').click();
+  await page.click('[data-dlg="yes"]');
+  await expect(page.locator("#modalCard .so-stuck")).toContainText("Huge board");
+  await expect(page.locator("#modalCard .so-stuck")).toContainText("too big to sync");
+  expect(await page.evaluate(() => localStorage.getItem("es.session"))).not.toBeNull();
+});

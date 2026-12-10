@@ -249,8 +249,17 @@ function trySignOut() {
     var n = Object.keys(Store.dirty).length;
     if (!n) { signOutNow(); return; }
     var why = !navigator.onLine || Sync.lastError === "offline" ? T("so_offline") : Sync.lastError ? T("so_reason", { r: Sync.lastError }) : "";
+    // Name the items the server keeps rejecting, so the user knows what would be lost (#243).
+    var stuck = Object.keys(Sync.rejected || {}).filter(function (k) { return Store.dirty[k] && Store.items[k]; });
+    if (stuck.length) why = "";
+    var list = stuck.slice(0, 6).map(function (k) {
+      var x = Store.items[k], d = x.data || {}, why1 = Sync.rejected[k];
+      var reason = why1 === "too_big" || /items_data_size/.test(why1) ? T("so_too_big") : /Storage limit/.test(why1) ? T("so_quota") : why1;
+      return "<li><b>" + esc(d.title || d.name || T("untitled")) + "</b> <span class=\"muted\">(" + esc(x.kind) + ")</span> · " + esc(reason) + "</li>";
+    }).join("");
     openModal("<h2>" + esc(T("so_title")) + '</h2><p class="lead">' + esc(T("so_body", { n: n })) + "</p>" +
       (why ? '<p class="small muted so-why">' + esc(why) + "</p>" : "") +
+      (list ? '<p class="small">' + esc(T("so_stuck")) + '</p><ul class="small so-stuck">' + list + "</ul>" : "") +
       '<div class="modal-foot"><button class="btn" data-action="logout-retry">' + icon("sync") + esc(T("so_retry")) + '</button><span class="spacer"></span>' +
       '<button class="btn danger-solid" data-action="logout-discard">' + icon("logout") + esc(T("so_discard", { n: n })) + "</button></div>");
   });
