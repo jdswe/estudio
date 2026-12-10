@@ -264,7 +264,8 @@ private fun Markdown(text: String) {
                     Spacer(Modifier.width(8.dp))
                     Text(inlineMd(block.text), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
                 }
-                is MdBlock.Code -> Text(
+                // Mermaid blocks are drawn like the web does (#134); a bad one falls back to its code.
+                is MdBlock.Code -> if (block.lang == "mermaid") DiagramPreview(block.text) else Text(
                     block.text, fontFamily = FontFamily.Monospace, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.surfaceVariant).padding(10.dp),
                 )

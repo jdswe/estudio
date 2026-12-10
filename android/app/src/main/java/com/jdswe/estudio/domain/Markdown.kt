@@ -7,7 +7,8 @@ sealed interface MdBlock {
     data class Bullet(val text: String, val marker: String = "•") : MdBlock
     data class Todo(val text: String, val done: Boolean) : MdBlock
     data class Quote(val text: String) : MdBlock
-    data class Code(val text: String) : MdBlock
+    /** A fenced block; [lang] is the word after the opening fence ("mermaid", "kotlin"...), lowercase, or "". */
+    data class Code(val text: String, val lang: String = "") : MdBlock
     data class Table(val header: List<String>, val rows: List<List<String>>) : MdBlock
     data object Rule : MdBlock
 }
@@ -37,11 +38,12 @@ fun parseMarkdown(source: String): List<MdBlock> {
         val t = line.trim()
         when {
             t.startsWith("```") -> {
+                val lang = t.removePrefix("```").trim().substringBefore(' ').lowercase()
                 val code = mutableListOf<String>()
                 i++
                 while (i < lines.size && !lines[i].trim().startsWith("```")) { code += lines[i]; i++ }
                 if (i < lines.size) i++
-                out += MdBlock.Code(code.joinToString("\n"))
+                out += MdBlock.Code(code.joinToString("\n"), lang)
             }
             t.isEmpty() -> i++
             t.startsWith("|") && i + 1 < lines.size && TABLE_SEP.matches(lines[i + 1].trim()) -> {

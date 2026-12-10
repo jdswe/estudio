@@ -53,4 +53,11 @@ class MarkdownBlocksTest {
     fun quoteAndRule() {
         assertEquals(listOf(MdBlock.Quote("quoted"), MdBlock.Rule), parseMarkdown("> quoted\n---"))
     }
+
+    @Test fun fenceKeepsItsLanguage() {
+        assertEquals(
+            listOf(MdBlock.Code("graph TD\nA --> B", "mermaid"), MdBlock.Code("x = 1", "")),
+            parseMarkdown("```Mermaid\ngraph TD\nA --> B\n```\n```\nx = 1\n```"),
+        )
+    }
 }
