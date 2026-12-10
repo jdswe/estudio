@@ -205,7 +205,7 @@ private fun NoteScreen(note: Note, onBack: () -> Unit, onSave: (String, String, 
                 when {
                     note.kind == "board" && note.scene.isNotBlank() -> BoardView(note.scene, Modifier.fillMaxWidth().height(420.dp))
                     note.kind == "board" -> Text(stringResource(R.string.files_board_web), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    note.kind == "diagram" -> DiagramPreview(note.type, body)
+                    note.kind == "diagram" -> DiagramPreview(body)
                     note.kind == "notebook" -> NotebookPreview(body, note.paper)
                     else -> Markdown(withoutDuplicateTitleHeading(body, note.title))
                 }
@@ -264,7 +264,8 @@ private fun Markdown(text: String) {
                     Spacer(Modifier.width(8.dp))
                     Text(inlineMd(block.text), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
                 }
-                is MdBlock.Code -> Text(
+                // Mermaid blocks are drawn like the web does (#134); a bad one falls back to its code.
+                is MdBlock.Code -> if (block.lang == "mermaid") DiagramPreview(block.text) else Text(
                     block.text, fontFamily = FontFamily.Monospace, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.surfaceVariant).padding(10.dp),
                 )

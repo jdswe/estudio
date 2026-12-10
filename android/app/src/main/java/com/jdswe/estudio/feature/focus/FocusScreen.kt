@@ -69,6 +69,7 @@ import com.jdswe.estudio.R
 import com.jdswe.estudio.domain.FocusMode
 import com.jdswe.estudio.domain.clockText
 import com.jdswe.estudio.domain.durationMinutes
+import com.jdswe.estudio.domain.focusPlan
 import com.jdswe.estudio.domain.progress
 import com.jdswe.estudio.ui.LocalAppServices
 import java.time.LocalDate
@@ -82,7 +83,7 @@ fun FocusScreen(vm: FocusViewModel) {
     val today = LocalDate.now()
     val pomos = sessions.count { it.mode == "focus" && it.day == today }
 
-    val duration = durationMinutes(timer.mode, settings.focus) * 60_000L
+    val duration = durationMinutes(timer.mode, settings.focusPlan()) * 60_000L
     val total = if (timer.totalMs > 0) timer.totalMs else duration
     val remaining = if (timer.running || timer.remainingMs > 0) timer.remainingMs else duration
 

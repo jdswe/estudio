@@ -5,6 +5,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 ## [Unreleased]
 
 ### Changed
+- Android: the sign-in screen no longer shows the terms and privacy line; both policies are linked from Account, next to the app version (#224)
 - Edge Functions share their CORS headers, JSON replies and bearer-token parsing (`supabase/functions/_shared/http.ts`). No visible change (#156)
 - Android code is organized by feature (`feature/<name>/` with its screen and ViewModel), with shared UI in `ui/` and the app shell in `navigation/`. `ArchitectureTest` checks the layer rules on every build. No visible change (#156)
 - Android features depend only on `domain` interfaces (`ItemStore`, `AuthGateway`, `ProfileGateway`, `BitGateway`, `FocusTimer`...), never on the data layer or Android services. The old shared `MainViewModel` is now one ViewModel per screen, the platform glue lives in `platform/`, and `ArchitectureTest` fails on any layer violation (no exceptions left). No visible change (#156)
@@ -12,6 +13,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 - The web app is now split into feature modules (`web/src/features/<name>/`: home, tasks, calendar, habits, focus, projects, library, bit, search, music, settings, auth) that export their views and actions; `app/` only boots, routes and dispatches. The layer check also fails when a module is missing from the offline cache list. No visible change (#156)
 
 ### Added
+- Draw flowcharts visually, not only in Mermaid code (#102). In a flowchart, switch from Code to Visual and click a box or an arrow to edit it: rename it, change its shape (box, rounded, pill, decision, circle), add the next step, connect it to another box, label an arrow or delete it; "+ Box" and the direction (top-down or left-right) are one click away. Every change is saved as Mermaid code, so the diagram still opens on Android and in older versions, and lines the visual editor doesn't handle (groups, styles, comments) are kept exactly as written. Other diagram types stay code-only for now.
 - Bit welcomes you by name after you sign in, on the web and Android: "Welcome to Estudio" the first time on a device, "Welcome back" after that. It can be skipped, holds still when the system asks for less motion, and never shows on token refreshes (#86)
 - Android: pick the same accent colors and backgrounds as on the web (Account → Preferences). The choice applies right away, survives restarts and follows your account to your other devices; in light mode each accent uses a darker shade so text stays readable (#85)
 - Class and deadline reminders when Estudio is closed (#41). On Android they are scheduled on the phone (works offline, survives restarts); on the web, turn on "Remind me when Estudio is closed" in Settings → Notifications and the reminders arrive as notifications even with the tab closed. Lead times come from your settings, each reminder arrives once, and signing out or deleting the account stops them.
@@ -50,6 +52,8 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 - Android CI: unit tests, lint (warnings as errors) and a debug APK on every PR
 
 ### Fixed
+- Android: the pomodoro breaks follow your settings like on the web: short and long break length and how many focus sessions come before a long break. They used to be fixed at 5 and 15 minutes, every 4 sessions (#12)
+- Android: diagram notes are drawn by the same Mermaid engine and version as the web, bundled in the app so it works offline, for every diagram type (flowchart, sequence, class, state, ER, gantt, pie, mindmap, architecture...). Invalid syntax shows the reason and the source instead of a blank or partial drawing. Mermaid blocks inside Markdown notes are drawn too (#134)
 - Turning on web reminders in a browser whose push service is off (Brave by default, some Chromium builds) now says so and how to fix it, instead of blaming the connection; the server key is sent as bytes so more browsers accept it (#209)
 - Live sync on the web now connects in Chrome and Edge: the page's security policy blocked the Realtime socket, so changes only arrived with the periodic sync (#206)
 - Bit no longer fails with "couldn't answer" when one AI provider is down or rejects a request: it tries the next model, then the next provider that has a key, and logs the provider's error (status and message only) so failures can be diagnosed (#38)

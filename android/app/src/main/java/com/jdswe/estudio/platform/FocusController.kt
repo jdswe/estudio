@@ -17,6 +17,7 @@ import com.jdswe.estudio.data.Repository
 import com.jdswe.estudio.domain.FocusMode
 import com.jdswe.estudio.domain.FocusState
 import com.jdswe.estudio.domain.FocusTimer
+import com.jdswe.estudio.domain.FocusPlan
 import com.jdswe.estudio.domain.durationMinutes
 import com.jdswe.estudio.domain.nextMode
 import java.time.Instant
@@ -65,12 +66,12 @@ class FocusController(
     }
 
     /** Starts the selected mode, or resumes a paused one. */
-    override fun start(focusMinutes: Int) {
+    override fun start(plan: FocusPlan) {
         val s = _state.value
         if (s.running) return
-        val remaining = if (s.remainingMs > 0) s.remainingMs else durationMinutes(s.mode, focusMinutes) * 60_000L
+        val remaining = if (s.remainingMs > 0) s.remainingMs else durationMinutes(s.mode, plan) * 60_000L
         endAt = System.currentTimeMillis() + remaining
-        save(s.copy(running = true, remainingMs = remaining, totalMs = if (s.totalMs > 0) s.totalMs else remaining, focusMinutes = focusMinutes))
+        save(s.copy(running = true, remainingMs = remaining, totalMs = if (s.totalMs > 0) s.totalMs else remaining, longEvery = plan.valid().longEvery))
         startTicker()
         startService()
     }
@@ -129,7 +130,7 @@ class FocusController(
                 repo.sync()
             }
         }
-        val next = nextMode(s.mode, prefs.getInt("finishedFocus", 0))
+        val next = nextMode(s.mode, prefs.getInt("finishedFocus", 0), s.longEvery)
         endAt = 0
         save(s.copy(mode = next, running = false, remainingMs = 0, totalMs = 0))
         stopService()
@@ -182,7 +183,7 @@ class FocusController(
             remainingMs = if (running) maxOf(0, endAt - System.currentTimeMillis()) else prefs.getLong("remaining", 0),
             totalMs = prefs.getLong("total", 0),
             taskId = prefs.getString("taskId", null).orEmpty(),
-            focusMinutes = prefs.getInt("focusMinutes", 25),
+            longEvery = prefs.getInt("longEvery", 4),
         )
     }
 
@@ -194,7 +195,7 @@ class FocusController(
             putLong("remaining", s.remainingMs)
             putLong("total", s.totalMs)
             putString("taskId", s.taskId)
-            putInt("focusMinutes", s.focusMinutes)
+            putInt("longEvery", s.longEvery)
         }
         _state.value = s
     }

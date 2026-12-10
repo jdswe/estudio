@@ -5,12 +5,34 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class FocusRulesTest {
-    @Test fun focusUsesTheSettingAndBreaksAreFixed() {
-        assertEquals(25, durationMinutes(FocusMode.Focus, 25))
-        assertEquals(50, durationMinutes(FocusMode.Focus, 50))
-        assertEquals(25, durationMinutes(FocusMode.Focus, 0))
-        assertEquals(5, durationMinutes(FocusMode.ShortBreak, 50))
-        assertEquals(15, durationMinutes(FocusMode.LongBreak, 50))
+    @Test fun durationsComeFromTheSyncedSettings() {
+        val plan = FocusPlan(focus = 50, short = 10, long = 30, longEvery = 3)
+        assertEquals(50, durationMinutes(FocusMode.Focus, plan))
+        assertEquals(10, durationMinutes(FocusMode.ShortBreak, plan))
+        assertEquals(30, durationMinutes(FocusMode.LongBreak, plan))
+    }
+
+    @Test fun outOfRangeSettingsFallBackToTheWebDefaults() {
+        val plan = FocusPlan(focus = 0, short = -1, long = 999, longEvery = 0)
+        assertEquals(25, durationMinutes(FocusMode.Focus, plan))
+        assertEquals(5, durationMinutes(FocusMode.ShortBreak, plan))
+        assertEquals(15, durationMinutes(FocusMode.LongBreak, plan))
+        assertEquals(4, plan.valid().longEvery)
+    }
+
+    @Test fun settingsCarryTheBreakLengths() {
+        val s = Item("settings", "setting", kotlinx.serialization.json.buildJsonObject {
+            put("focus", kotlinx.serialization.json.JsonPrimitive(40)); put("short", kotlinx.serialization.json.JsonPrimitive(8))
+            put("long", kotlinx.serialization.json.JsonPrimitive(20)); put("longEvery", kotlinx.serialization.json.JsonPrimitive(2))
+        }, "").toSettings()
+        assertEquals(FocusPlan(40, 8, 20, 2), s.focusPlan())
+        assertEquals(FocusPlan(), null.toSettings().focusPlan())
+    }
+
+    @Test fun longBreakFollowsTheSetting() {
+        assertEquals(FocusMode.LongBreak, nextMode(FocusMode.Focus, 2, longEvery = 2))
+        assertEquals(FocusMode.ShortBreak, nextMode(FocusMode.Focus, 3, longEvery = 2))
+        assertEquals(FocusMode.LongBreak, nextMode(FocusMode.Focus, 6, longEvery = 3))
     }
 
     @Test fun longBreakComesAfterFourFocusSessions() {

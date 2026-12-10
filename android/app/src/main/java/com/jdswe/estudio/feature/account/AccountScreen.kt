@@ -57,8 +57,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jdswe.estudio.BuildConfig
@@ -213,6 +218,7 @@ fun AccountScreen(vm: AccountViewModel, theme: ThemeChoice = ThemeChoice.System,
             Text(stringResource(R.string.sign_out))
         }
         DangerZone(deleting) { deleteOpen = true }
+        LegalLinks()
         Text("Estudio ${BuildConfig.VERSION_NAME}", Modifier.fillMaxWidth(), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 
@@ -568,4 +574,18 @@ private fun methodLabel(method: String) = when (method) {
     "google" -> R.string.auth_google
     "github" -> R.string.auth_github
     else -> R.string.method_email
+}
+
+/** The public privacy policy and terms (#224), in the app's language; Google Play wants them reachable in the app. */
+@Composable
+private fun LegalLinks() {
+    val lang = currentLocale().language
+    val base = "https://jdswe.github.io/estudio/"
+    val link = TextLinkStyles(SpanStyle(color = MaterialTheme.colorScheme.primary))
+    val text = buildAnnotatedString {
+        withLink(LinkAnnotation.Url("${base}privacy.html?lang=$lang", link)) { append(stringResource(R.string.legal_privacy_full)) }
+        append("  ·  ")
+        withLink(LinkAnnotation.Url("${base}terms.html?lang=$lang", link)) { append(stringResource(R.string.legal_terms_full)) }
+    }
+    Text(text, Modifier.fillMaxWidth(), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
