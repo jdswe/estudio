@@ -22,6 +22,8 @@ jobs:
       - name: Architecture layers
         # web/src: core <- shared <- features <- app, no feature-to-feature imports, no cycles (#156).
         run: node tools/check-layers.mjs
+      - name: Web unit tests
+        run: node --test tests/unit/
       - name: Edge Function unit tests
         # Web Push encryption against RFC 8291 Appendix A, and the reminder rules (#41).
         run: node --experimental-strip-types --test supabase/functions/reminders/*.test.ts
