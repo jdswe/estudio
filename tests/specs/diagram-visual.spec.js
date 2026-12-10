@@ -58,10 +58,64 @@ test("lines the editor doesn't understand are kept", async ({ page }) => {
   }
 });
 
-test("visual mode is offered only for flowcharts", async ({ page }) => {
+test("visual mode is offered only where an editor exists", async ({ page }) => {
+  await seed(page);
+  await open(page, "notas");
+  await page.locator('[data-action="new-pick"]').first().click();
+  await page.click('[data-action="new-diagram"][data-t="er"]');
+  await expect(page.locator('[data-action="dg-mode"][data-m="visual"]')).toBeDisabled();
+});
+
+test("edit a sequence diagram on the drawing and save it as code", async ({ page }) => {
   await seed(page);
   await open(page, "notas");
   await page.locator('[data-action="new-pick"]').first().click();
   await page.click('[data-action="new-diagram"][data-t="sequence"]');
-  await expect(page.locator('[data-action="dg-mode"][data-m="visual"]')).toBeDisabled();
+  await expect(page.locator("#diagView svg")).toBeVisible({ timeout: 20000 });
+  await page.click('[data-action="dg-mode"][data-m="visual"]');
+  await expect(page.locator('[data-dg-part="A"]').first()).toBeVisible({ timeout: 20000 });
+
+  // Rename a participant and make it a person.
+  await page.locator('[data-dg-part="A"]').first().click();
+  await expect(page.locator("#dgLabel")).toHaveValue("API");
+  await page.fill("#dgLabel", "Servidor");
+  await page.press("#dgLabel", "Enter");
+  await page.selectOption("#dgKind", "actor");
+  await expect.poll(() => code(page)).toContain("actor A as Servidor");
+
+  // Edit a message: text, arrow and position.
+  await page.locator("text[data-dg-msg]").nth(1).click();
+  await page.fill("#dgLabel", "POST /login; v2");
+  await page.press("#dgLabel", "Enter");
+  await page.selectOption("#dgArrow", "-)");
+  await page.click('[data-action="dg-up"]');
+  await expect.poll(() => code(page)).toMatch(/participant DB as Base de datos\n {2}F-\)A: POST \/login#59; v2\n {2}U->>F: Inicia sesión/);
+
+  // A new participant and a message from it.
+  await page.click('[data-action="dg-add-part"]');
+  await page.fill("#dgLabel", "Cache");
+  await page.press("#dgLabel", "Enter");
+  await page.selectOption("#dgMsgTo", "A");
+  await expect.poll(() => code(page)).toMatch(/participant P5 as Cache[\s\S]*P5->>A: /);
+
+  // Deleting a participant removes its messages.
+  await page.locator('[data-dg-part="P5"]').first().click();
+  await page.click('[data-action="dg-del"]');
+  await expect.poll(() => code(page)).not.toContain("P5");
+  await expect(page.locator("#diagView.err")).toHaveCount(0);
+});
+
+test("the diagram toolbar and panel fit the editor at every width", async ({ page }) => {
+  await newFlowchart(page);
+  await page.locator('[data-dg-node="B"]').click();
+  const overflow = await page.evaluate(() => {
+    const out = [];
+    const check = (el, name) => { if (el && el.scrollWidth > el.clientWidth + 1) out.push(name + ": " + el.scrollWidth + " > " + el.clientWidth); };
+    check(document.querySelector(".dged .n-bar"), "toolbar");
+    document.querySelectorAll(".dg-seg button").forEach((b, i) => check(b, "switch " + i));
+    document.querySelectorAll(".dg-row").forEach((r, i) => check(r, "panel row " + i));
+    check(document.documentElement, "page");
+    return out;
+  });
+  expect(overflow).toEqual([]);
 });

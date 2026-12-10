@@ -13,6 +13,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 - The web app is now split into feature modules (`web/src/features/<name>/`: home, tasks, calendar, habits, focus, projects, library, bit, search, music, settings, auth) that export their views and actions; `app/` only boots, routes and dispatches. The layer check also fails when a module is missing from the offline cache list. No visible change (#156)
 
 ### Added
+- Edit sequence diagrams visually too (#102): click a participant to rename it, make it a person or a box, send a message from it or delete it; click a message to change its text, sender, receiver and arrow (call, reply, async, lost) or move it earlier or later. Notes, loops, alt/else and other lines stay as written.
 - Draw flowcharts visually, not only in Mermaid code (#102). In a flowchart, switch from Code to Visual and click a box or an arrow to edit it: rename it, change its shape (box, rounded, pill, decision, circle), add the next step, connect it to another box, label an arrow or delete it; "+ Box" and the direction (top-down or left-right) are one click away. Every change is saved as Mermaid code, so the diagram still opens on Android and in older versions, and lines the visual editor doesn't handle (groups, styles, comments) are kept exactly as written. Other diagram types stay code-only for now.
 - Bit welcomes you by name after you sign in, on the web and Android: "Welcome to Estudio" the first time on a device, "Welcome back" after that. It can be skipped, holds still when the system asks for less motion, and never shows on token refreshes (#86)
 - Android: pick the same accent colors and backgrounds as on the web (Account → Preferences). The choice applies right away, survives restarts and follows your account to your other devices; in light mode each accent uses a darker shade so text stays readable (#85)
@@ -52,6 +53,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 - Android CI: unit tests, lint (warnings as errors) and a debug APK on every PR
 
 ### Fixed
+- The diagram editor's Code / Visual switch no longer squeezes its labels; on a narrow editor (phone, split view) the toolbar shows icons only and never overflows
 - Android: the pomodoro breaks follow your settings like on the web: short and long break length and how many focus sessions come before a long break. They used to be fixed at 5 and 15 minutes, every 4 sessions (#12)
 - Android: diagram notes are drawn by the same Mermaid engine and version as the web, bundled in the app so it works offline, for every diagram type (flowchart, sequence, class, state, ER, gantt, pie, mindmap, architecture...). Invalid syntax shows the reason and the source instead of a blank or partial drawing. Mermaid blocks inside Markdown notes are drawn too (#134)
 - Turning on web reminders in a browser whose push service is off (Brave by default, some Chromium builds) now says so and how to fix it, instead of blaming the connection; the server key is sent as bytes so more browsers accept it (#209)

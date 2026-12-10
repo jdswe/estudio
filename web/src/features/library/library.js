@@ -84,7 +84,7 @@ views.notas = function () {
       '<button class="btn ghost small icon-only" data-action="doc-full" title="' + T("full_screen") + '">' + icon("expand") + "</button>" +
       '<span class="spacer"></span><span class="small muted nowrap" id="noteSaved">' + ago(cur.updated_at) + "</span>";
     if (cur.kind === "diagram") {
-      ed = '<div class="n-editor dged" data-keep data-id="' + esc(cur.id) + '">' + bar + diagramModeSwitch(d.code || "") + '<a class="btn ghost small" target="_blank" rel="noopener" href="https://mermaid.js.org/intro/syntax-reference.html" title="Docs">' + T("syntax") + "</a>" +
+      ed = '<div class="n-editor dged" data-keep data-id="' + esc(cur.id) + '">' + bar + diagramModeSwitch(d.code || "") + '<a class="btn ghost small dg-syntax" target="_blank" rel="noopener" href="https://mermaid.js.org/intro/syntax-reference.html" title="' + esc(T("syntax")) + '" aria-label="' + esc(T("syntax")) + '">' + icon("book") + '<span class="dg-t">' + T("syntax") + "</span></a>" +
         '<button class="btn ghost small icon-only" data-action="dl-svg" title="SVG">' + icon("download") + '</button><button class="btn ghost small icon-only" data-action="dl-pdf" title="PDF">' + icon("printer") + '</button><button class="btn ghost small icon-only" data-action="del-note" title="' + T("delete") + '">' + icon("trash") + "</button></div>" +
         '<input id="noteTitle" class="n-title small-t" placeholder="' + T("untitled") + '" value="' + esc(d.title || "") + '">' +
         '<div class="dg-panel" id="dgPanel"></div><div class="n-panes"><textarea id="diagCode" class="n-body code" spellcheck="false">' + esc(d.code || "") + '</textarea><div class="mmd big" id="diagView"><div class="small muted">' + T("loading") + "</div></div></div></div>";
