@@ -15,6 +15,11 @@ function b64url(bytes) {
   return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
+// The server keeps at most 1 MB per item (#243); JSON text this long can't fit, so it is never sent.
+var MAX_ITEM_CHARS = 1000000;
+/** The message in a PostgREST error body, or the body itself. */
+function serverMessage(t) { try { var j = JSON.parse(t); return String(j.message || j.error || t); } catch (e) { return String(t || ""); } }
+
 var Sync = {
   session: JSON.parse(LS.getItem("es.session") || "null"),
   lastPull: LS.getItem("es.lastPull") || "1970-01-01T00:00:00Z",
@@ -208,6 +213,40 @@ var Sync = {
       });
   },
   soon: function (ms) { var self = this; clearTimeout(this.timer); this.timer = setTimeout(function () { self.run(); }, ms || 1500); },
+  // Uploads the pending changes and resolves to the first rejection's reason, or "". A batch the server
+  // rejects is sent again one item at a time, so one item it can't take no longer holds back the rest;
+  // rejected items stay pending, with their reason in this.rejected (#243). An item is marked clean only
+  // if it hasn't changed since it was sent. Network failures still reject, ending the run.
+  upload: function (uidv) {
+    var self = this, space = this.space(), rejected = {}, send = [];
+    Object.keys(Store.dirty).forEach(function (id) {
+      var x = Store.items[id];
+      // A pending id with no item left can't be uploaded; dropping it keeps it from blocking every push.
+      if (!x) { delete Store.dirty[id]; return; }
+      if (JSON.stringify(x.data || {}).length > MAX_ITEM_CHARS) { rejected[id] = "too_big"; return; }
+      send.push({ id: id, user_id: uidv, space: space, kind: x.kind, data: x.data, deleted: !!x.deleted, updated_at: x.updated_at });
+    });
+    var h = this.headers(true); h.Prefer = "resolution=merge-duplicates,return=minimal";
+    function post(rows) {
+      return fetch(CFG.supabaseUrl + "/rest/v1/items?on_conflict=user_id,space,id", { method: "POST", headers: h, body: JSON.stringify(rows) })
+        .then(function (r) {
+          if (r.ok) { rows.forEach(function (row) { var x = Store.items[row.id]; if (x && x.updated_at === row.updated_at) delete Store.dirty[row.id]; }); return null; }
+          return r.text().then(function (t) { return serverMessage(t) || "Error " + r.status; });
+        });
+    }
+    var done = !send.length ? Promise.resolve() : post(send).then(function (err) {
+      if (err == null) return;
+      if (send.length === 1) { rejected[send[0].id] = err; return; }
+      return send.reduce(function (p, row) {
+        return p.then(function () { return post([row]).then(function (e) { if (e != null) rejected[row.id] = e; }); });
+      }, Promise.resolve());
+    });
+    return done.then(function () {
+      Store.save(); self.rejected = rejected;
+      var first = Object.keys(rejected)[0];
+      return first ? rejected[first] : "";
+    });
+  },
   // A call made while a sync is running waits for it and then runs once more (calls made meanwhile share
   // that one rerun), so the caller sees what the server has after its own changes, not before (#238).
   run: function () {
@@ -220,16 +259,11 @@ var Sync = {
     if (!navigator.onLine) { this.lastError = "offline"; return Promise.resolve(); }
     this.busy = true; this.setDot("busy");
     var uidv = this.session.user.id;
+    var pushErr = "";
     return (this.current = this.refresh().then(function () { return self.reconcile(uidv); }).then(function () {
-      // A pending id with no item left can't be uploaded; dropping it keeps it from blocking every push.
-      var ids = Object.keys(Store.dirty).filter(function (id) { if (Store.items[id]) return true; delete Store.dirty[id]; return false; });
-      if (!ids.length) { Store.save(); return; }
-      var space = self.space();
-      var rows = ids.map(function (id) { var x = Store.items[id]; return { id: id, user_id: uidv, space: space, kind: x.kind, data: x.data, deleted: !!x.deleted, updated_at: x.updated_at }; });
-      var h = self.headers(true); h.Prefer = "resolution=merge-duplicates,return=minimal";
-      return fetch(CFG.supabaseUrl + "/rest/v1/items?on_conflict=user_id,space,id", { method: "POST", headers: h, body: JSON.stringify(rows) })
-        .then(function (r) { if (!r.ok) return r.text().then(function (t) { throw new Error(t); }); ids.forEach(function (id) { delete Store.dirty[id]; }); Store.save(); });
+      return self.upload(uidv).then(function (err) { pushErr = err; });
     }).then(function () {
+      // The download runs even when an upload was rejected, so other devices' changes still arrive (#243).
       var since = new Date(new Date(self.lastPull).getTime() - 600000).toISOString();
       return fetch(CFG.supabaseUrl + "/rest/v1/items?select=*&space=eq." + self.space() + "&updated_at=gt." + encodeURIComponent(since) + "&order=updated_at.asc&limit=5000", { headers: self.headers(true) })
         .then(function (r) { if (!r.ok) return r.text().then(function (t) { throw new Error(t); }); return r.json(); });
@@ -241,7 +275,7 @@ var Sync = {
         if (r.updated_at > max) max = r.updated_at;
       });
       self.lastPull = max; LS.setItem("es.lastPull", max); Store.save();
-      self.busy = false; self.lastError = ""; self.setDot("ok");
+      self.busy = false; self.lastError = pushErr; self.setDot(pushErr ? "err" : "ok");
       if (changed) self.hooks.onDataChanged();
       Live.start();
     }).catch(function (e) {

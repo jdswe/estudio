@@ -245,9 +245,14 @@ class Repository(
         _state.value = SyncState.Running
         return try {
             val s = validSession() ?: return false
-            val dirty = dao.dirty()
-            api.push(s.accessToken, dirty.map { ItemRow(it.id, s.userId, it.kind, parse(it.data), it.deleted, it.updatedAt, s.space) })
-            dirty.forEach { dao.markCleanOne(it.id, it.updatedAt) }
+            // One item the server can't take stays pending without holding back the rest, and the
+            // download below still runs, so other devices' changes arrive (#243).
+            val (fits, tooBig) = dao.dirty().partition { it.data.length <= MAX_ITEM_CHARS }
+            val sent = pushInParts(fits.map { ItemRow(it.id, s.userId, it.kind, parse(it.data), it.deleted, it.updatedAt, s.space) }) {
+                api.push(s.accessToken, it)
+            }
+            sent.forEach { dao.markCleanOne(it.id, it.updatedAt) }
+            val stuck = tooBig.isNotEmpty() || sent.size < fits.size
 
             val last = sessions.lastPull()
             // Look back 10 minutes like the web, to tolerate clock skew between devices.
@@ -263,8 +268,8 @@ class Repository(
             }
             if (apply.isNotEmpty()) dao.upsert(apply)
             sessions.setLastPull(max)
-            _state.value = SyncState.Ok
-            true
+            _state.value = if (stuck) SyncState.Error else SyncState.Ok
+            !stuck
         } catch (e: java.io.IOException) {
             _state.value = SyncState.Offline; false
         } catch (e: Exception) {

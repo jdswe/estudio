@@ -55,6 +55,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 - Android CI: unit tests, lint (warnings as errors) and a debug APK on every PR
 
 ### Fixed
+- Sync no longer stalls on one item the server rejects (#243): on web and Android, if a batch upload is refused, items are sent one at a time so the rest still upload, the download always runs so other devices' changes arrive, and the sign-out dialog names the items that can't upload and why. The per-item limit rises from 16 KB, too small for notebooks, whiteboards and the Bit chat, to 1 MB, with a 100 MB total per person.
 - Signing out no longer gets stuck on "changes have not synced" (#238): it waits for a sync already running, a pending change whose item is gone no longer blocks every upload, and if changes still can't upload, a dialog says how many and why (offline or the server's error) and lets you try again or sign out and discard them.
 - The diagram editor's Code / Visual switch no longer squeezes its labels; on a narrow editor (phone, split view) the toolbar shows icons only and never overflows
 - Android: the pomodoro breaks follow your settings like on the web: short and long break length and how many focus sessions come before a long break. They used to be fixed at 5 and 15 minutes, every 4 sessions (#12)
