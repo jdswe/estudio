@@ -19,7 +19,7 @@
   // tema antes de pintar, para que no parpadee
   (function () { try { var t = localStorage.getItem("es.theme") || "system"; if (t === "system") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"; var h = document.documentElement; h.setAttribute("data-theme", t); var b = localStorage.getItem("es.bg"); h.setAttribute("data-bg", ["plain", "grid", "dots"].indexOf(b) >= 0 ? b : "dots"); h.setAttribute("data-accent", localStorage.getItem("es.accent") || "violet"); if (localStorage.getItem("es.side") === "mini") h.classList.add("side-mini"); } catch (e) { } })();
 </script>
-<link rel="stylesheet" href="src/styles/app.css?v=6.68">
+<link rel="stylesheet" href="src/styles/app.css?v=6.69">
 </head>
 <body>
 <div id="bgLayer" class="bg-layer" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -95,7 +95,7 @@
 <div id="modal" class="modal hidden"><div class="modal-card" id="modalCard"></div></div>
 <div id="toast" class="toast hidden"></div>
 
-<script type="module" src="src/app/main.js?v=6.68"></script>
+<script type="module" src="src/app/main.js?v=6.69"></script>
 
 </body>
 </html>
